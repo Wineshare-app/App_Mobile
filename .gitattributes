@@ -1,0 +1,2 @@
+# Le modèle CSV de la carte des vins garde ses fins de ligne CRLF (testé par wine_csv_test) : aucune conversion par Git.
+**/modele-carte-des-vins.csv -text
