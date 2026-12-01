@@ -153,7 +153,7 @@ void main() {
     await _pump(tester, db, uid: 'anna', author: _anna);
 
     expect(tester.widget<WsTabBar>(find.byType(WsTabBar)).index, -1);
-    for (final tab in ['home', 'events', 'explore', 'blog', 'profile']) {
+    for (final tab in ['home', 'events', 'map', 'explore', 'profile']) {
       expect(find.text('app.tabs.$tab'), findsOneWidget);
     }
     expect(find.text('app.tabs.messages'), findsNothing);
