@@ -1,0 +1,816 @@
+rules_version = '2';
+
+// Règles Firestore de wineshare-448aa (apps client et pro).
+//
+// Les Cloud Functions passent par l'Admin SDK et ignorent ces règles : tout ce qui est « serveur seul »
+// (invoices, payments, deleted_users, accountDeletionRequests, logs, stats, visitedEstablishments…) est
+// simplement fermé ici. Chaque clause correspond à une écriture réelle d'une app ou d'un package Kosmos ;
+// ce qui n'a pas de clause est refusé.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────────────────── Helpers ─────────────────────────
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Administrateur WineShare (back-office FireCMS, WineShare-server/cms) : claim personnalisé `admin: true`, posé par
+    // cms/scripts/set-admin.mjs. `get` : un compte sans le claim ne fait pas échouer l'évaluation, il n'est simplement pas admin.
+    function isAdmin() { return request.auth != null && request.auth.token.get('admin', false) == true; }
+
+    function userRef(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function estRef(id) { return /databases/$(database)/documents/establishments/$(id); }
+
+    // Le compte connecté est le propriétaire de la fiche (`ownerUid`). Refusé si la fiche n'existe pas.
+    function ownsEstablishment(estId) {
+      return signedIn() && get(estRef(estId)).data.get('ownerUid', '') == request.auth.uid;
+    }
+
+    // Les seules clés modifiées par l'écriture en cours sont dans `keys`.
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // Compteurs dénormalisés de `users/{uid}.userData`. Un compteur absent vaut 0.
+    function userData(d) { return d.get('userData', {}); }
+    function counter(d, f) { return userData(d).get(f, 0); }
+    function delta(f) { return counter(request.resource.data, f) - counter(resource.data, f); }
+    function step(f) { return math.abs(delta(f)) <= 1; }
+    function startsSmall(f) { return counter(request.resource.data, f) >= 0 && counter(request.resource.data, f) <= 1; }
+
+    // Id de la paire (friendships, tchat 1-1) : les deux uids triés, joints par « _ ».
+    function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
+    // Champ facultatif d'une forme écrite par une app : nul (ou absent, lu par `get(…, null)`), sinon du type attendu.
+    // `max` se compte en unités UTF-16, comme `size()`.
+    function strOrNull(v, max) { return v == null || (v is string && v.size() <= max); }
+    function numOrNull(v) { return v == null || v is number; }
+
+    // Dossier KYB du compte connecté validé par un administrateur (`kyb/{uid}.kybStatus == 'APPROVED'`). Dossier absent = refus.
+    // Conditionne toutes les écritures métier d'un pro (fiche, carte, vins, évènements, promotions) ; spec KYB interne §3.
+    function kybRef(uid) { return /databases/$(database)/documents/kyb/$(uid); }
+    function kybApproved() {
+      return signedIn() && exists(kybRef(request.auth.uid))
+        && get(kybRef(request.auth.uid)).data.get('kybStatus', '') == 'APPROVED';
+    }
+
+    // ───────────────────────── users ─────────────────────────
+
+    // Lecture : tout compte connecté (recherche d'amis, profil public, tchat). Les invités ne lisent pas
+    // `users` : le document porte e-mail et téléphone. Firestore ne sait pas masquer un champ.
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      allow create: if isUser(uid)
+        && !userData(request.resource.data).keys().hasAny(['badgeXp', 'establishmentCount'])
+        && counter(request.resource.data, 'vipPoints') == 0
+        && counter(request.resource.data, 'followerCount') == 0
+        && startsSmall('postCount') && startsSmall('wineCount')
+        && startsSmall('followingCount') && startsSmall('friendCount')
+        && namesOk();
+
+      allow update: if (isUser(uid) && selfUpdateOk()) || (signedIn() && counterUpdateByOtherOk(uid));
+
+      // `firstname`, `lastname` et `pseudo` partent dans les e-mails officiels : « Bonjour {prénom, sinon pseudo} » dans le HTML de la
+      // réinitialisation de mot de passe (template du skeleton, non modifiable, sans échappement), prénom et nom en nom du destinataire
+      // (utils/send_email.ts). Or ce document se retrouve par son champ `email`, que le titulaire écrit librement : un compte qui y
+      // recopiait l'adresse d'un autre faisait partir SON prénom, balises et lien compris, dans l'e-mail de réinitialisation de cet autre.
+      // Donc : absents, nuls, ou chaînes d'au plus 100 caractères sans « < » ni « > » (une liste ou une map serait elle aussi
+      // recopiée dans le HTML). `[^<>]*` et non `.*[<>].*` : `matches` porte sur la chaîne entière et « . » s'arrête aux sauts de ligne,
+      // une balise placée sur une deuxième ligne passerait.
+      // Seul un champ que l'écriture modifie est contrôlé : un compte dont un nom antérieur est hors norme modifie toujours le reste
+      // (UserRepository.updateProfile réécrit les trois à chaque enregistrement, à l'identique quand ils n'ont pas changé).
+      // Formes des apps : absent (inscription par e-mail, connexion Google), chaîne (connexion Apple, formulaires de profil, vide comprise) ;
+      // `pseudo` nul ou de 3 à 20 caractères côté client, nom de la fiche côté pro (syncChatDisplayName).
+      function nameOk(f) {
+        let v = request.resource.data.get(f, null);
+        return v == null
+          || (resource != null && v == resource.data.get(f, null))
+          || (v is string && v.size() <= 100 && v.matches('[^<>]*'));
+      }
+      function namesOk() { return nameOk('firstname') && nameOk('lastname') && nameOk('pseudo'); }
+
+      // Suppression de compte : callable serveur seulement.
+      allow delete: if false;
+
+      // Le titulaire modifie son profil, sauf ce que seul le serveur calcule (`badgeXp`, `establishmentCount`),
+      // le type de compte une fois posé, et le solde de points VIP qu'il ne peut que dépenser : les crédits
+      // (recrédit à la suppression d'un évènement, parrainage) passent par l'Admin SDK.
+      // Les autres compteurs bougent d'au plus 1 par écriture ; `followerCount` ne bouge jamais sur son propre
+      // document (c'est l'abonné qui l'écrit, voir ci-dessous).
+      function selfUpdateOk() {
+        return userData(request.resource.data).get('badgeXp', null) == userData(resource.data).get('badgeXp', null)
+          && userData(request.resource.data).get('establishmentCount', null) == userData(resource.data).get('establishmentCount', null)
+          && (resource.data.get('userType', null) == null
+              || request.resource.data.get('userType', null) == resource.data.userType)
+          && counter(request.resource.data, 'vipPoints') <= counter(resource.data, 'vipPoints')
+          && delta('followerCount') == 0
+          && step('postCount') && step('wineCount') && step('followingCount') && step('friendCount')
+          && namesOk();
+      }
+
+      // Exception sur le document d'autrui : `followerCount` (suivre / ne plus suivre) et `friendCount`
+      // (accepter / retirer un ami), et rien d'autre. Chaque pas est adossé à l'arête créée ou supprimée
+      // dans la même écriture, donc impossible de gonfler un compteur sans relation réelle.
+      function counterUpdateByOtherOk(uid) {
+        return request.auth.uid != uid
+          && onlyChanges(['userData'])
+          && userData(request.resource.data).diff(userData(resource.data)).affectedKeys().hasOnly(['followerCount', 'friendCount'])
+          && followerStepOk(uid)
+          && friendStepOk(uid);
+      }
+
+      function followerStepOk(uid) {
+        let d = delta('followerCount');
+        let edge = /databases/$(database)/documents/users/$(uid)/followers/$(request.auth.uid);
+        return d == 0
+          || (d == 1 && !exists(edge) && existsAfter(edge))
+          || (d == -1 && exists(edge) && !existsAfter(edge));
+      }
+
+      function friendStepOk(uid) {
+        let d = delta('friendCount');
+        let fs = /databases/$(database)/documents/friendships/$(pairId(request.auth.uid, uid));
+        return d == 0
+          || (d == 1 && exists(fs) && get(fs).data.status == 'pending' && getAfter(fs).data.status == 'accepted')
+          || (d == -1 && exists(fs) && get(fs).data.status == 'accepted' && !existsAfter(fs));
+      }
+
+      // Métadonnées du compte (skeleton, auth, core, permission, tchat) : le titulaire seul.
+      // `stripe` et `notifications` ne sont créés que vides. `stripe` n'a plus aucun usage (Stripe retiré) mais le skeleton Kosmos
+      // (package non modifiable) le crée vide à l'inscription : sans cette clause, l'inscription échouerait.
+      // `list` en plus de `get` : le paquet de base écoute toute la sous-collection en temps réel (UserProvider.init). Sans `list`, cette
+      // écoute échouait en permission-denied à chaque session (trace Crashlytics) et la liste locale des bloqués restait périmée jusqu'au
+      // redémarrage (« Cet utilisateur vous a bloqué » affiché après avoir bloqué soi-même). Rien de plus n'est lisible : le titulaire lisait déjà
+      // chacun de ces documents par `get`.
+      match /metadata/{docId} {
+        allow get, list: if isUser(uid);
+        allow create: if isUser(uid)
+          && (docId in ['security', 'metadata']
+              || (docId in ['stripe', 'notifications'] && request.resource.data.keys().size() == 0));
+        allow update: if isUser(uid) && docId in ['security', 'metadata', 'notifications'];
+      }
+
+      // Posts aimés : users/{uid}/likes/{postId}.
+      match /likes/{postId} {
+        allow read: if isUser(uid);
+        allow create: if isUser(uid) && request.resource.data.keys().hasOnly(['postId', 'createdAt']);
+        allow delete: if isUser(uid);
+      }
+
+      // Abonnements : l'arête sortante est au titulaire ; le miroir `followers/{abonné}` est écrit par
+      // l'abonné lui-même (c'est ce qui prouve le +1 de `followerCount`).
+      match /following/{otherUid} {
+        allow read: if isUser(uid);
+        allow create: if isUser(uid) && otherUid != uid && request.resource.data.keys().hasOnly(['createdAt']);
+        allow delete: if isUser(uid);
+      }
+      match /followers/{followerUid} {
+        allow read: if isUser(uid) || isUser(followerUid);
+        allow create: if isUser(followerUid) && followerUid != uid && request.resource.data.keys().hasOnly(['createdAt']);
+        allow delete: if isUser(followerUid);
+      }
+
+      // Vins distincts dégustés (compteur « Vins »), écrits à la publication d'un post.
+      match /tastedWines/{wineId} {
+        allow read: if isUser(uid);
+        allow create: if isUser(uid) && request.resource.data.keys().hasOnly(['createdAt']);
+      }
+
+      // Récompenses en points VIP : créées et créditées par le serveur seul (Admin SDK, rewards/award_reward.ts).
+      // Le titulaire les lit et peut seulement marquer la modale de félicitations comme vue.
+      match /rewards/{rewardId} {
+        allow read: if isUser(uid);
+        allow update: if isUser(uid) && onlyChanges(['shown']) && request.resource.data.shown == true;
+      }
+
+      // Notifications internes : créées par le serveur seul (Admin SDK, functions/src/notifications/store.ts), jamais par
+      // un client. Le titulaire les lit, les marque lues (`isRead` passe à true, rien d'autre ne change) et les supprime.
+      match /notifications/{notificationId} {
+        allow read: if isUser(uid);
+        allow update: if isUser(uid) && onlyChanges(['isRead']) && request.resource.data.isRead == true;
+        allow delete: if isUser(uid);
+      }
+
+      // Établissements visités : écrit par `onCreatePostVisit` (Admin SDK) ; le titulaire lit.
+      match /visitedEstablishments/{estId} {
+        allow read: if isUser(uid);
+      }
+
+      // Participation à un évènement. La réservation n'existe que si le coût déclaré est celui de
+      // l'évènement ET que le solde du compte baisse exactement de ce coût dans la même transaction.
+      match /reservations/{eventId} {
+        allow read: if isUser(uid);
+        allow create: if isUser(uid)
+          && request.resource.data.keys().hasOnly(['eventId', 'vipCost', 'createdAt'])
+          && request.resource.data.eventId == eventId
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.vipCost == eventCost(eventId)
+          && vipDebitMatches(uid, request.resource.data.vipCost);
+      }
+    }
+
+    // Coût en points d'un évènement : `free` fait foi, `vipCost` n'est qu'un montant (cf. EventModel.costsPoints).
+    function eventCost(eventId) {
+      let e = get(/databases/$(database)/documents/events/$(eventId)).data;
+      return (e.get('free', false) == false && e.get('vipCost', 0) > 0) ? e.vipCost : 0;
+    }
+
+    function vipDebitMatches(uid, cost) {
+      let before = counter(get(userRef(uid)).data, 'vipPoints');
+      let after = counter(getAfter(userRef(uid)).data, 'vipPoints');
+      return after == before - cost && after >= 0;
+    }
+
+    // ───────────────────────── posts et commentaires ─────────────────────────
+
+    // Auteur d'un post ou expéditeur d'un commentaire : PostAuthor.toJson() (commun), 5 clés, `userProfileImage` nul ou
+    // SizedImage.toJson() = { url, compressedUrl }. `id` est comparé au compte connecté par la règle qui appelle cette fonction.
+    // Plafonds larges, pour borner le document sans refuser une saisie réelle : 500 pour un nom (le prénom d'un compte antérieur
+    // au plafond de users, le nom d'une fiche sous lequel répond un pro : aucun n'est borné par les apps), 2000 pour une URL
+    // (une URL de téléchargement Storage en fait environ 200).
+    function personOk(a) {
+      return a.keys().hasOnly(['id', 'firstname', 'lastname', 'userProfileImage', 'badge'])
+        && strOrNull(a.get('firstname', null), 500) && strOrNull(a.get('lastname', null), 500) && strOrNull(a.get('badge', null), 100)
+        && (a.get('userProfileImage', null) == null
+            || (a.userProfileImage.keys().hasOnly(['url', 'compressedUrl'])
+                && strOrNull(a.userProfileImage.get('url', null), 2000) && strOrNull(a.userProfileImage.get('compressedUrl', null), 2000)));
+    }
+    // Instantané de la fiche dans un post : PostEstablishment.toJson(), 5 clés. `id` et `name` sont exigés par le modèle, la ville et
+    // les coordonnées peuvent manquer (fiche sans adresse géocodée). Mêmes plafonds : ni le nom ni la ville d'une fiche ne sont bornés.
+    function postEstablishmentOk(e) {
+      return e.keys().hasOnly(['id', 'name', 'city', 'lat', 'lng'])
+        && e.id is string && e.id.size() <= 200
+        && e.name is string && e.name.size() <= 500
+        && strOrNull(e.get('city', null), 500)
+        && numOrNull(e.get('lat', null)) && numOrNull(e.get('lng', null));
+    }
+
+    // Lecture publique : le fil est ouvert aux invités. Pas de filtre sur `status` : `PostRepository` lit
+    // sans lui (ajouter la modération = ajouter le `where` côté commun, puis la clause ici).
+    match /posts/{postId} {
+      allow read: if true;
+
+      // Forme écrite par PostRepository.create (commun), seul écrivain : ces 14 clés et rien d'autre, donc ni `establishmentRating`
+      // (posé après publication, voir update) ni champ inventé. `rating` est un double côté app : `is number`, jamais `is int`.
+      // Un seul média, photo ou vidéo ; `hlsUrl` est écrit à null par l'app puis rempli par le serveur seul (webhook Mux).
+      // Chaque champ que PostModel.fromJson lit a le type qu'il attend : un post qu'il ne sait pas lire (sans `establishment`, id en
+      // entier…) est ignoré par le fil sans s'afficher, donc sans pouvoir être signalé, et 20 de ces posts en tête vidaient la
+      // première page de tous les comptes. Les clés facultatives sont écrites à null par l'app (vin non renseigné, photo sans vignette).
+      // `description` : 20000 et non 2000, les règles comptent des unités UTF-16 quand l'app plafonne à 2000 graphèmes
+      // (un emoji = 2 à 11 unités) ; le plafond ne sert qu'à borner la taille du document. Les autres plafonds aussi : 200 pour un id
+      // (20 caractères en pratique), 500 pour le nom d'un vin (champ libre, sans plafond côté app), voir personOk pour le reste.
+      // Plafond de 20000 unités UTF-16 ici ; l'app borne le champ à 2000 graphèmes.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['authorId', 'establishmentId', 'author', 'establishment', 'wineId', 'wineName', 'rating',
+                                                 'description', 'media', 'createdAt', 'likeCount', 'replyCount', 'shareCount', 'status'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.author.id == request.auth.uid
+        && request.resource.data.status == 'published'
+        && request.resource.data.likeCount == 0
+        && request.resource.data.replyCount == 0
+        && request.resource.data.shareCount == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 20000
+        && request.resource.data.rating is number
+        && request.resource.data.rating > 0
+        && request.resource.data.rating <= 5
+        && request.resource.data.media is list
+        && request.resource.data.media.size() == 1
+        && request.resource.data.media[0].keys().hasOnly(['type', 'url', 'thumbnailUrl', 'hlsUrl'])
+        && request.resource.data.media[0].type in ['photo', 'video']
+        && request.resource.data.media[0].url is string
+        && request.resource.data.media[0].url.size() <= 2000
+        && strOrNull(request.resource.data.media[0].get('thumbnailUrl', null), 2000)
+        && request.resource.data.media[0].get('hlsUrl', null) == null
+        && request.resource.data.establishmentId is string
+        && request.resource.data.establishmentId.size() <= 200
+        && postEstablishmentOk(request.resource.data.establishment)
+        && strOrNull(request.resource.data.get('wineId', null), 200)
+        && strOrNull(request.resource.data.get('wineName', null), 500)
+        && personOk(request.resource.data.author);
+
+      // Compteurs : un like n'est compté que s'il crée (ou retire) le doc users/{moi}/likes/{post}
+      // dans la même écriture ; replyCount accompagne un commentaire, shareCount un partage.
+      // Contenu : l'auteur seul modifie `description` et `rating` (liste blanche) ; auteur, établissement,
+      // vin, médias, statut, date et compteurs restent figés. L'auteur seul pose `establishmentRating`
+      // (note d'expérience, entier de 1 à 5), seul dans l'écriture, après la publication.
+      allow update: if signedIn() && (
+        (onlyChanges(['likeCount']) && likeStepOk(postId))
+        || (onlyChanges(['replyCount']) && request.resource.data.replyCount == resource.data.get('replyCount', 0) + 1)
+        || (onlyChanges(['shareCount']) && request.resource.data.shareCount == resource.data.get('shareCount', 0) + 1)
+        || (resource.data.authorId == request.auth.uid
+            && onlyChanges(['description', 'rating'])
+            && request.resource.data.description is string
+            && request.resource.data.description.size() > 0
+            && request.resource.data.description.size() <= 2000
+            && request.resource.data.rating is number
+            && request.resource.data.rating > 0
+            && request.resource.data.rating <= 5)
+        || (resource.data.authorId == request.auth.uid
+            && onlyChanges(['establishmentRating'])
+            && request.resource.data.establishmentRating is int
+            && request.resource.data.establishmentRating >= 1
+            && request.resource.data.establishmentRating <= 5)
+      );
+
+      // Suppression par l'auteur seul (PostRepository.delete).
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+
+      function likeStepOk(postId) {
+        let d = request.resource.data.likeCount - resource.data.get('likeCount', 0);
+        let like = /databases/$(database)/documents/users/$(request.auth.uid)/likes/$(postId);
+        return (d == 1 && !exists(like) && existsAfter(like))
+          || (d == -1 && exists(like) && !existsAfter(like));
+      }
+
+      // Partages : un document par compte (id = uid), écrit par ce compte seul après un partage abouti, avec `sharedAt` pour seul champ.
+      // Sa CRÉATION déclenche la notification « a partagé votre publication » à l'auteur (une par compte et par publication) ;
+      // repartager met seulement `sharedAt` à jour. Aucune lecture : le serveur seul s'en sert.
+      match /shares/{shareUid} {
+        allow create, update: if isUser(shareUid)
+          && request.resource.data.keys().hasOnly(['sharedAt'])
+          && request.resource.data.sharedAt == request.time;
+      }
+
+      // Layout kosmos_commentary. Écrit par son auteur ; la réponse d'un pro est signée de son uid de compte.
+      match /commentary/{commentId} {
+        allow read: if true;
+        // Forme écrite par CommentRepository.add (commun), seul écrivain : ces 8 clés, compteur de « j'aime » à zéro, `senderRef` = le
+        // compte connecté. `note` : nulle (réponse, commentaire non noté, réponse d'un pro) ou double de 1 à 5. `metadata` : nul ou
+        // { replyTo: { commentId, name } }, les deux en chaînes : CommentModel.replyTo les convertit à l'affichage de la tuile, et une
+        // forme qu'il ne sait pas lire mettait la tuile en erreur chez tous les lecteurs. `name` est le nom affiché du commentaire
+        // auquel on répond, soit au plus prénom + espace + nom (1001). `sender` : même forme que l'auteur d'un post (personOk).
+        // `commentary` : 20000 et non 2000, le champ de l'app client n'a aucun plafond.
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['sender', 'senderRef', 'commentary', 'note', 'sendAt', 'likedBy', 'likeCount', 'metadata'])
+          && request.resource.data.sender.id == request.auth.uid
+          && personOk(request.resource.data.sender)
+          && request.resource.data.senderRef == userRef(request.auth.uid)
+          && request.resource.data.sendAt == request.time
+          && request.resource.data.commentary is string
+          && request.resource.data.commentary.size() > 0
+          && request.resource.data.commentary.size() <= 20000
+          && request.resource.data.likeCount == 0
+          && request.resource.data.likedBy is list
+          && request.resource.data.likedBy.size() == 0
+          && (request.resource.data.get('note', null) == null
+              || (request.resource.data.note is number && request.resource.data.note >= 1 && request.resource.data.note <= 5))
+          && (request.resource.data.get('metadata', null) == null
+              || (request.resource.data.metadata.keys().hasOnly(['replyTo'])
+                  && request.resource.data.metadata.replyTo.keys().hasOnly(['commentId', 'name'])
+                  && request.resource.data.metadata.replyTo.commentId is string
+                  && request.resource.data.metadata.replyTo.commentId.size() <= 200
+                  && request.resource.data.metadata.replyTo.name is string
+                  && request.resource.data.metadata.replyTo.name.size() <= 1001));
+        // Modification par l'auteur seul : texte, note et `editedAt` (horodatage serveur). `sender`, `likedBy`,
+        // `likeCount`, `sendAt` et `metadata.replyTo` restent figés. Une réponse est écrite avec `note: null`
+        // (CommentRepository.add) : un `note` nul compte pour absent, sinon l'auteur ne pourrait plus la corriger.
+        allow update: if signedIn()
+          && resource.data.sender.id == request.auth.uid
+          && onlyChanges(['commentary', 'note', 'editedAt'])
+          && request.resource.data.editedAt == request.time
+          && request.resource.data.commentary is string
+          && request.resource.data.commentary.size() > 0
+          && request.resource.data.commentary.size() <= 2000
+          && (request.resource.data.get('note', null) == null
+              || (request.resource.data.note is number && request.resource.data.note >= 0 && request.resource.data.note <= 5));
+        allow delete: if signedIn() && resource.data.sender.id == request.auth.uid;
+      }
+    }
+
+    // ───────────────────────── vérification KYB des pros ─────────────────────────
+
+    // kyb/{uid} : dossier du pro (spec KYB interne). JAMAIS dans users/{uid}, lisible par tout compte connecté et indexé.
+    // Le pro soumet (PENDING) et resoumet après un refus (REJECTED → PENDING) ; seul un administrateur décide (APPROVED, REJECTED + motif).
+    // Pièces dans Storage `kyb/{uid}/identity|kbis|license4` : le document porte leur CHEMIN, jamais une URL.
+    function kybPathOk(p, uid, name) { return p == 'kyb/' + uid + '/' + name; }
+    function kybText(v, max) { return v is string && v.trim().size() > 0 && v.size() <= max; }
+    function kybProFields() {
+      return ['lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt'];
+    }
+    // Soumission du titulaire : identité et raison sociale non vides, chemins EXACTS de ses pièces (licence IV facultative), PENDING, heure serveur.
+    function kybSubmissionOk(uid) {
+      let d = request.resource.data;
+      return kybText(d.lastName, 100) && kybText(d.firstName, 100) && kybText(d.companyName, 200)
+        && kybPathOk(d.identityDocPath, uid, 'identity')
+        && kybPathOk(d.kbisDocPath, uid, 'kbis')
+        && (d.get('license4DocPath', null) == null || kybPathOk(d.license4DocPath, uid, 'license4'))
+        && d.kybStatus == 'PENDING'
+        && d.submittedAt == request.time;
+    }
+
+    match /kyb/{uid} {
+      allow get: if isUser(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      // Première soumission : PENDING, sans aucun champ de revue (`rejectionReason`, `reviewedAt`, `reviewedBy`, `migrated`).
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasOnly(kybProFields())
+        && kybSubmissionOk(uid);
+
+      // Titulaire : nouvelle soumission après un refus seulement ; motif et revue restent intacts (un pro ne se valide pas, n'efface rien).
+      // Administrateur (back-office) : la décision seule, signée et datée par le serveur ; APPROVED efface le motif, REJECTED en exige un.
+      allow update: if (isUser(uid)
+          && resource.data.kybStatus == 'REJECTED'
+          && onlyChanges(kybProFields())
+          && kybSubmissionOk(uid))
+        || (isAdmin()
+          && onlyChanges(['kybStatus', 'rejectionReason', 'reviewedAt', 'reviewedBy'])
+          && request.resource.data.reviewedAt == request.time
+          && request.resource.data.reviewedBy == request.auth.uid
+          && ((request.resource.data.kybStatus == 'APPROVED' && request.resource.data.get('rejectionReason', null) == null)
+              || (request.resource.data.kybStatus == 'REJECTED' && kybText(request.resource.data.get('rejectionReason', null), 1000))));
+
+      // Aucune suppression par un client (le dossier repris des pros existants est créé par l'Admin SDK, cms/scripts/kyb-backfill.mjs).
+    }
+
+    // ───────────────────────── établissements ─────────────────────────
+
+    function estFields() {
+      return ['name', 'nameNormalized', 'type', 'description', 'tags', 'address', 'postalCode', 'city', 'region', 'department', 'country',
+              'images', 'logoUrl', 'openingHours', 'contactEmail', 'contactPhone', 'visible', 'location'];
+    }
+
+    // `location` = {lat, lng} (forme du seed, lue par EstablishmentModel), écrite par l'app pro après géocodage de
+    // l'adresse. Deux clés exactement, nombres dans les bornes. Contrôlée à la création et quand elle change : une fiche
+    // du seed d'une autre forme ne bloquerait pas l'édition du reste, mais on ne peut pas la remplacer par une valeur invalide
+    // ni l'effacer (les deux sont refusées).
+    function validLocation(l) {
+      return l is map && l.keys().hasOnly(['lat', 'lng']) && l.keys().hasAll(['lat', 'lng'])
+        && l.lat is number && l.lng is number
+        && l.lat >= -90 && l.lat <= 90 && l.lng >= -180 && l.lng <= 180;
+    }
+    function locationOnCreateOk() {
+      return !('location' in request.resource.data) || validLocation(request.resource.data.location);
+    }
+    function locationOnUpdateOk() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['location'])
+        || ('location' in request.resource.data && validLocation(request.resource.data.location));
+    }
+
+    // Lecture publique de toutes les fiches, y compris `visible: false`. Les specs prévoyaient `visible == true`,
+    // mais cela impose un `where('visible', true)` à chaque lecture de liste ou par propriétaire d'autrui
+    // (EstablishmentRepository.fetchAll et byOwner, tchat, redirection du profil d'un gérant). À resserrer
+    // avec ces trois changements côté code.
+    match /establishments/{estId} {
+      allow read: if true;
+
+      // Un pro ne crée sa fiche qu'une fois son dossier KYB validé (kybApproved).
+      allow create: if isAdmin() || (signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(estFields().concat(['ownerUid', 'createdAt', 'updatedAt']))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && locationOnCreateOk()
+        && kybApproved());
+
+      // Le propriétaire (dossier KYB validé) écrit la liste blanche (jamais `ownerUid`, `partner`, `rating`, `reviewsCount`) ; `location` y figure, contrôlée.
+      // `rating` / `reviewsCount` : calculés par onWritePostRating (Admin SDK), jamais écrits par un client.
+      // Un administrateur écrit tout (dont `partner`, `visible`) et peut supprimer une fiche (back-office) ; un pro ou un client, jamais.
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.get('ownerUid', '') == request.auth.uid && onlyChanges(estFields().concat(['updatedAt'])) && locationOnUpdateOk() && kybApproved());
+
+      allow delete: if isAdmin();
+
+      // Anciens avis (un par compte, id = uid) : plus d'écriture, la note vit sur la publication (`posts.establishmentRating`).
+      // Lecture gardée pour les anciens builds (client : « Votre note » ; pro : compte des avis récents).
+      match /reviews/{reviewUid} {
+        allow read: if signedIn();
+      }
+
+      // Compteurs d'audience : écrits par le serveur seul (callable recordStat, triggers), lus par le propriétaire.
+      match /stats/{statId} {
+        allow read: if ownsEstablishment(estId);
+      }
+
+      // Carte des vins : publique, écrite par le propriétaire de la fiche (dossier KYB validé) ou un administrateur (import de carte du back-office), sans condition de propriété ni de dossier KYB.
+      match /wineList/{entryId} {
+        allow read: if true;
+        allow create: if (isAdmin() || (ownsEstablishment(estId) && kybApproved()))
+          && request.resource.data.keys().hasOnly(['name', 'region', 'appellation', 'country', 'glassPrice', 'bottlePrice', 'image',
+                                                   'rank', 'wineId', 'createdAt', 'updatedAt']);
+        allow update: if ownsEstablishment(estId) && kybApproved()
+          && onlyChanges(['name', 'region', 'appellation', 'country', 'glassPrice', 'bottlePrice', 'image', 'rank', 'updatedAt']);
+        allow delete: if ownsEstablishment(estId) && kybApproved();
+      }
+    }
+
+    // Explorer lit toutes les cartes d'un coup : collectionGroup('wineList').
+    match /{path=**}/wineList/{entryId} {
+      allow read: if true;
+    }
+
+    // ───────────────────────── catalogue de vins ─────────────────────────
+
+    match /wines/{wineId} {
+      allow read: if true;
+
+      // Un pro (dossier KYB validé) ou un administrateur (import de carte du back-office), sans condition de propriété ni de dossier KYB, crée un vin inconnu pour UNE fiche (celle du pro pour lui).
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'region', 'appellation', 'country', 'image', 'establishmentIds', 'createdAt'])
+        && request.resource.data.establishmentIds.size() == 1
+        && request.resource.data.createdAt == request.time
+        && ((isAdmin() && exists(estRef(request.resource.data.establishmentIds[0])))
+            || (ownsEstablishment(request.resource.data.establishmentIds[0]) && kybApproved()));
+
+      allow update: if signedIn() && (
+        // « Vins les plus recherchés » : +1 exactement, sur ce seul champ.
+        (onlyChanges(['searchCount']) && request.resource.data.searchCount == resource.data.get('searchCount', 0) + 1)
+        // Synchronisation avec la carte d'un établissement (arrayUnion / arrayRemove d'un seul id), écrite par le pro seul (dossier KYB validé).
+        || (onlyChanges(['establishmentIds']) && establishmentIdsChangeOk() && kybApproved())
+      );
+
+      // Au plus un id ajouté ou retiré (0 : arrayUnion d'un id déjà présent). Un ajout (arrayUnion, placé en fin
+      // de liste) doit viser une fiche du compte.
+      function establishmentIdsChangeOk() {
+        let before = resource.data.get('establishmentIds', []);
+        let after = request.resource.data.establishmentIds;
+        let added = after.toSet().difference(before.toSet());
+        let removed = before.toSet().difference(after.toSet());
+        return added.size() + removed.size() <= 1
+          && (added.size() == 0 || ownsEstablishment(after[after.size() - 1]));
+      }
+    }
+
+    // ───────────────────────── évènements et promotions ─────────────────────────
+
+    function eventFields() {
+      return ['title', 'description', 'image', 'startAt', 'endAt', 'capacity', 'category',
+              'paidOnSite', 'onSitePrice', 'registrationUrl'];
+    }
+    // Prix payé sur place (R08), distinct des points VIP. Document antérieur (sans paidOnSite) : aucun prix.
+    function onSiteOk(d) {
+      return d.get('paidOnSite', null) == null ? d.get('onSitePrice', null) == null
+        : d.paidOnSite is bool && (d.paidOnSite
+            ? (d.get('onSitePrice', null) is number && d.onSitePrice > 0)
+            : d.get('onSitePrice', null) == null);
+    }
+    // Lien d'inscription externe, facultatif : absent, null, ou https de 500 caractères au plus.
+    function registrationUrlOk(d) {
+      return d.get('registrationUrl', null) == null
+        || (d.registrationUrl is string && d.registrationUrl.size() <= 500 && d.registrationUrl.matches('https://[^ /?#]+([/?#][^ ]*)?'));
+    }
+    function promoFields() {
+      return ['title', 'description', 'image', 'startAt', 'validUntil', 'discountType', 'discountValue', 'minPurchase',
+              'badge', 'validityLabel'];
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+
+      // Un évènement pro est gratuit et démarre à 0 inscrit (cf. EventProRepository.create) ; dossier KYB du pro validé.
+      // Un administrateur crée aussi des évènements payants en points, pour les fiches partenaires (back-office).
+      allow create: if isAdmin() || (ownsEstablishment(request.resource.data.establishmentId)
+        && request.resource.data.keys().hasOnly(eventFields().concat(['establishmentId', 'establishmentName', 'city', 'address',
+                                                                      'partner', 'free', 'vipCost', 'registeredCount',
+                                                                      'createdAt', 'updatedAt']))
+        && request.resource.data.registeredCount == 0
+        && request.resource.data.free == true
+        && request.resource.data.vipCost == 0
+        && request.resource.data.createdAt == request.time
+        && onSiteOk(request.resource.data)
+        && registrationUrlOk(request.resource.data)
+        && kybApproved());
+
+      // Le propriétaire de la fiche (dossier KYB validé) modifie la liste blanche. Un inscrit n'incrémente QUE `registeredCount`, de 1,
+      // dans la limite de la capacité, en créant sa réservation dans la même transaction.
+      allow update: if isAdmin() || (signedIn() && (
+        (ownsEstablishment(resource.data.establishmentId) && onlyChanges(eventFields().concat(['updatedAt'])) && onSiteOk(request.resource.data) && registrationUrlOk(request.resource.data) && kybApproved())
+        || (onlyChanges(['registeredCount']) && joinStepOk(eventId))
+      ));
+
+      allow delete: if isAdmin() || (ownsEstablishment(resource.data.establishmentId) && kybApproved());
+
+      function joinStepOk(eventId) {
+        let reservation = /databases/$(database)/documents/users/$(request.auth.uid)/reservations/$(eventId);
+        return request.resource.data.registeredCount == resource.data.registeredCount + 1
+          && request.resource.data.registeredCount <= resource.data.capacity
+          && !exists(reservation) && existsAfter(reservation);
+      }
+    }
+
+    // Promotions : écrites par le propriétaire de la fiche (dossier KYB validé).
+    match /promotions/{promoId} {
+      allow read: if true;
+      allow create: if ownsEstablishment(request.resource.data.establishmentId) && kybApproved()
+        && request.resource.data.keys().hasOnly(promoFields().concat(['establishmentId', 'createdAt', 'updatedAt']));
+      allow update: if ownsEstablishment(resource.data.establishmentId) && kybApproved()
+        && onlyChanges(promoFields().concat(['updatedAt']));
+      allow delete: if ownsEstablishment(resource.data.establishmentId) && kybApproved();
+    }
+
+    // ───────────────────────── réseau : amis ─────────────────────────
+
+    // friendships/{uidA_uidB} (ids triés). Refus, annulation, retrait et blocage suppriment le document.
+    match /friendships/{id} {
+      // `get` d'un document absent : la transaction d'invitation le lit avant de le créer.
+      allow get: if signedIn() && (resource == null
+        ? request.auth.uid in id.split('_')
+        : (request.auth.uid in resource.data.participants || resource.data.status == 'accepted'));
+      // Amis en commun : les amitiés acceptées d'un tiers sont lisibles.
+      allow list: if signedIn() && (request.auth.uid in resource.data.participants || resource.data.status == 'accepted');
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['participants', 'from', 'to', 'status', 'sentAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants.hasAll([request.resource.data.from, request.resource.data.to])
+        && request.resource.data.from != request.resource.data.to
+        && id == pairId(request.resource.data.participants[0], request.resource.data.participants[1])
+        && request.resource.data.sentAt == request.time;
+
+      // Le destinataire accepte ; l'expéditeur relance (sentAt) tant que l'invitation est en attente.
+      allow update: if signedIn() && (
+        (resource.data.to == request.auth.uid && resource.data.status == 'pending'
+          && onlyChanges(['status', 'acceptedAt']) && request.resource.data.status == 'accepted')
+        || (resource.data.from == request.auth.uid && resource.data.status == 'pending' && onlyChanges(['sentAt']))
+      );
+
+      allow delete: if signedIn() && request.auth.uid in resource.data.participants;
+    }
+
+    // ───────────────────────── messagerie (package kosmos_chat) ─────────────────────────
+
+    // tchat/{id} : conversation à deux, réservée à ses deux participants. Id = leurs uids triés, joints par « _ ».
+    match /tchat/{tchatId} {
+      // `tchatExist` lit un id qui peut ne pas exister.
+      allow get: if signedIn() && (resource == null
+        ? request.auth.uid in tchatId.split('_')
+        : request.auth.uid in resource.data.participants);
+      allow list: if signedIn() && request.auth.uid in resource.data.participants;
+
+      // Création : TchatController.createTchat(oneToOne) de kosmos_chat, seule création des deux apps. `participants` = la paire et elle
+      // seule, l'appelant en fait partie, et l'id du document est celui de cette paire (l'ordre inverse est admis : kosmos_chat le relit
+      // pour d'anciennes conversations). Sans cela un tiers créait tchat/{a_b} avec [lui, a, b] avant le premier échange d'a et de b :
+      // leurs apps trouvaient cette conversation sous l'id attendu, y écrivaient, et le tiers lisait tout.
+      // Les groupes (id créateur_uuid, liste libre) sont donc refusés à la création : WineShare n'en crée aucun. À rouvrir avec une
+      // preuve d'adhésion de chaque membre si les conversations de groupe arrivent.
+      allow create: if signedIn() && pairOnly(request.resource.data.participants);
+
+      // Mise à jour par un participant, sans toucher aux membres : ni tiers ajouté, ni participant retiré. L'ordre de la liste peut
+      // changer : si les deux comptes ouvrent la conversation au même instant, le `set` du second la réécrit dans son ordre à lui.
+      // kosmos_chat ne retire un participant que depuis les réglages d'un groupe (quitter, exclure), écran que WineShare n'ouvre pas.
+      allow update: if signedIn() && request.auth.uid in resource.data.participants
+        && request.resource.data.participants.size() == resource.data.participants.size()
+        && request.resource.data.participants.hasAll(resource.data.participants);
+      allow delete: if signedIn() && request.auth.uid in resource.data.participants;
+
+      function pairOnly(p) {
+        return p is list && p.size() == 2 && p[0] != p[1]
+          && request.auth.uid in p
+          && tchatId in [p[0] + '_' + p[1], p[1] + '_' + p[0]];
+      }
+
+      // Le texte d'un message n'est modéré qu'à la création (onCreateMessageModeration, spec modération des messages) : `content` et
+      // `messageType` ne changent donc plus ensuite, sinon un message anodin pourrait être réécrit après coup. `senderId` non plus :
+      // un participant s'attribuerait le message de l'autre, puis demanderait un push en s'y adossant (bloc notifications).
+      // Les lectures, réactions, suppressions « pour moi » et envois de fichiers (`media`, `metadata`) n'y touchent pas ; après l'envoi
+      // d'un fichier, kosmos_chat réécrit le message entier, ces trois champs à l'identique. Longueur bornée à 2000 caractères : la
+      // modération voit tout le texte et la facture de l'API Natural Language (par tranche de 100 caractères) reste bornée.
+      match /messages/{messageId} {
+        allow read, delete: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/tchat/$(tchatId)).data.participants;
+        allow update: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/tchat/$(tchatId)).data.participants
+          && request.resource.data.get('content', null) == resource.data.get('content', null)
+          && request.resource.data.get('messageType', null) == resource.data.get('messageType', null)
+          && request.resource.data.get('senderId', null) == resource.data.get('senderId', null);
+        allow create: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/tchat/$(tchatId)).data.participants
+          && request.resource.data.get('senderId', request.auth.uid) == request.auth.uid
+          && (request.resource.data.get('content', null) == null
+              || (request.resource.data.content is string && request.resource.data.content.size() <= 2000));
+      }
+    }
+
+    // ───────────────────────── divers ─────────────────────────
+
+    // Demande d'un push : `onCreateNotification` pousse `title` et `body` tels quels à `sendToIds`. Un client n'en écrit que trois types,
+    // toujours avec les 7 mêmes clés (NotifPermissionController.sendNotification, core_kosmos), et chacun doit s'adosser à un fait récent
+    // que l'appelant vient d'écrire lui-même : un message envoyé (kosmos_chat), une demande d'ami envoyée ou acceptée (NetworkActions).
+    // Sans cet adossement, tout compte connecté poussait un texte libre à 50 comptes quelconques. Tout autre type est refusé : like,
+    // comment, event_*… sont écrits par le serveur (Admin SDK, hors règles). Jamais de diffusion à un topic ; aucune lecture.
+    // `metadata` : les clés que le type écrit et rien d'autre. Une clé `route` ferait naviguer l'app du destinataire au tap sur le push.
+    // `title` et `body` sont bornés mais PAS comparés aux libellés : ceux-ci vivent dans les traductions des apps, et un libellé
+    // retouché ferait perdre le push en silence (core avale le refus ; le message ou la demande d'ami restent écrits).
+    // Un seul destinataire par demande, pour les trois types : aucune app n'en écrit davantage, WineShare ne crée que des conversations
+    // à deux (bloc tchat).
+    // Ce que ces règles ne ferment PAS : tout compte pousse encore un texte libre (titre de 100 caractères, corps de 300) à un compte de
+    // son choix, un seul par écriture. Il lui suffit d'ouvrir la conversation avec lui et d'y écrire, ou de lui envoyer une demande d'ami :
+    // rien de cela ne demande l'accord du destinataire, pas même de ne pas avoir été bloqué par lui. Il rejoue ce push à volonté pendant
+    // la fenêtre de 10 minutes (id automatique, rien à dédoublonner) et la rouvre par un nouveau message ou une relance.
+    // L'auteur reste identifiable : `metadata.tchatId` ou `metadata.uid` portent son uid, vérifié ici, dans un document qu'aucun client
+    // ne peut lire, modifier ni supprimer.
+    match /notifications/{id} {
+      allow create: if signedIn() && pushShapeOk(request.resource.data) && (
+        (request.resource.data.type == 'tchat_message' && tchatPushOk(request.resource.data))
+        || (request.resource.data.type == 'friend_request' && friendRequestPushOk(request.resource.data))
+        || (request.resource.data.type == 'friend_accepted' && friendAcceptedPushOk(request.resource.data))
+      );
+
+      function pushShapeOk(d) {
+        return d.keys().hasOnly(['sendToIds', 'title', 'body', 'type', 'toTopic', 'topic', 'metadata'])
+          && d.get('toTopic', false) == false
+          && d.get('topic', null) == null
+          && d.sendToIds is list && d.sendToIds.size() == 1 && d.sendToIds[0] is string && d.sendToIds[0] != request.auth.uid
+          && d.title is string && d.title.size() <= 100
+          && (d.get('body', null) == null || (d.body is string && d.body.size() <= 300))
+          && d.metadata is map;
+      }
+
+      // Fenêtre anti-rejeu : horodatage de moins de 10 minutes. Borné aussi vers le futur (1 minute d'écart d'horloge toléré) : les règles
+      // de friendships et de messages laissent le client choisir `sentAt`, `acceptedAt` et `sendAt` à la mise à jour, et une date
+      // lointaine rouvrirait la fenêtre à vie.
+      function recent(t) {
+        return t < request.time + duration.value(1, 'm') && request.time < t + duration.value(10, 'm');
+      }
+
+      // Message de l'appelant dans SA conversation à deux avec le destinataire : l'id de la conversation est celui de la paire (les deux
+      // uids joints par « _ », triés à la création ; l'ordre inverse est admis, kosmos_chat le relit pour d'anciennes conversations),
+      // et les deux comptes en sont participants. `metadata` : les 5 clés de kosmos_chat ; `tchatPicture` et `tchatName` y sont nuls pour
+      // une conversation à deux, et bornés comme `tchatType` pour qu'aucun texte libre ne voyage dans les données du push.
+      function tchatPushOk(d) {
+        let to = d.sendToIds[0];
+        let participants = get(/databases/$(database)/documents/tchat/$(d.metadata.tchatId)).data.participants;
+        let message = get(/databases/$(database)/documents/tchat/$(d.metadata.tchatId)/messages/$(d.metadata.messageId)).data;
+        return d.metadata.keys().hasOnly(['tchatId', 'tchatPicture', 'tchatName', 'tchatType', 'messageId'])
+          && strOrNull(d.metadata.get('tchatPicture', null), 2000) && strOrNull(d.metadata.get('tchatName', null), 200)
+          && strOrNull(d.metadata.get('tchatType', null), 20)
+          && d.metadata.tchatId is string && d.metadata.messageId is string
+          && d.metadata.tchatId in [request.auth.uid + '_' + to, to + '_' + request.auth.uid]
+          && participants.hasAll([request.auth.uid, to])
+          && message.senderId == request.auth.uid && recent(message.sendAt);
+      }
+
+      // Demande d'ami : `metadata` = { uid: l'appelant }, et la relation de la paire dans l'état que le push annonce.
+      // Envoi, envoi groupé et relance : en attente, de l'appelant vers le destinataire, `sentAt` récent.
+      function friendRequestPushOk(d) {
+        let f = get(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid, d.sendToIds[0]))).data;
+        return d.metadata.keys().hasOnly(['uid']) && d.metadata.uid == request.auth.uid
+          && f.status == 'pending' && f.from == request.auth.uid && f.to == d.sendToIds[0] && recent(f.sentAt);
+      }
+      // Acceptation (bouton Accepter ou invitation croisée) : acceptée, du destinataire vers l'appelant, `acceptedAt` récent.
+      function friendAcceptedPushOk(d) {
+        let f = get(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid, d.sendToIds[0]))).data;
+        return d.metadata.keys().hasOnly(['uid']) && d.metadata.uid == request.auth.uid
+          && f.status == 'accepted' && f.to == request.auth.uid && f.from == d.sendToIds[0] && recent(f.acceptedAt);
+      }
+    }
+
+    // Signalements (package_signalement) : on écrit, on ne relit jamais. Le back-office passe par l'Admin SDK.
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.fromId == userRef(request.auth.uid)
+        && request.resource.data.sendAt == request.time;
+    }
+
+    // Codes de parrainage : lecture unitaire (pas de liste), création pour soi.
+    match /referral_codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && code.matches('[A-HJ-NP-Z2-9]{6}')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Pseudos : réservation `pseudos/{pseudoEnMinuscules}` = { uid }, écrite dans la même transaction que users/{uid}.pseudo et
+    // users/{uid}.pseudoLower. Lecture unitaire (pas de liste), création et suppression par le seul titulaire
+    // (la réservation doit correspondre à users.pseudoLower après commit), aucune mise à jour.
+    match /pseudos/{pseudo} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && pseudo.matches('[a-z0-9._]{3,20}')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('pseudoLower', '') == pseudo;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('pseudoLower', '') != pseudo;
+    }
+
+    // Blog : lecture publique (invités compris), écriture par un administrateur (back-office) ou l'Admin SDK (seed).
+    match /articles/{id} {
+      allow read: if true;
+      // Rédigés dans le back-office (FireCMS) par un administrateur, plus par le seed seul.
+      allow write: if isAdmin();
+    }
+
+    // Configuration publique de l'app, lue avant connexion (coupe-circuit maintenance, CGVU).
+    match /app_config/{docId} {
+      allow read: if docId == 'metadata';
+    }
+
+    // Connexion Apple (iOS) : Apple ne renvoie l'e-mail qu'à la première connexion, le package le garde ici.
+    // L'identifiant Apple n'est pas devinable ; lecture unitaire possible avant connexion, jamais en liste.
+    match /AppleEmailStore/{appleUserId} {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['email']);
+    }
+
+    // Tout le reste (invoices, payments, deleted_users, accountDeletionRequests, logs, rate_limits…) : serveur seul.
+    // `accountDeletionRequests` (jetons de suppression, 24 h) et `rate_limits` se purgent par politique TTL : firestore.indexes.json.
+  }
+}

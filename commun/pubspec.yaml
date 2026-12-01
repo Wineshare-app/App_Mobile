@@ -1,0 +1,76 @@
+name: commun
+description: Code partagé WineShare (client + pro) - thème, widgets, modèles, repositories.
+version: 0.0.1
+publish_to: none
+environment:
+  sdk: ^3.7.2
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  json_annotation:
+  freezed_annotation:
+  cloud_firestore:
+  cloud_functions:
+  firebase_auth:
+  firebase_storage:
+  hooks_riverpod:
+  auto_route:
+  easy_localization:
+  connectivity_plus:
+  iconsax:
+  cached_network_image:
+  flutter_svg:
+
+  core_kosmos:
+    path: ../packages/core_kosmos
+  ui_kosmos_v4:
+    path: ../packages/ui_kosmos_v4
+  skeleton:
+    path: ../packages/skeleton
+  settings_kosmos:
+    path: ../packages/settings_kosmos
+  package_signalement:
+    path: ../packages/package_signalement
+  permissionrequest:
+    path: ../packages/permissionrequest
+  video_player:
+  chewie:
+  camera:
+  crop_your_image: ^2.0.0
+  image:
+  path_provider:
+  firebase_crashlytics: ^5.2.0
+  firebase_analytics: ^12.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints:
+  freezed:
+  build_runner:
+  json_serializable:
+  fake_cloud_firestore: ^4.1.0+1
+
+# ui_kosmos_v4 v7.5 n'épingle pas assez ces dépendances transitives ; sans les
+# contraintes du pubspec de l'app client (qui les retient), pub résout des
+# versions plus récentes incompatibles avec son code (address_row.dart,
+# file_picker_field.dart, rendu HTML). Versions alignées sur WineShare-client/pubspec.lock.
+dependency_overrides:
+  file_picker: 11.0.2
+  map_launcher: 4.5.0
+  html: 0.15.6
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
+  fonts:
+    - family: Merriweather Sans
+      fonts:
+        - asset: assets/fonts/MerriweatherSans-Bold.ttf
+          weight: 700
+    - family: WsIcons
+      fonts:
+        - asset: assets/fonts/WsIcons.ttf

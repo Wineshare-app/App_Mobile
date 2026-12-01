@@ -1,0 +1,32 @@
+{
+  "name": "functions",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "npm run build && node --test 'lib/**/*.test.js'",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "shell": "npm run build && firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log",
+    "seed": "node ../tool/seed/seed.mjs --project wineshare-448aa",
+    "algolia:reindex": "npm run build && node ../tool/algolia/reindex.mjs --project wineshare-448aa"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "dependencies": {
+    "@firebase/database": "^0.14.4",
+    "@firebase/storage": "^0.11.2",
+    "algoliasearch": "^5.60.0",
+    "firebase-admin": "^13.6.0",
+    "firebase-functions": "^7.2.2",
+    "mailer-send-ts": "^1.7.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.1.0",
+    "typescript": "^5.7.3"
+  },
+  "private": true
+}

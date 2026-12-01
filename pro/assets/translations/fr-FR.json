@@ -1,0 +1,1252 @@
+{
+  "package": {
+    "tchat": {
+      "add-participants": "Ajouter des participants",
+      "block-user": "Bloquer l'utilisateur",
+      "builder": {
+        "no-message": "Aucun message"
+      },
+      "cancel-audio": "Glisser pour annuler <",
+      "change-name-confirm-button": "Valider",
+      "closed": {
+        "subtitle": "Cette conversation est clôturée.",
+        "title": "Conversation clôturée"
+      },
+      "delete-conversation": "Effacer la conversation",
+      "delete-group": "Supprimer le groupe",
+      "deleted-message-row-info": "Message supprimé",
+      "event": {
+        "delete-tchat": "Supprimer cette conversation",
+        "delete-tchat-sure": "Voulez-vous vraiment supprimer cette conversation ?",
+        "unlock": "Débloquer",
+        "report-and-block": "Signaler et Bloquer",
+        "delete-message": "Supprimer pour moi",
+        "delete-message-for-everyone": "Supprimer pour tout le monde",
+        "see-group": "Voir le groupe"
+      },
+      "image": "Image",
+      "info": {
+        "conversation-deleted-success": "Conversation supprimée",
+        "delete-group": "Le groupe a été supprimé",
+        "leave-group": "Vous avez quitté le groupe",
+        "remove-user": "Utilisateur retiré du groupe",
+        "delete-my-group-confirm": "Voulez-vous vraiment supprimer ce groupe ?",
+        "delete-user-confirm": "Voulez-vous vraiment retirer cet utilisateur du groupe ?",
+        "last-leave-group-confirm": "Vous êtes le dernier membre : quitter supprimera le groupe. Continuer ?",
+        "leave-group-confirm": "Voulez-vous vraiment quitter ce groupe ?"
+      },
+      "leave-group": "Quitter le groupe",
+      "list": {
+        "closed-conversation": "Conversation clôturée",
+        "group-default-title": "Groupe",
+        "new-conversation": "Nouvelle conversation",
+        "no-tchat": "Aucune conversation",
+        "no-tchat-content": "Vos conversations s'afficheront ici.",
+        "oto-default-title": "Conversation",
+        "title": "Messages"
+      },
+      "message": {
+        "cant-send-message-blocked": "Vous ne pouvez pas envoyer de message à cet utilisateur.",
+        "blocked-by-you": "Vous avez bloqué cet utilisateur.",
+        "blocked-by-other": "Cet utilisateur vous a bloqué.",
+        "input-hint": "Message…",
+        "no-media": "Aucun média",
+        "no-message": "Aucun message",
+        "no-message-body": "Envoyez votre premier message pour démarrer la conversation.",
+        "today": "Aujourd'hui",
+        "yesterday": "Hier",
+        "date": "{weekday} {day} {month}"
+      },
+      "mute-user": "Couper le son de l'utilisateur",
+      "new-group": "Nom du groupe",
+      "notification": {
+        "new_message": {
+          "body": "{} vous a envoyé un nouveau message",
+          "title": "Nouveau message"
+        }
+      },
+      "online-at": "en ligne le {}",
+      "online-today-at": "en ligne aujourd'hui à {}",
+      "online-yesterday-at": "en ligne hier à {}",
+      "other-actions": "Autres actions",
+      "participants": "Participants ({})",
+      "preview": {
+        "audio": "Message audio",
+        "media": { "one": "Média", "other": "{} médias" },
+        "reply-audio": "Message audio"
+      },
+      "remove-user": "Retirer l'utilisateur",
+      "reply-to": {
+        "image": "Image",
+        "me": "Moi",
+        "media": { "one": "Média", "other": "{} médias" },
+        "unknown-user": "Utilisateur",
+        "video": "Vidéo"
+      },
+      "report-user": "Signaler l'utilisateur",
+      "restricted": {
+        "not-sent": {
+          "send": "Envoyer la demande",
+          "subtitle": "Votre demande de conversation n'a pas encore été envoyée.",
+          "title-accent": "demande de conversation",
+          "title-prefix": "Envoyez une "
+        },
+        "receiver": {
+          "accept": "Accepter",
+          "refuse": "Refuser",
+          "refused-banner": {
+            "subtitle": "Vous avez refusé cette conversation.",
+            "title": "Conversation refusée"
+          },
+          "subtitle": "souhaite démarrer une conversation avec vous.",
+          "title-accent": "demande de conversation",
+          "title-prefix": "Nouvelle "
+        },
+        "receiver-after-refusal": {
+          "subtitle": "Vous avez refusé cette demande.",
+          "title-accent": "refusée",
+          "title-prefix": "Demande ",
+          "undo": "Annuler le refus"
+        },
+        "refused": {
+          "subtitle": "Votre demande de conversation a été refusée.",
+          "title-accent": "refusée",
+          "title-prefix": "Demande "
+        },
+        "requester": {
+          "cancel": "Annuler la demande",
+          "cancelled-banner": {
+            "subtitle": "Vous avez annulé votre demande.",
+            "title": "Demande annulée"
+          },
+          "subtitle": "En attente d'acceptation de votre demande.",
+          "title-accent": "en attente",
+          "title-prefix": "Demande "
+        }
+      },
+      "status": {
+        "audioRec": "enregistre un audio…",
+        "multiple-online": "{} en ligne",
+        "online": "en ligne",
+        "typing": "écrit…"
+      },
+      "unblock-user": "Débloquer l'utilisateur",
+      "unmute-user": "Activer le son de l'utilisateur",
+      "user-deleted": "Utilisateur supprimé",
+      "video": "Vidéo",
+      "add": "Ajouter",
+      "media": "Voir les photos et vidéos",
+      "silence": "Mode silencieux",
+      "silence-on": "Activé",
+      "silence-off": "Non activé",
+      "admin-group": "Administration du groupe",
+      "me": "Uniquement moi",
+      "all-user": "Tout le monde"
+    },
+    "commentary": {
+      "sure-delete-commentary": {
+        "title": "Supprimer le commentaire",
+        "subtitle": "Êtes-vous sûr de vouloir supprimer ce commentaire ?"
+      }
+    },
+    "validator": {
+      "must-have-value": "Ce champ est obligatoire",
+      "email-invalid": "Veuillez entrer un e-mail valide",
+      "password-invalid-length": "6 caractères minimum",
+      "password-invalid-maj": "1 majuscule minimum",
+      "password-invalid-min": "1 minuscule minimum",
+      "password-invalid-number": "1 chiffre minimum",
+      "password-invalid-special-char": "1 caractère spécial minimum (&?!@#)",
+      "password-not-match": "Les mots de passe sont différents",
+      "number-invalid": "Veuillez entrer un nombre valide",
+      "number-out-of-range": "Veuillez entrer un nombre entre {min} et {max}",
+      "number-out-of-min": "Veuillez entrer un nombre supérieur à {min}",
+      "number-out-of-max": "Veuillez entrer un nombre inférieur à {max}",
+      "date-invalid": "Veuillez entrer une date valide",
+      "date-out-of-range": "Veuillez entrer une date entre {min} et {max}",
+      "date-out-of-min": "Veuillez entrer une date supérieure à {min}",
+      "date-out-of-max": "Veuillez entrer une date inférieure à {max}",
+      "alpha-invalid": "Veuillez entrer une valeur valide",
+      "code-invalid": "Veuillez entrer un code valide"
+    },
+    "core": {
+      "popup": {
+        "select-picture-from": "Sélectionner une photo"
+      }
+    },
+    "picker": {
+      "number-picture": {
+        "zero": "Aucune photo",
+        "one": "1 photo",
+        "other": "{} photos"
+      },
+      "number-video": {
+        "zero": "Aucune vidéo",
+        "one": "1 vidéo",
+        "other": "{} vidéos"
+      },
+      "write-message": "Ecrivez un message..",
+      "camera": {
+        "shootingTips": "Prendre une photo",
+        "confirm": "Valider",
+        "saving": "Enregistrement...",
+        "shootingWithRecordingTips": "Restez appuyé pour filmer."
+      }
+    },
+    "ui-kosmos_v4": {
+      "field": {
+        "phone_number_field": {
+          "search-label": "Rechercher un pays",
+          "error_message": "Veuillez entrer un numéro de téléphone valide"
+        },
+        "input": {
+          "choose-media": "Appuyez pour choisir une photo",
+          "choose-image": "Choisir une image",
+          "choose-file": "Appuyez pour choisir un fichier",
+          "press-to-modify": "Appuyez pour modifier le fichier",
+          "hour-picker": {
+            "hint": "Choisir une heure",
+            "full-hour-field": "{}:{}"
+          }
+        }
+      }
+    },
+    "signalement": {
+      "filePicker": {
+        "title": "Ajouter des fichiers"
+      },
+      "description": {
+        "title": "Dites-nous en plus"
+      }
+    },
+    "field": {
+      "auth": {
+        "email-or-id": {
+          "title": "Adresse email",
+          "hint": "john.doe@gmail.com"
+        },
+        "email": {
+          "title": "Adresse email",
+          "hint": "john.doe@gmail.com"
+        },
+        "password": {
+          "title": "Mot de passe",
+          "hint": "Mot de passe",
+          "security-action": "Que faire ?"
+        },
+        "actual-password": {
+          "title": "Mot de passe actuel",
+          "hint": "Mot de passe actuel"
+        },
+        "new-password": {
+          "title": "Nouveau mot de passe",
+          "hint": "Nouveau mot de passe"
+        },
+        "repeat-password": {
+          "title": "Confirmation mot de passe",
+          "hint": "Confirmation mot de passe"
+        },
+        "new-repeat-password": {
+          "title": "Confirmez nouveau mot de passe",
+          "hint": "Confirmez nouveau mot de passe"
+        },
+        "phone": {
+          "title": "Numéro de téléphone",
+          "hint": "06 00 00 00 00"
+        },
+        "code": {
+          "title": "Code reçu par SMS",
+          "hint": ""
+        }
+      },
+      "textarea": {
+        "title": "TextArea",
+        "hint": "Écrivez ici.."
+      }
+    },
+    "complete-profil": {
+      "title": "Complétez votre profil"
+    },
+    "kosmos-auth": {
+      "enter-valid-phone": "Veuillez saisir un numéro valide.",
+      "must-have-valid-email": "Veuillez saisir un e-mail valide.",
+      "reset-apple-signin": "Réinitialisez la connexion Apple dans vos réglages iOS.",
+      "phone-added-success": "Votre numéro de téléphone a été ajouté avec succès.",
+      "invalid-email": "Aucun utilisateur n’a été trouvé avec les informations renseignées.",
+      "user-not-found": "Aucun utilisateur n’a été trouvé avec les informations renseignées.",
+      "user-disabled": "Votre compte à été désactivé par l’administrateur.",
+      "wrong-password": "Le mot de passe est erroné.",
+      "email-already-in-use": "Cette adresse email est déjà utilisée.",
+      "phone-already-in-use": "Ce numéro de téléphone est déjà utilisé.",
+      "weak-password": "Le mot de passe saisi est trop faible",
+      "account-exists-with-different-credential": "Un compte existe déjà avec cette adresse email.",
+      "invalid-credential": "Aucun utilisateur n’a été trouvé avec les informations renseignées.",
+      "invalid-verification-code": "Le code de vérification saisi n’est pas valide.",
+      "invalid-verification-id": "Le code de vérification saisi n’est pas valide.",
+      "requires-recent-login": "Vous devez vous reconnecter pour effectuer cette action.",
+      "invalid-phone-number": "Le numéro de téléphone saisi n’est pas valide.",
+      "error-phone-not-exist": "Ce numéro de téléphone n’existe pas.",
+      "code-invalid": "Veuillez entrer un code valide",
+      "code-is-required": "Veuillez entrer le code reçu par SMS",
+      "email-must-be-verified": "Vous devez vérifier votre adresse email pour continuer.",
+      "tiers-auth-valid-email": "Votre compte tiers doit avoir un email valide pour continuer.",
+      "send-reset-password-email": "Un email de réinitialisation de mot de passe a été envoyé à l’adresse email renseignée.",
+      "error-internet": "Un problème de connexion est survenu. Vérifiez votre connexion Internet.",
+      "error-default": "Une erreur est survenue, veuillez recommencer.",
+      "must-accept-cgu": "Vous devez accepter les conditions générales d’utilisation pour continuer.",
+      "password-security": "Format mot de passe",
+      "password-security-length": "6 caractères minimum",
+      "password-security-maj": "Contient au moins 1 majuscule",
+      "password-security-min": "Contient au moins 1 minuscule",
+      "password-security-number": "Contient au moins 1 chiffre",
+      "password-security-special": "Contient au moins 1 caractère spécial (&?!@#)",
+      "success-change-password": "Votre mot de passe a été modifié avec succès.",
+      "phone-update-success": "Votre numéro de téléphone a été changé !",
+      "cant-be-same-password": "Le nouveau mot de passe doit être différent de l'ancien.",
+      "cant-be-same-email": "Le nouvel email doit être différent de l'ancien.",
+      "cant-be-same-phone": "Le nouveau numéro doit être différent de l'ancien.",
+      "code-is-expired": "Le code de vérification a expiré.",
+      "code-sent": "Un code de vérification vous a été envoyé par SMS.",
+      "too-many-requests": "Trop de tentatives de connexion. Veuillez réessayer plus tard."
+    },
+    "skeleton": {
+      "auth": {
+        "not-connected": "Vous n'êtes pas connecté.",
+        "not-connected-redirect": "Redirection vers la connexion…",
+        "signin": "Connexion",
+        "already-have-account": "Vous avez déjà un compte ?",
+        "login-title": "Connectez-vous ou\ncréez un compte.",
+        "login-phone-title": "Connectez-vous",
+        "verify-phone-title": "Entrez le code reçu par SMS pour vous connecter",
+        "verify-phone-code-title": "Validez votre numéro de téléphone",
+        "code-expire-in": "Le code expire dans {time} minutes",
+        "no-code": "Pas reçu ?",
+        "resend-code": "Renvoyer",
+        "forgot-password": "Mot de passe oublié ?",
+        "reset-password": "Réinitialiser",
+        "no-account": "Pas de compte ?",
+        "create-account": "Créer maintenant",
+        "login-with-phone": "Se connecter par téléphone",
+        "login-with-email": "Se connecter par email",
+        "or-connect-with": "ou connectez-vous avec",
+        "or-signup-with": "ou inscrivez-vous avec",
+        "verify-email": "Vérifiez votre boîte mail",
+        "verify-email-subtitle": "Vous avez reçu un email afin de Réinitialiser votre mot de passe.",
+        "create-account-verify-email": "Vérifiez votre boîte mail",
+        "create-account-title": "Créez un compte",
+        "create-account-verify-email-subtitle": "Un email de vérification vous a été envoyé à l'adresse {}",
+        "reset-password-modal": {
+          "title": "Réinitialiser mot de passe",
+          "subtitle": "Entrez l’adresse email associée à votre compte. Nous vous enverrons un email de réinitialisation sur celle-ci."
+        },
+        "tiers-signin": {
+          "get-password-title": "Entrez votre mot de passe",
+          "get-password-subtitle": "Nous avons trouvé un compte avec cette adresse email, veuillez entrer votre mot de passe pour vous connecter."
+        }
+      },
+      "profile": {
+        "delete-success": "Votre compte a été supprimé avec succès.\nÀ très vite",
+        "logout": "Se déconnecter",
+        "delete-account": "Supprimer mon profil",
+        "delete-my-account": "Supprimer mon compte",
+        "delete-my-account-subtitle": "Souhaitez-vous vraiment supprimer votre compte ?",
+        "logout-success": "Vous avez été déconnecté avec succès.\nÀ très vite"
+      },
+      "new-cgu-must-be-accepted": "Vous devez accepter les nouvelles conditions générales d’utilisation pour continuer."
+    },
+    "onboarding": {
+      "button_next": "Suivant",
+      "button_start": "Terminer",
+      "skip": "Passer"
+    },
+    "permission": {
+      "notification": {
+        "title": "Notifications Push",
+        "redirect-to-settings": "Souhaitez-vous activer notre service de notifications Push ? Il vous aidera à exploiter tout le potentiel de notre application.",
+        "button": "Activer les notifications"
+      },
+      "camera": {
+        "title": "Caméra",
+        "redirect-to-settings": "Pour bénéficier de cette fonctionnalité, vous devez accepter la permission de caméra.",
+        "button": "Activer la camera"
+      },
+      "microphone": {
+        "title": "Microphone",
+        "redirect-to-settings": "Pour bénéficier de cette fonctionnalité, vous devez accepter la permission de microphone.",
+        "button": "Activer le micro"
+      },
+      "accessMediaLocation": {
+        "title": "Accès emplacement média",
+        "redirect-to-settings": "Pour bénéficier de cette fonctionnalité, vous devez accepter la permission d'accés à l'emplacement média.",
+        "button": "Activer l'accés"
+      },
+      "mediaLibrary": {
+        "title": "Bibliothèque média",
+        "redirect-to-settings": "Pour bénéficier de cette fonctionnalité, vous devez accepter la permission d'accés à la bibliothèque média.",
+        "button": "Activer l'accés"
+      },
+      "photos": {
+        "title": "Photos",
+        "redirect-to-settings": "Pour bénéficier de cette fonctionnalité, vous devez accepter la permission d'accés à vos photos.",
+        "button": "Activer l'accés"
+      },
+      "storage": {
+        "title": "Stockage",
+        "redirect-to-settings": "Pour bénéficier de cette fonctionnalité, vous devez accepter la permission d'accés au stockage.",
+        "button": "Activer l'accés"
+      },
+      "mic": {
+        "redirect-to-settings": "Veuillez autoriser le microphone dans les paramètres de votre téléphone.",
+        "title": "Microphone",
+        "button": "Ouvrir les paramètres"
+      },
+      "notif-push": {
+        "title": "Notifications Push",
+        "desc": "Souhaitez-vous activer notre service de notifications Push ? Il vous aidera à exploiter tout le potentiel de notre application.",
+        "button": "Activer les notifications"
+      },
+      "location": {
+        "title": "Géolocalisation",
+        "desc": "Pour utiliser pleinement de notre application mobile, vous devez accepter la géolocalisation.",
+        "button": "Activer la géolocalisation",
+        "redirect-to-settings": "Veuillez autoriser la géolocalisation dans les paramètres de votre téléphone."
+      },
+      "background-location": {
+        "title": "Géolocalisation en arrière plan",
+        "desc": "Souhaitez-vous activer notre service de géolocalisation en arrière plan ? Il sera essentiel au fonctionnement de l’application.",
+        "button": "Activer la géolocalisation en arrière plan"
+      },
+      "skip": "Passer"
+    },
+    "image": {
+      "from-gallery": "Galerie",
+      "from-camera": "Appareil photo"
+    },
+    "duration": {
+      "now": "À l'instant",
+      "days-ago": "{} j",
+      "x-days": "{} j",
+      "hours-ago": "{} h",
+      "minutes-ago": "{} min",
+      "seconds-ago": "{} sec",
+      "months-ago": "{} mois",
+      "years-ago": "{} ans",
+      "moment-ago": "Il y a un moment",
+      "yesterday": "Hier"
+    },
+    "settings": {
+      "section-title": {
+        "modify": "Modifier",
+        "personnal-data": "Mon compte",
+        "settings": "Paramètres",
+        "other": "Autres",
+        "link": "Liens",
+        "social": "Réseaux sociaux",
+        "security": "Sécurité"
+      },
+      "node": {
+        "blocked-users": {
+          "unblock": "Débloquer l'utilisateur",
+          "block": "Bloquer l'utilisateur",
+          "unblock-success": "Utilisateur débloqué avec succès",
+          "title": "Utilisateurs bloqués",
+          "subtitle": "Liste des utilisateurs bloqués"
+        },
+        "change-personnal-content": {
+          "title": "Informations personnelles",
+          "subtitle": "Nom, prénom..."
+        },
+        "security": {
+          "title": "Sécurité",
+          "subtitle": "Mot de passe, tél, e-mail..."
+        },
+        "payment": {
+          "title": "Moyens de paiement",
+          "subtitle": "Carte bancaire / Apple Pay / RIB"
+        },
+        "phone-number": {
+          "title": "Numéro de téléphone"
+        },
+        "change-email": {
+          "title": "Adresse email"
+        },
+        "change-password": {
+          "title": "Mot de passe",
+          "subtitle": "Dernière modification: {timeAgo}"
+        },
+        "push-notif": {
+          "title": "Notifications push"
+        },
+        "email-notif": {
+          "title": "Notifications email"
+        },
+        "help": {
+          "title": "Aide",
+          "subtitle": "Contactez-nous par email"
+        },
+        "share": {
+          "title": "Partager l'app",
+          "subtitle": "Soutenez-nous en partageant l'app"
+        },
+        "link": {
+          "privacy-policy": "Politique de confidentialité",
+          "legal-mention": "Mentions légales",
+          "legal-notice": "Mentions légales",
+          "cgvu": "Conditions générales de ventes et d'utilisation",
+          "about": "À propos"
+        },
+        "social": {
+          "facebook": "Facebook",
+          "instagram": "Instagram",
+          "twitter": "Twitter",
+          "linkedin": "Linkedin",
+          "snapchat": "Snapchat"
+        }
+      }
+    },
+    "network-error": {
+      "title": "Erreur réseau 😕",
+      "subtitle": "Aucune connexion Internet n’est détectée. Veuillez vérifier votre connexion au réseau.",
+      "button": "Actualiser"
+    }
+  },
+  "date": {
+    "weekday": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    },
+    "weekday-short": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Jeu",
+      "5": "Ven",
+      "6": "Sam",
+      "7": "Dim"
+    },
+    "day-by-id": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    },
+    "month-index": {
+      "1": "janvier",
+      "2": "février",
+      "3": "mars",
+      "4": "avril",
+      "5": "mai",
+      "6": "juin",
+      "7": "juillet",
+      "8": "août",
+      "9": "septembre",
+      "10": "octobre",
+      "11": "novembre",
+      "12": "décembre"
+    },
+    "month-short": {
+      "1": "janv.",
+      "2": "févr.",
+      "3": "mars",
+      "4": "avr.",
+      "5": "mai",
+      "6": "juin",
+      "7": "juil.",
+      "8": "août",
+      "9": "sept.",
+      "10": "oct.",
+      "11": "nov.",
+      "12": "déc."
+    },
+    "month-by-id": {
+      "1": "janvier",
+      "2": "février",
+      "3": "mars",
+      "4": "avril",
+      "5": "mai",
+      "6": "juin",
+      "7": "juillet",
+      "8": "août",
+      "9": "septembre",
+      "10": "octobre",
+      "11": "novembre",
+      "12": "décembre"
+    },
+    "day": {
+      "mo": "Lu",
+      "tu": "Ma",
+      "we": "Me",
+      "th": "Je",
+      "fr": "Ve",
+      "sa": "Sa",
+      "su": "Di"
+    },
+    "month": {
+      "january": "Janvier",
+      "february": "Février",
+      "march": "Mars",
+      "april": "Avril",
+      "may": "Mai",
+      "june": "Juin",
+      "july": "Juillet",
+      "august": "Août",
+      "september": "Septembre",
+      "october": "Octobre",
+      "november": "Novembre",
+      "december": "Décembre"
+    },
+    "event": {
+      "cancel": "Annuler",
+      "validate": "Valider"
+    },
+    "range": {
+      "no_date": "Aucune date"
+    }
+  },
+  "utils": {
+    "number_x": "n°{}",
+    "mandatory-fields": "* Les champs marqués sont obligatoires",
+    "submit": "Envoyer",
+    "choose": "Choisir",
+    "validate-and-modify": "Valider et modifier",
+    "modify": "Modifier",
+    "by-default": "Par défaut",
+    "deactivate": "Désactivées",
+    "activate": "Activées",
+    "loading": "Chargement..",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "next": "Suivant",
+    "skip": "Passer",
+    "update": "Mettre à jour",
+    "connexion": "Connexion",
+    "validate": "Valider",
+    "success": "Succès",
+    "yes": "Oui",
+    "no": "Non",
+    "error": "Erreur",
+    "reinit": "Réinitialiser",
+    "cgvu": "CGVU",
+    "validate-and-continue": "Valider et continuer",
+    "confidentiality-policy": "Politique de confidentialité",
+    "cgvu-and-confidentiality": "CGVU et politique de confidentialité",
+    "accept-cgvu-and-confidentiality": "J’accepte la politique de confidentialité et les conditions générales de ventes et d'utilisation.",
+    "what-do-you-want-to-do": "Que souhaitez vous faire ?",
+    "error-default": "Une erreur est survenue, veuillez recommencer.",
+    "save": "Enregistrer",
+    "unlock": "Débloquer",
+    "select": "Sélectionner",
+    "confirm": "Confirmer",
+    "text": "Texte",
+    "undo": "Annuler",
+    "done": "Terminé",
+    "line": "Ligne",
+    "rectangle": "Rectangle",
+    "drawing": "Dessin",
+    "circle": "Cercle",
+    "arrow": "Flèche",
+    "dash-line": "Pointillés",
+    "change-mode": "Changer de mode",
+    "change-color": "Changer de couleur",
+    "change-brush-size": "Taille du pinceau",
+    "clear-all-progress": "Tout effacer",
+    "none-zoom": "Sans zoom"
+  },
+  "app": {
+    "offline": "Pas de connexion Internet",
+    "tabs": {
+      "establishment": "Établissement",
+      "events": "Évènements & promos",
+      "wine-list": "Carte",
+      "messages": "Messages",
+      "settings": "Paramètres"
+    },
+    "placeholder": {
+      "title": "Bientôt disponible"
+    },
+    "settings": {
+      "title": "Paramètres",
+      "my-account": "Mon compte",
+      "section": {
+        "billing": "Abonnement & Paiement",
+        "security": "Sécurité",
+        "privacy": "Confidentialité",
+        "support": "Support",
+        "legal": "Légal"
+      },
+      "subscription": "Abonnement",
+      "premium": "Premium",
+      "kyb": "Vérification KYB",
+      "kyb-approved": "Validé",
+      "account-security": "Sécurité du compte",
+      "social-hint": "Si vous êtes connecté via Google ou Apple, e-mail et mot de passe se gèrent depuis ce compte.",
+      "help": "Centre d'aide et support",
+      "share": "Partager l'application",
+      "share-default": "Découvrez WineShare, le réseau social des passionnés de vin !",
+      "cgvu": "Conditions générales de vente et d'utilisation",
+      "tiktok": "TikTok",
+      "logout": "Déconnexion",
+      "unblock": "Débloquer",
+      "blocked-empty": {
+        "title": "Aucun utilisateur bloqué",
+        "message": "Les comptes que vous bloquez apparaîtront ici."
+      },
+      "delete": {
+        "title": "Supprimer mon compte",
+        "question": "Supprimer votre compte ?",
+        "message": "Cette action est définitive et conforme RGPD. Les données de votre compte seront supprimées et irrécupérables.",
+        "confirm": "Supprimer"
+      }
+    },
+    "kyb": {
+      "form": {
+        "title": "Vérification de votre établissement",
+        "intro": "Pour accéder à WineShare Pro, l'équipe WineShare vérifie votre identité et votre établissement. Renseignez les informations ci-dessous.",
+        "last-name": "Nom",
+        "last-name-hint": "Votre nom",
+        "first-name": "Prénom",
+        "first-name-hint": "Votre prénom",
+        "company": "Raison sociale",
+        "company-hint": "Raison sociale de votre établissement",
+        "file-hint": "PDF, JPG ou PNG, 15 Mo maximum",
+        "identity": "Pièce d'identité",
+        "kbis": "Extrait KBIS",
+        "license4": "Licence IV (facultative)",
+        "already-sent": "Pièce déjà envoyée",
+        "submit": "Envoyer mon dossier",
+        "errors": {
+          "missing": "Ce champ est obligatoire.",
+          "missing-doc": "Ce document est obligatoire.",
+          "invalid-type": "Format refusé : PDF, JPG ou PNG uniquement.",
+          "too-large": "Fichier trop volumineux (15 Mo maximum)."
+        }
+      },
+      "pending": {
+        "title": "Dossier en cours d'examen",
+        "message": "Votre dossier est en cours d'examen par l'équipe WineShare. Vous aurez accès à l'application dès sa validation."
+      },
+      "rejected": {
+        "title": "Dossier refusé",
+        "default-reason": "Votre dossier n'a pas pu être validé. Vous pouvez le corriger et le soumettre à nouveau.",
+        "resubmit": "Soumettre à nouveau"
+      },
+      "error": {
+        "title": "Dossier indisponible",
+        "message": "Vérifiez votre connexion puis réessayez.",
+        "retry": "Réessayer"
+      },
+      "logout": "Se déconnecter"
+    },
+    "premium": {
+      "title": "Passez à l’offre Premium",
+      "name": "WineShare Premium",
+      "tagline": "Boostez la visibilité de votre établissement.",
+      "badge": "PREMIUM",
+      "founder-badge": "Établissement fondateur",
+      "perks": {
+        "profile": "Profil établissement complet : photos, horaires, carte des vins",
+        "events": "Événements et dégustations illimités, visibles par les amateurs autour de vous",
+        "promotions": "Promotions illimitées : offres, soirées, happy hours",
+        "search": "Présence sur la carte et dans la recherche",
+        "posts": "Les publications des amateurs chez vous affichées sur votre profil",
+        "stats": "Statistiques complètes : vues du profil, clics vers l’itinéraire et le téléphone, publications des amateurs chez vous"
+      },
+      "plan": {
+        "founder": {
+          "badge": "Places limitées",
+          "title": "Fondateur",
+          "subtitle": "Pour les 50 premiers établissements, jusqu’au 31 décembre 2026",
+          "price": "29 € HT",
+          "period": "/ mois",
+          "regular-price": "39 € HT",
+          "regular-note": "tarif garanti pendant 12 mois payés",
+          "perks": {
+            "standard": "Toute l’offre Standard, en illimité",
+            "badge": "Badge « Établissement fondateur » à vie sur votre profil",
+            "launch": "Mise en avant au lancement de l’application",
+            "price": "Prix garanti 12 mois payés, sans engagement"
+          },
+          "cta": "Devenir fondateur"
+        },
+        "monthly": {
+          "tagline": "Tout WineShare, mois par mois",
+          "price": "39 € HT",
+          "period": "/ mois",
+          "ttc": "Soit {} TTC · sans engagement",
+          "cta-trial": "Commencer l’essai"
+        },
+        "annual": {
+          "tagline": "Tout WineShare, au meilleur prix",
+          "offer": "2 mois offerts",
+          "price": "390 € HT",
+          "period": "/ an",
+          "per-month": "Soit 32,50 € HT par mois",
+          "perks": {
+            "standard": "Toute l’offre Standard, en illimité",
+            "months": "2 mois offerts, un seul paiement par an"
+          },
+          "cta": "Choisir l’annuel"
+        }
+      },
+      "then": "{}, puis",
+      "trial": {
+        "day": { "one": "{} jour d’essai gratuit", "other": "{} jours d’essai gratuit" },
+        "week": { "one": "{} semaine d’essai gratuit", "other": "{} semaines d’essai gratuit" },
+        "month": { "one": "{} mois d’essai gratuit", "other": "{} mois d’essai gratuit" },
+        "year": { "one": "{} an d’essai gratuit", "other": "{} ans d’essai gratuit" }
+      },
+      "free": {
+        "day": { "one": "{} jour offert", "other": "{} jours offerts" },
+        "week": { "one": "{} semaine offerte", "other": "{} semaines offertes" },
+        "month": { "one": "{} mois offert", "other": "{} mois offerts" },
+        "year": { "one": "{} an offert", "other": "{} ans offerts" }
+      },
+      "subscribe": "Souscrire",
+      "restore": "Restaurer un abonnement",
+      "restore-none": "Aucun abonnement à restaurer",
+      "active": "Vous êtes abonné Premium",
+      "manage": "Gérer mon abonnement",
+      "legal": "Les abonnements seront débités de votre carte de crédit via votre compte store. Les abonnements seront automatiquement renouvelés sauf annulation dans les 24 heures avant la fin de la période en cours. Vous pouvez annuler à tout moment avec les paramètres de votre compte store. Vous ne pourrez pas annuler l’abonnement en cours pendant la période d’abonnement active.",
+      "cgvu": "CGVU"
+    },
+    "stats": {
+      "title": "Statistiques",
+      "subtitle": " · aperçu de la période",
+      "periods": { "week": "7 jours", "month": "30 jours", "year": "12 mois" },
+      "activity": "Activité",
+      "tiles": {
+        "profile-views": "Vues du profil",
+        "event-views": "Vues événements",
+        "promo-views": "Vues promotions",
+        "interactions": "Toutes les interactions",
+        "directions": "Itinéraire",
+        "reviews": "Avis"
+      },
+      "months": { "1": "JAN", "2": "FÉV", "3": "MAR", "4": "AVR", "5": "MAI", "6": "JUN", "7": "JUL", "8": "AOÛ", "9": "SEP", "10": "OCT", "11": "NOV", "12": "DÉC" },
+      "quota": { "before": "Statistiques complètes : toutes les interactions et l’activité. ", "after": " pour les débloquer." },
+      "no-establishment": { "title": "Aucune fiche", "message": "Créez la fiche de votre établissement pour suivre ses statistiques." },
+      "error": { "title": "Statistiques indisponibles", "message": "Vérifiez votre connexion puis réessayez.", "retry": "Réessayer" }
+    },
+    "establishment": {
+      "title": "Mon établissement",
+      "tabs": {
+        "info": "Informations générales",
+        "hours": "Horaires d’ouverture"
+      },
+      "type": "Type d’établissement",
+      "name": "Nom de l’établissement",
+      "description": "Description",
+      "address": "Adresse",
+      "contact-email": "E-mail de contact",
+      "contact-email-invalid": "Adresse e-mail invalide.",
+      "contact-phone": "Téléphone de contact",
+      "contact-phone-invalid": "Numéro de téléphone invalide.",
+      "tags": "Tags",
+      "photos": "Photos",
+      "logo": "Logo",
+      "visible": {
+        "title": "Établissement visible",
+        "subtitle": "Apparaît dans la recherche et sur la carte"
+      },
+      "hours": {
+        "title": "Horaires d’ouverture",
+        "closed": "Fermé"
+      },
+      "hours-sheet": {
+        "open": "Ouverture",
+        "close": "Fermeture",
+        "same": "L’heure de fermeture doit être différente de l’heure d’ouverture.",
+        "before": "L’heure de fermeture doit être après l’heure d’ouverture, ou au plus tard à 06:00 le lendemain."
+      },
+      "days": {
+        "mon": "Lundi",
+        "tue": "Mardi",
+        "wed": "Mercredi",
+        "thu": "Jeudi",
+        "fri": "Vendredi",
+        "sat": "Samedi",
+        "sun": "Dimanche"
+      },
+      "error": {
+        "title": "Fiche indisponible",
+        "message": "Impossible de charger votre fiche. Vérifiez votre connexion, puis réessayez.",
+        "retry": "Réessayer"
+      },
+      "types": {
+        "bar": "Bar à vin",
+        "caviste": "Caviste"
+      },
+      "hints": {
+        "name": "Le Barav",
+        "description": "Présentez votre établissement…",
+        "address": "Ville, code postal, région…",
+        "contact-email": "contact@votre-etablissement.fr",
+        "contact-phone": "01 23 45 67 89"
+      },
+      "photos-error": "Impossible d’ouvrir la galerie.",
+      "tags-quota": { "before": "Choix des tags réservé aux abonnés. ", "after": " pour décrire votre établissement." },
+      "tags-sheet": {
+        "hint": "Choisissez jusqu’à {max} tags qui décrivent votre établissement.",
+        "max": "{max} tags maximum."
+      },
+      "crop": {
+        "title": "Recadrer votre logo",
+        "crop": "Recadrer",
+        "rotate": "Orientation"
+      },
+      "save": {
+        "done": "Fiche enregistrée",
+        "incomplete": "Votre fiche restera invisible tant que les champs obligatoires ne sont pas remplis.",
+        "geocode-failed": "Adresse enregistrée, mais elle n’a pas pu être localisée : la fiche n’apparaîtra pas sur la carte tant que l’adresse n’est pas reconnue."
+      },
+      "leave": {
+        "title": "Quitter sans enregistrer ?",
+        "message": "Le retour en arrière entraînera la perte des données saisies dans ce formulaire."
+      },
+      "preview": {
+        "banner": "Aperçu — vue côté client",
+        "partner": "Partenaire",
+        "open-until": "Ouvert jusqu’à {time}",
+        "read-more": "voir plus",
+        "wines-title": "La carte des vins",
+        "wines-count": "{shown} / {total}",
+        "wines-all": "Voir les {n} vins",
+        "wines-notice": "Sélection proposée par l'établissement, sous réserve de disponibilité.",
+        "wines-empty": "Aucun vin n’est rattaché à votre établissement.",
+        "price-bottle": "/ la bouteille",
+        "price-glass": "/ le verre",
+        "reviews-title": "Avis",
+        "reviews-count": "sur {n} avis",
+        "reviews-empty": "Aucun avis pour le moment.",
+        "empty-title": "Aucune fiche à prévisualiser",
+        "empty-message": "Enregistrez votre fiche pour voir ce que vos clients verront."
+      }
+    },
+    "auth": {
+      "create-account": {
+        "title-1": "Créez",
+        "title-2": " un compte"
+      },
+      "login": {
+        "title-1": "Connectez-",
+        "title-2": "vous"
+      },
+      "register-email-notice": "Cette adresse e-mail sera réservée à votre compte professionnel : vous ne pourrez pas l'utiliser pour un compte particulier.",
+      "wrong-user-type": "Ce compte n'est pas un compte professionnel."
+    },
+    "permissions": {
+      "push": {
+        "title": "Notifications Push",
+        "message": "Souhaitez-vous activer notre service de notifications Push ? Il vous aidera à exploiter tout le potentiel de notre application."
+      },
+      "location": {
+        "title": "Géolocalisation",
+        "message": "Autorisez la géolocalisation pour situer votre établissement sur la carte et faciliter la saisie de son adresse."
+      }
+    },
+    "events": {
+      "title": "Évènements & promos",
+      "tabs": {
+        "events": "Évènements",
+        "promotions": "Promotions"
+      },
+      "create": {
+        "event": "Créer un évènement",
+        "promotion": "Créer une promotion"
+      },
+      "empty": {
+        "events": {
+          "title": "Aucun évènement",
+          "message": "Créez votre premier évènement pour le faire découvrir aux amateurs de vin."
+        },
+        "promotions": {
+          "title": "Aucune promotion",
+          "message": "Créez votre première promotion pour attirer de nouveaux clients."
+        }
+      },
+      "no-establishment": {
+        "title": "Complétez d’abord votre fiche",
+        "message": "Vos évènements et vos promotions sont rattachés à votre établissement. Créez sa fiche pour commencer à en publier.",
+        "action": "Compléter ma fiche"
+      },
+      "error": {
+        "title": "Contenus indisponibles",
+        "message": "Impossible de charger vos évènements et vos promotions. Vérifiez votre connexion, puis réessayez.",
+        "retry": "Réessayer"
+      },
+      "registered": "{count} / {capacity} inscrits",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "quota": {
+        "premium": "Passez à l’offre Premium",
+        "events": {
+          "before": "Création d'évènement limitée à 3. ",
+          "after": " pour créer autant d’évènements que vous souhaitez."
+        },
+        "promotions": {
+          "before": "Création de promotion limitée à 3. ",
+          "after": " pour créer autant de promotions que vous souhaitez."
+        }
+      },
+      "promo": {
+        "validity": "Jusqu'au {day} {month}",
+        "status": {
+          "scheduled": "Programmée",
+          "active": "Active",
+          "expired": "Expirée"
+        }
+      },
+      "categories": { "degustation": "Dégustation", "atelier": "Atelier", "soiree": "Soirée", "salon": "Salon" },
+      "form": {
+        "create-title": "Créer un évènement",
+        "edit-title": "Modifier l’évènement",
+        "title": "Titre",
+        "title-hint": "Soirée dégustation Bordeaux",
+        "description": "Description",
+        "description-hint": "Décrivez l’évènement…",
+        "category": "Catégorie",
+        "start": "Début",
+        "end": "Fin",
+        "date-hint": "14/06/26 19h",
+        "capacity": "Nombre de places",
+        "capacity-hint": "30",
+        "paid-on-site": "Payant sur place ?",
+        "on-site-price": "Prix sur place (TTC)",
+        "on-site-price-hint": "15",
+        "registration-url": "Lien de réservation",
+        "registration-url-hint": "https://…",
+        "publish": "Publier l’évènement",
+        "uploading": "Publication… {percent} %",
+        "save": "Modifier l’évènement",
+        "image-error": "Impossible d’ouvrir cette image.",
+        "crop-title": "Recadrer la couverture",
+        "errors": {
+          "start-past": "Le début doit être dans le futur.",
+          "end-before": "La fin doit suivre le début.",
+          "capacity": "Indiquez au moins 1 place.",
+          "capacity-below": "Déjà {count} inscrits : prévoyez au moins autant de places.",
+          "on-site-price": "Indiquez un prix supérieur à 0, par exemple 15 ou 12,50.",
+          "registration-url": "Indiquez un lien commençant par https://."
+        }
+      },
+      "promo-form": {
+        "create-title": "Créer une promotion",
+        "edit-title": "Modifier la promotion",
+        "title-hint": "-30% sur les vins nature",
+        "type": "Type de réduction",
+        "types": { "percent": "Pourcentage", "amount": "Montant fixe", "twoPlusOne": "2 + 1 offert" },
+        "value": "Valeur",
+        "min-purchase": "À partir de X € d’achat",
+        "start": "Début",
+        "end": "Fin",
+        "date-hint": "30/06/26",
+        "description-hint": "Conditions de l’offre…",
+        "publish": "Publier la promotion",
+        "save": "Modifier la promotion",
+        "errors": {
+          "value": "Indiquez une valeur supérieure à 0.",
+          "percent": "Un pourcentage ne dépasse pas 100.",
+          "min-purchase": "Indiquez un montant positif.",
+          "end-before": "La fin doit suivre le début.",
+          "end-past": "La fin doit être dans le futur.",
+          "number": "Saisissez un nombre, par exemple 10 ou 10,5."
+        }
+      },
+      "dialogs": {
+        "edit": "Modifier",
+        "edit-event": { "title": "Modifier l’évènement ?", "message": "Les utilisateurs seront informés des changements importants." },
+        "delete-event": { "title": "Supprimer l’évènement ?", "message": "Cette action entraînera la perte de toutes les données associées à l’évènement. Les utilisateurs seront informés de l’annulation et seront recrédités si nécessaire." },
+        "edit-promotion": { "title": "Modifier la promotion ?", "message": "Les changements sur la promotion prendront effet immédiatement après que la modification soit soumise." },
+        "delete-promotion": { "title": "Supprimer la promotion ?", "message": "Cette action entraînera la perte de toutes les données associées à la promotion." }
+      },
+      "premium": {
+        "title": "Abonnement requis",
+        "events": "Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, vous devez passer à l’abonnement",
+        "promotions": "Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, vous devez passer à l’abonnement",
+        "photos": "Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, vous devez passer à l’abonnement",
+        "reviews": "Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, vous devez passer à l’abonnement",
+        "plan": "Premium",
+        "see-offer": "Voir l’offre Premium"
+      },
+      "success": {
+        "done": "Terminer",
+        "event-published": { "title": "Évènement publié", "message": "Votre évènement est en ligne : les amateurs peuvent dès maintenant le découvrir et réserver." },
+        "event-updated": { "title": "Évènement modifié", "message": "Votre évènement a bien été modifié et les participants ont été informés des changements importants." },
+        "event-deleted": { "title": "Évènement supprimé", "message": "Votre évènement a bien été supprimé et les participants en ont été informés." },
+        "promotion-published": { "title": "Promotion publiée", "message": "Votre promotion est en ligne et visible sur votre fiche." },
+        "promotion-updated": { "title": "Promotion modifiée", "message": "Les changements de votre promotion s’appliquent immédiatement." },
+        "promotion-deleted": { "title": "Promotion supprimée", "message": "Votre promotion a bien été supprimée." }
+      }
+    },
+    "wines": {
+      "title": "Ma carte des vins",
+      "count": { "zero": "Aucun vin", "one": "1 vin · glisser pour réordonner", "other": "{} vins · glisser pour réordonner" },
+      "empty": { "title": "Votre carte est vide", "message": "Ajoutez vos vins pour les faire découvrir sur votre fiche." },
+      "no-establishment": { "title": "Complétez d’abord votre fiche", "message": "Votre carte des vins est rattachée à votre établissement. Créez sa fiche pour commencer à la composer.", "action": "Compléter ma fiche" },
+      "error": { "title": "Carte indisponible", "message": "Impossible de charger votre carte des vins. Vérifiez votre connexion, puis réessayez.", "retry": "Réessayer" },
+      "quota": { "before": "Affichage limité à {} vins. ", "after": " pour une carte illimitée." },
+      "per-glass": "/ verre",
+      "per-bottle": "/ bouteille",
+      "form": {
+        "add-title": "Ajouter un vin",
+        "edit-title": "Modifier le vin",
+        "name": "Intitulé",
+        "name-hint": "Château Margaux 2018",
+        "suggestions-caption": "Suggestions issues des vins déjà référencés",
+        "glass-price": "Prix au verre",
+        "bottle-price": "Prix bouteille",
+        "prices-help": "Un seul des deux prix suffit.",
+        "region": "Région",
+        "region-hint": "Bordeaux",
+        "appellation": "Appellation",
+        "appellation-hint": "Margaux AOC",
+        "photo": "Photo",
+        "crop-title": "Recadrer la photo",
+        "save": "Enregistrer le vin",
+        "delete": "Supprimer ce vin",
+        "added": "Vin ajouté",
+        "updated": "Vin modifié",
+        "deleted": "Vin supprimé",
+        "errors": { "prices": "Indiquez au moins un prix.", "price": "Indiquez un prix positif." }
+      },
+      "import": {
+        "title": "Importer votre carte",
+        "template-label": "Modèle à remplir",
+        "template-button": "Télécharger le fichier modèle",
+        "template-help": "Une ligne par vin. Obligatoires : intitulé, région, un prix (verre ou bouteille). Facultatifs : pays, appellation.",
+        "file-label": "Votre fichier CSV",
+        "file-empty": "Appuyez pour choisir un fichier",
+        "file-empty-hint": "Fichier .csv au format du modèle",
+        "file-ready": { "zero": "Aucun vin prêt à importer", "one": "1 vin prêt à importer", "other": "{} vins prêts à importer" },
+        "progress": "Import en cours : {done} sur {total}",
+        "file-remaining": { "zero": "Aucun vin ne reste à importer", "one": "1 vin reste à importer", "other": "{} vins restent à importer" },
+        "failure": {
+          "empty": "Ce fichier est vide.",
+          "too-large": "Ce fichier dépasse 1 Mo.",
+          "missing-columns": "Colonnes manquantes : {}.",
+          "too-many-rows": "Ce fichier contient plus de 500 vins.",
+          "no-rows": "Ce fichier ne contient aucun vin."
+        },
+        "issue": {
+          "name": "Ligne {} : intitulé manquant.",
+          "region": "Ligne {} : région manquante.",
+          "prices": "Ligne {} : indiquez au moins un prix.",
+          "price": "Ligne {} : indiquez un prix positif.",
+          "columns": "Ligne {} : trop de colonnes.",
+          "length": "Ligne {} : texte trop long (200 caractères au plus)."
+        },
+        "issues-more": { "one": "et 1 autre ligne à corriger.", "other": "et {} autres lignes à corriger." },
+        "tutorial-title": "Pas le bon format ?",
+        "tutorial-intro": "Convertissez votre fichier en 3 étapes avec une IA comme ChatGPT.",
+        "step1-title": "Téléchargez le fichier modèle",
+        "step1-text": "Il indique les colonnes attendues.",
+        "step2-title": "Envoyez-le à l’IA avec votre fichier",
+        "step2-text": "Demandez-lui de remplir le modèle avec vos vins et de vous le rendre en CSV.",
+        "step3-title": "Importez le fichier obtenu",
+        "step3-text": "Téléchargez le fichier rendu par l’IA, puis choisissez-le ci-dessus.",
+        "submit": "Importer vos vins",
+        "done": { "zero": "Aucun vin importé", "one": "1 vin importé", "other": "{} vins importés" },
+        "interrupted": {
+          "zero": "Import interrompu : aucun vin importé sur {total}. Vérifiez votre connexion, puis appuyez de nouveau sur le bouton pour reprendre.",
+          "one": "Import interrompu : 1 vin importé sur {total}. Vérifiez votre connexion, puis appuyez de nouveau sur le bouton pour reprendre.",
+          "other": "Import interrompu : {done} vins importés sur {total}. Vérifiez votre connexion, puis appuyez de nouveau sur le bouton pour reprendre."
+        }
+      },
+      "dialogs": { "delete": { "title": "Supprimer ce vin ?", "message": "Il disparaîtra de votre carte et de votre fiche." } }
+    },
+    "reviews": {
+      "count": "{} avis",
+      "this-month": "+{} ce mois-ci",
+      "summary": "Note de {} ⭐ sur {} avis",
+      "read-more": "voir plus",
+      "reply": "Répondre",
+      "report": "Signaler",
+      "your-reply": "Votre réponse",
+      "reply-sheet": {
+        "title": "Répondre à {}",
+        "hint": "Votre réponse…",
+        "send": "Publier la réponse",
+        "error-empty": "Écrivez votre réponse.",
+        "sent": "Réponse publiée"
+      },
+      "empty": {
+        "title": "Aucun avis pour le moment.",
+        "message": "Les avis de vos clients apparaîtront ici."
+      },
+      "error": {
+        "title": "Avis indisponibles",
+        "message": "Vérifiez votre connexion, puis réessayez.",
+        "retry": "Réessayer"
+      }
+    },
+    "report": {
+      "title": "Signaler un problème",
+      "subtitle": "Aidez-nous à garder l'application sûre. Que souhaitez-vous signaler ?",
+      "object-label": "Objet du signalement",
+      "send": "Envoyer le signalement",
+      "sent": "Signalement envoyé, merci.",
+      "object": {
+        "user": "Un utilisateur",
+        "content": "Un contenu abusif",
+        "false-info": "Informations mensongères",
+        "impersonation": "Usurpation d'identité"
+      }
+    },
+    "user-profile": {
+      "title": "Profil",
+      "posts": "Posts",
+      "wines": "Vins",
+      "friends": "Amis",
+      "followers": "Abonnés",
+      "read-more": "Lire plus…",
+      "unavailable-title": "Profil indisponible",
+      "unavailable-message": "Ce profil n'existe plus ou n'est pas accessible.",
+      "empty-posts-title": "Aucune publication",
+      "empty-posts-message": "Les dégustations publiées apparaîtront ici."
+    },
+    "messages": {
+      "title": "Messages",
+      "member": "Membre WineShare",
+      "search-hint": "Rechercher…",
+      "tabs": {
+        "private": "Messages privés ({})",
+        "reviews": "Avis clients ({})"
+      },
+      "empty": {
+        "title": "Aucun message",
+        "message": "Vos clients peuvent vous écrire depuis votre fiche."
+      },
+      "unknown-user": "Utilisateur",
+      "preview": {
+        "photo": "Photo",
+        "audio": "Message vocal"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty-title": "Aucune notification",
+      "empty-message": "Vous êtes à jour !",
+      "error-title": "Impossible de charger les notifications",
+      "error-message": "Vérifiez votre connexion puis réessayez.",
+      "retry": "Réessayer",
+      "excerpt": "“{}”",
+      "delete-failed": "Suppression impossible, réessayez.",
+      "badge-more": "9+",
+      "time": {
+        "now": "À l'instant",
+        "minutes": "{}min",
+        "hours": "{}h",
+        "days": "{}j"
+      }
+    }
+  }
+}

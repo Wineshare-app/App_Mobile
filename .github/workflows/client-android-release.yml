@@ -1,0 +1,93 @@
+name: WineShare Android -> Google Play
+
+# Lancement manuel (onglet Actions -> Run workflow). Pour publier à chaque tag, remplacer workflow_dispatch par :
+#   push:
+#     tags: ["client-v*"]
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: client-android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+
+      # Variable de dépôt CLIENT_ANDROID_BUILD_NUMBER_OFFSET = dernier versionCode déjà envoyé sur Google Play
+      # (0 ou absente pour une première publication).
+      - name: Numéro de build
+        env:
+          OFFSET: ${{ vars.CLIENT_ANDROID_BUILD_NUMBER_OFFSET }}
+        run: echo "BUILD_NUMBER=$(( ${{ github.run_number }} + ${OFFSET:-0} ))" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Version de Flutter du projet (client/.fvmrc). À monter volontairement, avec Gradle/AGP.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.41.9"
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Analyse
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests
+        run: flutter test
+
+      # Clé Google Maps Android : lue par android/app/build.gradle dans android/local.properties.
+      - name: Clé Google Maps
+        env:
+          MAPS_API_KEY_ANDROID: ${{ secrets.MAPS_API_KEY_ANDROID }}
+        run: echo "MAPS_API_KEY_ANDROID=$MAPS_API_KEY_ANDROID" >> android/local.properties
+
+      - name: Signature (key.properties)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > android/key.properties <<PROPS
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          PROPS
+
+      - name: Build AAB
+        # Recherche Algolia : variables du dépôt ALGOLIA_APP_ID / ALGOLIA_SEARCH_KEY (sans elles, la recherche est indisponible). Clés Google Maps : secrets MAPS_API_KEY_ANDROID / MAPS_API_KEY_IOS.
+        run: |
+          flutter build appbundle --release \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=ALGOLIA_APP_ID="${{ vars.ALGOLIA_APP_ID }}" \
+            --dart-define=ALGOLIA_SEARCH_KEY="${{ vars.ALGOLIA_SEARCH_KEY }}" \
+            --dart-define=ANALYTICS_ENABLED="${{ vars.ANALYTICS_ENABLED }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-aab
+          path: client/build/app/outputs/bundle/release/*.aab
+
+      - name: Publication Google Play (piste interne, brouillon)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_CREDENTIALS }}
+          packageName: com.wineshare.client
+          releaseFiles: client/build/app/outputs/bundle/release/*.aab
+          tracks: internal
+          status: draft

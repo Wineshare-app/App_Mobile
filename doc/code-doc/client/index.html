@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="wineshare API docs, for the Dart programming language.">
+  <title>wineshare - Dart API docs</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="static-assets/github.css?v1">
+  <link rel="stylesheet" href="static-assets/styles.css?v1">
+  <link rel="icon" href="static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li class="self-crumb">wineshare package</li>
+  </ol>
+  <div class="self-name">wineshare</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div id="dartdoc-main-content" class="main-content">
+      
+<section class="desc markdown">
+  <h1 id="wineshare--application-client">WineShare — application client</h1>
+<p>Application Flutter, iOS et Android, du réseau social WineShare. L'utilisateur partage ses
+dégustations (photo ou vidéo, vin, note, établissement), suit d'autres amateurs, découvre les
+établissements, leur carte des vins, leurs évènements et leurs promotions, lit le blog et échange
+par messagerie. Les établissements gèrent leur fiche depuis l'app pro (dépôt <code>pro</code>).</p>
+<h2 id="dpts-du-projet">Dépôts du projet</h2>
+<pre class="language-dart"><code>wineshare/
+├── client/        cette app
+├── pro/           app des établissements
+├── commun/        paquet Dart partagé par les deux apps : thème, widgets, modèles, accès Firestore
+├── packages/      paquets internes : coquille d'app, authentification, interface, messagerie…
+├── server/        backend Firebase : règles, Cloud Functions, back-office
+└── landingpage/   site public
+</code></pre>
+<p>L'app référence <code>commun</code> et les paquets par chemin local, dans <code>pubspec.yaml</code> : <code>path: ../commun</code>
+et <code>path: ../packages/&lt;nom&gt;</code>. Les dépôts se placent donc côte à côte, sous ces noms, dans un même
+dossier.</p>
+<h2 id="pile-technique">Pile technique</h2>
+<table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Choix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flutter</td>
+<td>3.41.9, épinglé par fvm (<code>.fvmrc</code>)</td>
+</tr>
+<tr>
+<td>État</td>
+<td>Riverpod (<code>hooks_riverpod</code>)</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td><code>auto_route</code> 5 (<code>lib/routes/</code>), avec gardes de connexion</td>
+</tr>
+<tr>
+<td>Modèles</td>
+<td><code>freezed</code> et <code>json_serializable</code>, dans <code>commun</code></td>
+</tr>
+<tr>
+<td>Traductions</td>
+<td><code>easy_localization</code>, <code>assets/translations/fr-FR.json</code></td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Firebase : Authentication, Firestore, Storage, Cloud Functions (<code>europe-west9</code>), Cloud Messaging, Crashlytics, Analytics</td>
+</tr>
+<tr>
+<td>Recherche</td>
+<td>Algolia, en complément du filtre local</td>
+</tr>
+<tr>
+<td>Cartes</td>
+<td>Google Maps (<code>google_maps_flutter</code>)</td>
+</tr>
+<tr>
+<td>Messagerie</td>
+<td>paquet <code>kosmos_chat</code></td>
+</tr>
+</tbody>
+</table>
+<p>Projet Firebase <code>wineshare-448aa</code>, partagé avec l'app pro. Identifiant d'application :
+<code>com.wineshare.client</code> sur iOS comme sur Android. Android : SDK minimal 24, cible 36. iOS : 15.0
+minimum.</p>
+<p>Les fichiers de configuration Firebase (<code>android/app/google-services.json</code>,
+<code>ios/Runner/GoogleService-Info.plist</code>, <code>lib/firebase_options.dart</code>) sont suivis par Git : ils
+identifient le projet et sont publics par nature.</p>
+<h2 id="organisation">Organisation</h2>
+<pre class="language-dart"><code>lib/
+├── main.dart          lancement : modèle de l'app, monitoring, routeur, thème
+├── config/            configuration des paquets (coquille, paramètres, permissions, notifications,
+│                      messagerie), thème, recherche, mode maintenance
+├── controller/        publication, messagerie
+├── model/, models/    conversations, amitiés, articles du blog
+├── provider/          état : fil, publication, profil, explorer, recherche, évènements, blog,
+│                      réseau, messages, notifications, récompenses
+├── repository/        amis, récompenses, passerelle de recherche Algolia
+├── routes/            routes auto_route (app_router.dart ; généré : app_router.gr.dart)
+├── util/              actions (publication, profil, réseau, compte), routes des notifications,
+│                      horaires, statistiques d'audience
+└── view/
+    ├── shell/         barre d'onglets : Accueil, Évènements, Explorer, Blog, Profil
+    ├── page/          pages par domaine : home, publish, explore, establishment, events,
+    │                  promotions, blog, profile, messages, notifications, onboarding, settings…
+    └── widget/        composants propres au client
+assets/                polices, images, icônes, traductions
+test/unit/             tests unitaires
+test/widget/           tests de widgets
+</code></pre>
+<p>Le thème, les widgets partagés, les modèles et les repositories Firestore viennent de <code>commun</code>
+(<code>package:commun/commun.dart</code>).</p>
+<h2 id="fonctionnement">Fonctionnement</h2>
+<p><strong>Démarrage.</strong> <code>Application.launch</code>, dans le paquet <code>core_kosmos</code>, initialise Firebase puis lance
+l'app avec le modèle de <code>initModel()</code> (<code>lib/main.dart</code>) : configuration des paquets, puis, juste
+après l'initialisation de Firebase, <code>initMonitoring</code> de <code>commun</code>. <code>MaintenanceGate</code> écoute
+<code>app_config/metadata</code> : quand le champ <code>maintenance</code> passe à vrai, l'app affiche l'écran de
+maintenance ; elle revient à l'accueil quand il repasse à faux.</p>
+<p><strong>Comptes.</strong> Les deux apps partagent Firebase Authentication. Le champ <code>userType</code> de <code>users/{uid}</code>
+(<code>client</code> ou <code>pro</code>) distingue les comptes, et chaque app refuse la connexion d'un compte de l'autre
+type. Connexion par e-mail, par téléphone, par Google, et par Apple sur iOS. Après l'inscription :
+complétion du profil, code de parrainage, puis demande des permissions.</p>
+<p><strong>Lecture invitée.</strong> Le fil, les profils publics, les fiches d'établissement, les évènements, les
+promotions et les articles se lisent sans compte. Publier, aimer, commenter, suivre ou écrire passe
+par <code>requireLogin</code> (<code>lib/util/require_login.dart</code>), qui présente le mur de connexion.</p>
+<p><strong>Données.</strong> Firestore porte les comptes (<code>users</code>, avec abonnements, likes, notifications et
+récompenses en sous-collections), les publications (<code>posts</code>, commentaires dans la sous-collection
+<code>commentary</code>), les établissements, les vins, les évènements, les promotions et les articles. Les
+médias publiés sont dans Storage, sous <code>posts/{uid}/</code>. Les badges, les notifications internes, les
+récompenses et les statistiques d'audience sont écrits par les Cloud Functions du dépôt <code>server</code>,
+jamais par l'app.</p>
+<p><strong>Fil et publication.</strong> Le fil réunit toutes les publications, de la plus récente à la plus
+ancienne, par pages de 20 ; la première page se met à jour en temps réel. La publication enchaîne
+capture ou galerie, recadrage, aperçu vidéo (60 secondes au plus), puis le formulaire :
+établissement proposé s'il est à moins de 200 m, vin, note et texte. Une vidéo se lit d'abord par
+le flux HLS que le serveur ajoute à la publication, sinon par son fichier Storage.</p>
+<p><strong>Explorer et recherche.</strong> L'Explorer présente établissements, vins et promotions, en liste ou sur
+la carte, avec des filtres et des tris appliqués dans l'app. Quand Algolia est configuré, sa
+correspondance de texte (fautes de frappe, variantes) s'ajoute au filtre local de l'Explorer et de
+« Mon réseau » ; sans configuration, ou sans réponse sous 4 secondes, le filtre local s'applique
+seul. Index : <code>wineshare_establishments</code>, <code>wineshare_wines</code>, <code>wineshare_users</code>, alimentés par le
+serveur.</p>
+<p><strong>Notifications.</strong> Cloud Messaging pour les pushs, notifications locales au premier plan, et fil de
+notifications internes (<code>users/{uid}/notifications</code>). Un tap n'ouvre que les routes de la liste
+blanche de <code>lib/util/notification_route.dart</code> : publication, profil, évènement, établissement.</p>
+<p><strong>Messagerie.</strong> Paquet <code>kosmos_chat</code> : conversations, texte, médias, messages vocaux et réactions.
+La messagerie et « Mon réseau » (amis, invitations) s'ouvrent depuis le profil.</p>
+<p><strong>Statistiques d'audience.</strong> Les vues de fiche, d'évènement et de promotion, les clics et les
+demandes d'itinéraire partent vers la fonction <code>recordStat</code>, une fois par session et par cible.
+L'app pro les présente à l'établissement.</p>
+<p><strong>Monitoring.</strong> Crashlytics enregistre les erreurs du framework et les erreurs asynchrones non
+rattrapées, en profile et en release. Analytics est coupé dans les manifestes natifs
+(<code>AndroidManifest.xml</code>, <code>Info.plist</code>) et ne s'active qu'avec <code>ANALYTICS_ENABLED</code>.</p>
+<h2 id="valeurs-injectes--la-build">Valeurs injectées à la build</h2>
+<p>Passées par <code>--dart-define</code>, jamais écrites dans le dépôt.</p>
+<table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Lu dans</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ALGOLIA_APP_ID</code></td>
+<td><code>lib/config/algolia.config.dart</code></td>
+<td>Identifiant de l'application Algolia</td>
+</tr>
+<tr>
+<td><code>ALGOLIA_SEARCH_KEY</code></td>
+<td><code>lib/config/algolia.config.dart</code></td>
+<td>Clé de recherche Algolia (« Search-Only API Key »), restreinte aux trois index</td>
+</tr>
+<tr>
+<td><code>ANALYTICS_ENABLED</code></td>
+<td><code>lib/main.dart</code>, <code>lib/provider/search_provider.dart</code></td>
+<td><code>true</code> active Firebase Analytics et les évènements de clic envoyés à Algolia</td>
+</tr>
+</tbody>
+</table>
+<p>Sans l'une des deux valeurs Algolia, l'app n'appelle pas Algolia. La clé fournie est toujours une
+clé de recherche, jamais la clé d'administration, qui reste côté serveur. Sans
+<code>ANALYTICS_ENABLED=true</code>, Analytics reste coupé ; son activation suppose Google Analytics activé
+dans le projet Firebase, et les fichiers de configuration téléchargés ensuite.</p>
+<pre class="language-bash"><code class="language-bash">fvm flutter run \
+  --dart-define=ALGOLIA_APP_ID=&lt;identifiant&gt; \
+  --dart-define=ALGOLIA_SEARCH_KEY=&lt;clé de recherche&gt; \
+  --dart-define=ANALYTICS_ENABLED=true
+</code></pre>
+<h2 id="cls-google-maps">Clés Google Maps</h2>
+<p>La carte de l'Explorer utilise Google Maps. Les clés restent hors du dépôt :</p>
+<ul>
+<li><strong>Android</strong> : <code>MAPS_API_KEY_ANDROID=&lt;clé&gt;</code> dans <code>android/local.properties</code>, fichier ignoré par
+Git. <code>android/app/build.gradle</code> la passe au manifeste (<code>manifestPlaceholders</code>).</li>
+<li><strong>iOS</strong> : <code>ios/Flutter/Secrets.xcconfig</code>, ignoré par Git, à créer sur le modèle de
+<code>ios/Flutter/Secrets.xcconfig.example</code> (<code>MAPS_API_KEY_IOS = &lt;clé&gt;</code>). <code>Debug.xcconfig</code> et
+<code>Release.xcconfig</code> l'incluent, <code>Info.plist</code> expose la valeur sous <code>MapsApiKey</code> et
+<code>AppDelegate.swift</code> la transmet au SDK.</li>
+</ul>
+<p>Chaque clé se restreint, dans la console Google Cloud, à son SDK et à l'app : nom du paquet et
+empreinte du certificat sur Android, identifiant du bundle sur iOS.</p>
+<h2 id="signature-android">Signature Android</h2>
+<p>La signature de release lit <code>android/key.properties</code>, fichier hors Git :</p>
+<pre class="language-properties"><code class="language-properties">storeFile=&lt;chemin du keystore, absolu ou relatif à android/app&gt;
+storePassword=&lt;mot de passe du keystore&gt;
+keyAlias=&lt;alias de la clé&gt;
+keyPassword=&lt;mot de passe de la clé&gt;
+</code></pre>
+<p>Le keystore reste lui aussi hors Git. Sans <code>key.properties</code>, une build release locale est signée
+avec la clé de debug : elle s'installe pour les essais, mais n'est pas publiable.</p>
+<p><strong>JDK.</strong> Les builds Android utilisent un JDK 17 en version 17.0.8 ou plus. Flutter prend par défaut
+celui d'Android Studio ; un autre JDK se désigne avec <code>fvm flutter config --jdk-dir=&lt;chemin du JDK&gt;</code>.</p>
+<h2 id="app-check">App Check</h2>
+<p>App Check fait joindre aux requêtes Firebase un jeton attestant qu'elles viennent de l'app. Le bloc
+d'activation est dans <code>lib/main.dart</code>, en commentaire dans <code>initModel()</code>, au sein de
+<code>excuteAfterFirebaseInitialized</code>, que <code>core_kosmos</code> appelle juste après l'initialisation de
+Firebase : Play Integrity sur Android et App Attest sur iOS en release, fournisseurs de debug en
+mode debug.</p>
+<p>Pour l'activer :</p>
+<ol>
+<li>Ajouter <code>firebase_app_check</code> dans <code>pubspec.yaml</code>, dans la série qui suit la version de
+<code>firebase_core</code> résolue dans <code>pubspec.lock</code> : <code>firebase_core</code> 4.x va avec <code>firebase_app_check</code>
+0.4.x (<code>firebase_app_check: ^0.4.3</code>). Puis <code>fvm flutter pub get</code>, et <code>pod install</code> dans <code>ios/</code>.
+Les fournisseurs s'écrivent <code>providerAndroid: AndroidPlayIntegrityProvider()</code> et
+<code>providerApple: AppleAppAttestProvider()</code>.</li>
+<li>Décommenter le bloc et ses imports dans <code>lib/main.dart</code>.</li>
+<li>iOS : ajouter la capacité App Attest à la cible Runner (Xcode, Signing &amp; Capabilities). Elle
+écrit dans <code>Runner.entitlements</code> la clé <code>com.apple.developer.devicecheck.appattest-environment</code>,
+à mettre à <code>production</code>. App Attest demande iOS 14 ; le minimum de l'app est iOS 15.</li>
+<li>Console Google Cloud du projet : activer les API Firebase App Check et Play Integrity.
+Console Firebase, App Check : enregistrer l'app Android <code>com.wineshare.client</code> avec Play
+Integrity, après avoir ajouté à l'app Firebase l'empreinte SHA-256 de son certificat de
+signature (celle de la clé de signature de l'app, visible dans la Play Console) ; enregistrer
+l'app iOS avec App Attest.</li>
+<li>Debug : au premier lancement, le jeton de debug s'affiche dans les journaux (Logcat sur
+Android, console Xcode sur iOS). L'ajouter dans la console Firebase : App Check, Applications,
+menu de l'app, Gérer les jetons de débogage.</li>
+</ol>
+<p>Les SDK Firebase joignent alors le jeton à chaque requête Firestore, Storage et Cloud Functions.
+L'application de la vérification côté backend est décrite dans le README du dépôt <code>server</code>,
+section App Check. Ordre de mise en place : publier la version de l'app qui active App Check,
+suivre dans la console la part de requêtes vérifiées, puis appliquer la vérification ; une fois
+celle-ci appliquée, une version de l'app sans App Check voit ses requêtes refusées.</p>
+<h2 id="gnration-de-code">Génération de code</h2>
+<p>Les routes se déclarent dans <code>lib/routes/app_router.dart</code>. Le fichier généré
+<code>lib/routes/app_router.gr.dart</code> est suivi par Git et se régénère après toute modification des
+routes :</p>
+<pre class="language-bash"><code class="language-bash">fvm dart run build_runner build --delete-conflicting-outputs
+</code></pre>
+<p>Les modèles freezed et json sont dans <code>commun</code> et se génèrent depuis <code>commun</code> (voir son README).</p>
+<p>L'écran de lancement et l'icône se configurent dans <code>pubspec.yaml</code> et se régénèrent par
+<code>fvm dart run flutter_native_splash:create</code> et <code>fvm dart run flutter_launcher_icons</code>.</p>
+<h2 id="commandes">Commandes</h2>
+<pre class="language-bash"><code class="language-bash">fvm install                                                   # Flutter de .fvmrc
+fvm flutter pub get
+fvm dart run build_runner build --delete-conflicting-outputs  # routes
+fvm flutter analyze
+fvm flutter test
+fvm flutter run
+fvm flutter build apk --release                               # Android, APK
+fvm flutter build appbundle --release                         # Android, Play Store
+fvm flutter build ios --release                               # iOS
+fvm flutter build ipa --release                               # iOS, archive App Store
+</code></pre>
+<p>Les builds de release prennent les mêmes <code>--dart-define</code> que <code>flutter run</code>. La version, nom et
+numéro de build, vient de <code>version</code> dans <code>pubspec.yaml</code>, sur Android comme sur iOS.</p>
+</section>
+
+
+      <section class="summary">
+          <h2>Libraries</h2>
+        <dl>
+          <dt id="algolia.config">
+  <span class="name"><a href="config_algolia.config/">config/algolia.config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="maintenance_gate">
+  <span class="name"><a href="config_maintenance_gate/">config/maintenance_gate</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="notifications.config">
+  <span class="name"><a href="config_notifications.config/">config/notifications.config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="permission_config">
+  <span class="name"><a href="config_permission_config/">config/permission_config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="settings.config">
+  <span class="name"><a href="config_settings.config/">config/settings.config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="signalement.config">
+  <span class="name"><a href="config_signalement.config/">config/signalement.config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="skeleton_config">
+  <span class="name"><a href="config_skeleton_config/">config/skeleton_config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="tchat.config">
+  <span class="name"><a href="config_tchat.config/">config/tchat.config</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="tchat_theme">
+  <span class="name"><a href="config_tchat_theme/">config/tchat_theme</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="theme">
+  <span class="name"><a href="config_theme/">config/theme</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="app_consts">
+  <span class="name"><a href="consts_app_consts/">consts/app_consts</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="publish_controller">
+  <span class="name"><a href="controller_publish_controller/">controller/publish_controller</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="ws_message_controller">
+  <span class="name"><a href="controller_ws_message_controller/">controller/ws_message_controller</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="ws_tchat_controller">
+  <span class="name"><a href="controller_ws_tchat_controller/">controller/ws_tchat_controller</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="main">
+  <span class="name"><a href="main/">main</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="conversation">
+  <span class="name"><a href="model_conversation/">model/conversation</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="friendship">
+  <span class="name"><a href="model_friendship/">model/friendship</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="article">
+  <span class="name"><a href="models_article/">models/article</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="blog_provider">
+  <span class="name"><a href="provider_blog_provider/">provider/blog_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="establishment_provider">
+  <span class="name"><a href="provider_establishment_provider/">provider/establishment_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="events_provider">
+  <span class="name"><a href="provider_events_provider/">provider/events_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_provider">
+  <span class="name"><a href="provider_explore_provider/">provider/explore_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="feed_provider">
+  <span class="name"><a href="provider_feed_provider/">provider/feed_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="messages_provider">
+  <span class="name"><a href="provider_messages_provider/">provider/messages_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="network_provider">
+  <span class="name"><a href="provider_network_provider/">provider/network_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="notification_provider">
+  <span class="name"><a href="provider_notification_provider/">provider/notification_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="post_provider">
+  <span class="name"><a href="provider_post_provider/">provider/post_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="profile_provider">
+  <span class="name"><a href="provider_profile_provider/">provider/profile_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="publish_provider">
+  <span class="name"><a href="provider_publish_provider/">provider/publish_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="reward_provider">
+  <span class="name"><a href="provider_reward_provider/">provider/reward_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="search_provider">
+  <span class="name"><a href="provider_search_provider/">provider/search_provider</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="friend_repository">
+  <span class="name"><a href="repository_friend_repository/">repository/friend_repository</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="reward_repository">
+  <span class="name"><a href="repository_reward_repository/">repository/reward_repository</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="search_gateway">
+  <span class="name"><a href="repository_search_gateway/">repository/search_gateway</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="app_router">
+  <span class="name"><a href="routes_app_router/">routes/app_router</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="app_router.gr">
+  <span class="name"><a href="routes_app_router.gr/">routes/app_router.gr</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="account_actions">
+  <span class="name"><a href="util_account_actions/">util/account_actions</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="article_html">
+  <span class="name"><a href="util_article_html/">util/article_html</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="auth_session">
+  <span class="name"><a href="util_auth_session/">util/auth_session</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="avatar_picker">
+  <span class="name"><a href="util_avatar_picker/">util/avatar_picker</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="blog_labels">
+  <span class="name"><a href="util_blog_labels/">util/blog_labels</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="chat_actions">
+  <span class="name"><a href="util_chat_actions/">util/chat_actions</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="event_dates">
+  <span class="name"><a href="util_event_dates/">util/event_dates</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="event_labels">
+  <span class="name"><a href="util_event_labels/">util/event_labels</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_labels">
+  <span class="name"><a href="util_explore_labels/">util/explore_labels</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_search">
+  <span class="name"><a href="util_explore_search/">util/explore_search</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="map_markers">
+  <span class="name"><a href="util_map_markers/">util/map_markers</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="network_actions">
+  <span class="name"><a href="util_network_actions/">util/network_actions</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="notification_route">
+  <span class="name"><a href="util_notification_route/">util/notification_route</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="opening_hours">
+  <span class="name"><a href="util_opening_hours/">util/opening_hours</a></span> 
+
+</dt>
+<dd>Horaires d'ouverture d'un établissement (p-094) — modèle et calcul.
+</dd>
+
+          <dt id="post_actions">
+  <span class="name"><a href="util_post_actions/">util/post_actions</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="profile_actions">
+  <span class="name"><a href="util_profile_actions/">util/profile_actions</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="reconnect">
+  <span class="name"><a href="util_reconnect/">util/reconnect</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="require_login">
+  <span class="name"><a href="util_require_login/">util/require_login</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="reward_dialog">
+  <span class="name"><a href="util_reward_dialog/">util/reward_dialog</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="stats_recorder">
+  <span class="name"><a href="util_stats_recorder/">util/stats_recorder</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="wine_price">
+  <span class="name"><a href="util_wine_price/">util/wine_price</a></span> 
+
+</dt>
+<dd>Prix d'un vin dans un établissement (même règle que <code>_price</code> / <code>_priceUnit</code> de la fiche).
+</dd>
+
+          <dt id="article_page">
+  <span class="name"><a href="view_page_blog_article_page/">view/page/blog/article_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="blog_page">
+  <span class="name"><a href="view_page_blog_blog_page/">view/page/blog/blog_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="establishment_page">
+  <span class="name"><a href="view_page_establishment_establishment_page/">view/page/establishment/establishment_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="wine_list_page">
+  <span class="name"><a href="view_page_establishment_wine_list_page/">view/page/establishment/wine_list_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="event_filters_sheet">
+  <span class="name"><a href="view_page_events_event_filters_sheet/">view/page/events/event_filters_sheet</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="event_page">
+  <span class="name"><a href="view_page_events_event_page/">view/page/events/event_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="events_page">
+  <span class="name"><a href="view_page_events_events_page/">view/page/events/events_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_dimens">
+  <span class="name"><a href="view_page_explore_explore_dimens/">view/page/explore/explore_dimens</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_discovery">
+  <span class="name"><a href="view_page_explore_explore_discovery/">view/page/explore/explore_discovery</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_filters_sheet">
+  <span class="name"><a href="view_page_explore_explore_filters_sheet/">view/page/explore/explore_filters_sheet</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_map">
+  <span class="name"><a href="view_page_explore_explore_map/">view/page/explore/explore_map</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_page">
+  <span class="name"><a href="view_page_explore_explore_page/">view/page/explore/explore_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_results">
+  <span class="name"><a href="view_page_explore_explore_results/">view/page/explore/explore_results</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="home_page">
+  <span class="name"><a href="view_page_home_home_page/">view/page/home/home_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="maintenance_page">
+  <span class="name"><a href="view_page_maintenance_page/">view/page/maintenance_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="media_viewer_page">
+  <span class="name"><a href="view_page_media_media_viewer_page/">view/page/media/media_viewer_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="conversations_tab">
+  <span class="name"><a href="view_page_messages_conversations_tab/">view/page/messages/conversations_tab</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="messages_page">
+  <span class="name"><a href="view_page_messages_messages_page/">view/page/messages/messages_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="network_lists">
+  <span class="name"><a href="view_page_messages_network_lists/">view/page/messages/network_lists</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="network_tab">
+  <span class="name"><a href="view_page_messages_network_tab/">view/page/messages/network_tab</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="new_message_sheet">
+  <span class="name"><a href="view_page_messages_new_message_sheet/">view/page/messages/new_message_sheet</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="notifications_page">
+  <span class="name"><a href="view_page_notifications_notifications_page/">view/page/notifications/notifications_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="permissions_page">
+  <span class="name"><a href="view_page_onboarding_permissions_page/">view/page/onboarding/permissions_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="profil_completion_page">
+  <span class="name"><a href="view_page_onboarding_profil_completion_page/">view/page/onboarding/profil_completion_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="referral_code_page">
+  <span class="name"><a href="view_page_onboarding_referral_code_page/">view/page/onboarding/referral_code_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="edit_post_sheet">
+  <span class="name"><a href="view_page_post_edit_post_sheet/">view/page/post/edit_post_sheet</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="post_page">
+  <span class="name"><a href="view_page_post_post_page/">view/page/post/post_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="profile_tab_page">
+  <span class="name"><a href="view_page_profile_profile_tab_page/">view/page/profile/profile_tab_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="user_profile_page">
+  <span class="name"><a href="view_page_profile_user_profile_page/">view/page/profile/user_profile_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="promotion_page">
+  <span class="name"><a href="view_page_promotions_promotion_page/">view/page/promotions/promotion_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="promotions_page">
+  <span class="name"><a href="view_page_promotions_promotions_page/">view/page/promotions/promotions_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="capture_page">
+  <span class="name"><a href="view_page_publish_capture_page/">view/page/publish/capture_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="crop_page">
+  <span class="name"><a href="view_page_publish_crop_page/">view/page/publish/crop_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="publish_form_page">
+  <span class="name"><a href="view_page_publish_publish_form_page/">view/page/publish/publish_form_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="publish_success_page">
+  <span class="name"><a href="view_page_publish_publish_success_page/">view/page/publish/publish_success_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="video_preview_page">
+  <span class="name"><a href="view_page_publish_video_preview_page/">view/page/publish/video_preview_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="report_page">
+  <span class="name"><a href="view_page_report_report_page/">view/page/report/report_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="blocked_users_page">
+  <span class="name"><a href="view_page_settings_blocked_users_page/">view/page/settings/blocked_users_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="my_account_page">
+  <span class="name"><a href="view_page_settings_my_account_page/">view/page/settings/my_account_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="referral_page">
+  <span class="name"><a href="view_page_settings_referral_page/">view/page/settings/referral_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="safe_settings_pages">
+  <span class="name"><a href="view_page_settings_safe_settings_pages/">view/page/settings/safe_settings_pages</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="app_shell_page">
+  <span class="name"><a href="view_shell_app_shell_page/">view/shell/app_shell_page</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="reward_host">
+  <span class="name"><a href="view_shell_reward_host/">view/shell/reward_host</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="conversation_row">
+  <span class="name"><a href="view_widget_conversation_row/">view/widget/conversation_row</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="event_map_card">
+  <span class="name"><a href="view_widget_event_map_card/">view/widget/event_map_card</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="explore_cards">
+  <span class="name"><a href="view_widget_explore_cards/">view/widget/explore_cards</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="filter_controls">
+  <span class="name"><a href="view_widget_filter_controls/">view/widget/filter_controls</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="guest_wall">
+  <span class="name"><a href="view_widget_guest_wall/">view/widget/guest_wall</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="network_user_row">
+  <span class="name"><a href="view_widget_network_user_row/">view/widget/network_user_row</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="notification_bell">
+  <span class="name"><a href="view_widget_notification_bell/">view/widget/notification_bell</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="pill_action">
+  <span class="name"><a href="view_widget_pill_action/">view/widget/pill_action</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="pill_segmented">
+  <span class="name"><a href="view_widget_pill_segmented/">view/widget/pill_segmented</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="profile_form">
+  <span class="name"><a href="view_widget_profile_form/">view/widget/profile_form</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="search_field">
+  <span class="name"><a href="view_widget_search_field/">view/widget/search_field</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="secondary_outline_button">
+  <span class="name"><a href="view_widget_secondary_outline_button/">view/widget/secondary_outline_button</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+          <dt id="sender_ready_audio">
+  <span class="name"><a href="view_widget_sender_ready_audio/">view/widget/sender_ready_audio</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+        </dl>
+      </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li class="self-crumb">wineshare package</li>
+</ol>
+
+    <h5 class="hidden-xs"><span class="package-name">wineshare</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="config_algolia.config/">config/algolia.config</a></li>
+      <li><a href="config_maintenance_gate/">config/maintenance_gate</a></li>
+      <li><a href="config_notifications.config/">config/notifications.config</a></li>
+      <li><a href="config_permission_config/">config/permission_config</a></li>
+      <li><a href="config_settings.config/">config/settings.config</a></li>
+      <li><a href="config_signalement.config/">config/signalement.config</a></li>
+      <li><a href="config_skeleton_config/">config/skeleton_config</a></li>
+      <li><a href="config_tchat.config/">config/tchat.config</a></li>
+      <li><a href="config_tchat_theme/">config/tchat_theme</a></li>
+      <li><a href="config_theme/">config/theme</a></li>
+      <li><a href="consts_app_consts/">consts/app_consts</a></li>
+      <li><a href="controller_publish_controller/">controller/publish_controller</a></li>
+      <li><a href="controller_ws_message_controller/">controller/ws_message_controller</a></li>
+      <li><a href="controller_ws_tchat_controller/">controller/ws_tchat_controller</a></li>
+      <li><a href="main/">main</a></li>
+      <li><a href="model_conversation/">model/conversation</a></li>
+      <li><a href="model_friendship/">model/friendship</a></li>
+      <li><a href="models_article/">models/article</a></li>
+      <li><a href="provider_blog_provider/">provider/blog_provider</a></li>
+      <li><a href="provider_establishment_provider/">provider/establishment_provider</a></li>
+      <li><a href="provider_events_provider/">provider/events_provider</a></li>
+      <li><a href="provider_explore_provider/">provider/explore_provider</a></li>
+      <li><a href="provider_feed_provider/">provider/feed_provider</a></li>
+      <li><a href="provider_messages_provider/">provider/messages_provider</a></li>
+      <li><a href="provider_network_provider/">provider/network_provider</a></li>
+      <li><a href="provider_notification_provider/">provider/notification_provider</a></li>
+      <li><a href="provider_post_provider/">provider/post_provider</a></li>
+      <li><a href="provider_profile_provider/">provider/profile_provider</a></li>
+      <li><a href="provider_publish_provider/">provider/publish_provider</a></li>
+      <li><a href="provider_reward_provider/">provider/reward_provider</a></li>
+      <li><a href="provider_search_provider/">provider/search_provider</a></li>
+      <li><a href="repository_friend_repository/">repository/friend_repository</a></li>
+      <li><a href="repository_reward_repository/">repository/reward_repository</a></li>
+      <li><a href="repository_search_gateway/">repository/search_gateway</a></li>
+      <li><a href="routes_app_router/">routes/app_router</a></li>
+      <li><a href="routes_app_router.gr/">routes/app_router.gr</a></li>
+      <li><a href="util_account_actions/">util/account_actions</a></li>
+      <li><a href="util_article_html/">util/article_html</a></li>
+      <li><a href="util_auth_session/">util/auth_session</a></li>
+      <li><a href="util_avatar_picker/">util/avatar_picker</a></li>
+      <li><a href="util_blog_labels/">util/blog_labels</a></li>
+      <li><a href="util_chat_actions/">util/chat_actions</a></li>
+      <li><a href="util_event_dates/">util/event_dates</a></li>
+      <li><a href="util_event_labels/">util/event_labels</a></li>
+      <li><a href="util_explore_labels/">util/explore_labels</a></li>
+      <li><a href="util_explore_search/">util/explore_search</a></li>
+      <li><a href="util_map_markers/">util/map_markers</a></li>
+      <li><a href="util_network_actions/">util/network_actions</a></li>
+      <li><a href="util_notification_route/">util/notification_route</a></li>
+      <li><a href="util_opening_hours/">util/opening_hours</a></li>
+      <li><a href="util_post_actions/">util/post_actions</a></li>
+      <li><a href="util_profile_actions/">util/profile_actions</a></li>
+      <li><a href="util_reconnect/">util/reconnect</a></li>
+      <li><a href="util_require_login/">util/require_login</a></li>
+      <li><a href="util_reward_dialog/">util/reward_dialog</a></li>
+      <li><a href="util_stats_recorder/">util/stats_recorder</a></li>
+      <li><a href="util_wine_price/">util/wine_price</a></li>
+      <li><a href="view_page_blog_article_page/">view/page/blog/article_page</a></li>
+      <li><a href="view_page_blog_blog_page/">view/page/blog/blog_page</a></li>
+      <li><a href="view_page_establishment_establishment_page/">view/page/establishment/establishment_page</a></li>
+      <li><a href="view_page_establishment_wine_list_page/">view/page/establishment/wine_list_page</a></li>
+      <li><a href="view_page_events_event_filters_sheet/">view/page/events/event_filters_sheet</a></li>
+      <li><a href="view_page_events_event_page/">view/page/events/event_page</a></li>
+      <li><a href="view_page_events_events_page/">view/page/events/events_page</a></li>
+      <li><a href="view_page_explore_explore_dimens/">view/page/explore/explore_dimens</a></li>
+      <li><a href="view_page_explore_explore_discovery/">view/page/explore/explore_discovery</a></li>
+      <li><a href="view_page_explore_explore_filters_sheet/">view/page/explore/explore_filters_sheet</a></li>
+      <li><a href="view_page_explore_explore_map/">view/page/explore/explore_map</a></li>
+      <li><a href="view_page_explore_explore_page/">view/page/explore/explore_page</a></li>
+      <li><a href="view_page_explore_explore_results/">view/page/explore/explore_results</a></li>
+      <li><a href="view_page_home_home_page/">view/page/home/home_page</a></li>
+      <li><a href="view_page_maintenance_page/">view/page/maintenance_page</a></li>
+      <li><a href="view_page_media_media_viewer_page/">view/page/media/media_viewer_page</a></li>
+      <li><a href="view_page_messages_conversations_tab/">view/page/messages/conversations_tab</a></li>
+      <li><a href="view_page_messages_messages_page/">view/page/messages/messages_page</a></li>
+      <li><a href="view_page_messages_network_lists/">view/page/messages/network_lists</a></li>
+      <li><a href="view_page_messages_network_tab/">view/page/messages/network_tab</a></li>
+      <li><a href="view_page_messages_new_message_sheet/">view/page/messages/new_message_sheet</a></li>
+      <li><a href="view_page_notifications_notifications_page/">view/page/notifications/notifications_page</a></li>
+      <li><a href="view_page_onboarding_permissions_page/">view/page/onboarding/permissions_page</a></li>
+      <li><a href="view_page_onboarding_profil_completion_page/">view/page/onboarding/profil_completion_page</a></li>
+      <li><a href="view_page_onboarding_referral_code_page/">view/page/onboarding/referral_code_page</a></li>
+      <li><a href="view_page_post_edit_post_sheet/">view/page/post/edit_post_sheet</a></li>
+      <li><a href="view_page_post_post_page/">view/page/post/post_page</a></li>
+      <li><a href="view_page_profile_profile_tab_page/">view/page/profile/profile_tab_page</a></li>
+      <li><a href="view_page_profile_user_profile_page/">view/page/profile/user_profile_page</a></li>
+      <li><a href="view_page_promotions_promotion_page/">view/page/promotions/promotion_page</a></li>
+      <li><a href="view_page_promotions_promotions_page/">view/page/promotions/promotions_page</a></li>
+      <li><a href="view_page_publish_capture_page/">view/page/publish/capture_page</a></li>
+      <li><a href="view_page_publish_crop_page/">view/page/publish/crop_page</a></li>
+      <li><a href="view_page_publish_publish_form_page/">view/page/publish/publish_form_page</a></li>
+      <li><a href="view_page_publish_publish_success_page/">view/page/publish/publish_success_page</a></li>
+      <li><a href="view_page_publish_video_preview_page/">view/page/publish/video_preview_page</a></li>
+      <li><a href="view_page_report_report_page/">view/page/report/report_page</a></li>
+      <li><a href="view_page_settings_blocked_users_page/">view/page/settings/blocked_users_page</a></li>
+      <li><a href="view_page_settings_my_account_page/">view/page/settings/my_account_page</a></li>
+      <li><a href="view_page_settings_referral_page/">view/page/settings/referral_page</a></li>
+      <li><a href="view_page_settings_safe_settings_pages/">view/page/settings/safe_settings_pages</a></li>
+      <li><a href="view_shell_app_shell_page/">view/shell/app_shell_page</a></li>
+      <li><a href="view_shell_reward_host/">view/shell/reward_host</a></li>
+      <li><a href="view_widget_conversation_row/">view/widget/conversation_row</a></li>
+      <li><a href="view_widget_event_map_card/">view/widget/event_map_card</a></li>
+      <li><a href="view_widget_explore_cards/">view/widget/explore_cards</a></li>
+      <li><a href="view_widget_filter_controls/">view/widget/filter_controls</a></li>
+      <li><a href="view_widget_guest_wall/">view/widget/guest_wall</a></li>
+      <li><a href="view_widget_network_user_row/">view/widget/network_user_row</a></li>
+      <li><a href="view_widget_notification_bell/">view/widget/notification_bell</a></li>
+      <li><a href="view_widget_pill_action/">view/widget/pill_action</a></li>
+      <li><a href="view_widget_pill_segmented/">view/widget/pill_segmented</a></li>
+      <li><a href="view_widget_profile_form/">view/widget/profile_form</a></li>
+      <li><a href="view_widget_search_field/">view/widget/search_field</a></li>
+      <li><a href="view_widget_secondary_outline_button/">view/widget/secondary_outline_button</a></li>
+      <li><a href="view_widget_sender_ready_audio/">view/widget/sender_ready_audio</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div>
+</main>
+<footer>
+  <span class="no-break">
+    wineshare
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="static-assets/highlight.pack.js?v1"></script>
+<script src="static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,20 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="-9.6" y="-9.6" width="67.2" height="67.2"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(4.8px);clip-path:url(#bgblur_0_163_7343_clip_path);height:100%;width:100%"></div></foreignObject><g data-figma-bg-blur-radius="9.6">
+<rect width="48" height="48" rx="24" fill="#C54B4C"/>
+<g clip-path="url(#clip1_163_7343)">
+<mask id="mask0_163_7343" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="12" y="12" width="24" height="24">
+<path d="M36 12H12V36H36V12Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_163_7343)">
+<path d="M29.29 16.14L29.22 19.93C29.21 20.45 29.54 21.14 29.96 21.45L32.44 23.33C34.03 24.53 33.77 26 31.87 26.6L28.64 27.61C28.1 27.78 27.53 28.37 27.39 28.92L26.62 31.86C26.01 34.18 24.49 34.41 23.23 32.37L21.47 29.52C21.15 29 20.39 28.61 19.79 28.64L16.45 28.81C14.06 28.93 13.38 27.55 14.94 25.73L16.92 23.43C17.29 23 17.46 22.2 17.29 21.66L16.27 18.42C15.68 16.52 16.74 15.47 18.63 16.09L21.58 17.06C22.08 17.22 22.83 17.11 23.25 16.8L26.33 14.58C28 13.39 29.33 14.09 29.29 16.14Z" fill="white"/>
+<path d="M33.4401 32.4702L30.4101 29.4402C30.1201 29.1502 29.6401 29.1502 29.3501 29.4402C29.0601 29.7302 29.0601 30.2102 29.3501 30.5002L32.3801 33.5302C32.5301 33.6802 32.7201 33.7502 32.9101 33.7502C33.1001 33.7502 33.2901 33.6802 33.4401 33.5302C33.7301 33.2402 33.7301 32.7602 33.4401 32.4702Z" fill="white"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="bgblur_0_163_7343_clip_path" transform="translate(9.6 9.6)"><rect width="48" height="48" rx="24"/>
+</clipPath><clipPath id="clip1_163_7343">
+<rect width="24" height="24" fill="white" transform="translate(12 12)"/>
+</clipPath>
+</defs>
+</svg>

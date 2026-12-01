@@ -1,0 +1,140 @@
+name: wineshare
+description: WineShare mobile application
+
+publish_to: "none"
+
+version: 1.0.0+2
+
+environment:
+  sdk: ">=3.7.2 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+
+  # Firebase
+  firebase_core:
+  flutter_hooks: 0.18.6
+  firebase_auth:
+  cloud_firestore:
+  cloud_functions:
+  firebase_storage:
+  firebase_messaging:
+  google_sign_in:
+  device_info_plus: 11.5.0
+  geocoding:
+
+  # Utils
+  cached_network_image:
+  hooks_riverpod:
+  fluttertoast:
+  flutter_svg:
+  file_picker: ^11.0.2
+  image_picker:
+  url_launcher:
+  freezed_annotation:
+  json_annotation:
+  path:
+  mime_type:
+  easy_localization:
+  flutter_screenutil:
+  get_it:
+  auto_route:
+  share_plus:
+  html: 0.15.6
+  shimmer:
+  flutter_local_notifications:
+  iconsax:
+  connectivity_plus:
+  flutter_easyloading:
+  pin_code_fields:
+  map_launcher:
+
+  flutter_native_splash:
+  flutter_launcher_icons:
+
+  geolocator_android: 4.6.2
+
+  ui_kosmos_v4:
+    path: ../packages/ui_kosmos_v4
+
+  kosmos_chat:
+    path: ../packages/kosmos_chat
+
+  package_signalement:
+    path: ../packages/package_signalement
+
+  skeleton:
+    path: ../packages/skeleton
+
+  core_kosmos:
+    path: ../packages/core_kosmos
+
+  kosmos_auth:
+    path: ../packages/kosmos_auth
+
+  settings_kosmos:
+    path: ../packages/settings_kosmos
+
+  permissionrequest:
+    path: ../packages/permissionrequest
+  geolocator:
+  google_maps_flutter: ^2.14.0
+  video_thumbnail:
+  video_player:
+  permission_handler:
+  path_provider:
+  commun:
+    path: ../commun
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints:
+  json_serializable:
+  freezed:
+  build_runner:
+  auto_route_generator:
+  fake_cloud_firestore: ^4.0.0
+
+
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+
+  assets:
+    - assets/svg/
+    - assets/images/
+    - assets/translations/
+
+flutter_native_splash:
+  # Figma (écran de lancement client) : fond ≈ #FFFEF8 et logo « WS » vert #476525 pleine largeur (PNG rasterisé depuis l'export SVG).
+  # Android 12+ : le système n'affiche qu'une icône centrée masquée en cercle, d'où l'image dédiée avec marges ; le logo pleine
+  # largeur n'y est pas reproductible sans écran Flutter. Régénérer avec `fvm dart run flutter_native_splash:create`.
+  color: "#FFFEF8"
+  image: assets/images/splash_logo.png
+  android_12:
+    color: "#FFFEF8"
+    image: assets/images/splash_logo_android12.png
+
+flutter_launcher_icons:
+  image_path: "assets/images/app_logo.jpg"
+  android: true
+  ios: true
+  remove_alpha_ios: true

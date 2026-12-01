@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the moreOnPost method from the PostActions class, for the Dart programming language.">
+  <title>moreOnPost method - PostActions class - post_actions library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">wineshare</a></li>
+    <li><a href="../../util_post_actions/">util&#47;post_actions.dart</a></li>
+    <li><a href="../../util_post_actions/PostActions-class.html">PostActions</a></li>
+    <li class="self-crumb">moreOnPost static method</li>
+  </ol>
+  <div class="self-name">moreOnPost</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="util_post_actions&#47;PostActions-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">moreOnPost</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+<span class="name ">moreOnPost</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="moreOnPost-param-context"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span> <span class="parameter-name">context</span>, </span></li>
+<li><span class="parameter" id="moreOnPost-param-ref"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_riverpod/2.6.1/flutter_riverpod/WidgetRef-class.html">WidgetRef</a></span> <span class="parameter-name">ref</span>, </span></li>
+<li><span class="parameter" id="moreOnPost-param-post"><span class="type-annotation">PostModel</span> <span class="parameter-name">post</span></span></li>
+</ol>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>« ⋯ » d'un post (p.14). Sur son propre post : Modifier / Supprimer. Renvoie <code>true</code> si le post a été supprimé.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static Future&lt;bool&gt; moreOnPost(BuildContext context, WidgetRef ref, PostModel post) async {
+  &#47;&#47; Session Firebase d&#39;abord : un propriétaire est forcément connecté, requireLogin ne sert qu&#39;à l&#39;invité.
+  if ((currentAuthUid() == null &amp;&amp; !await requireLogin(context)) || !context.mounted) return false;
+  if (post.authorId == currentAuthUid()) return _moreOnMyPost(context, ref, post);
+  final choice = await showWsActionSheet&lt;_PostMore&gt;(context, title: &#39;app.feed.actions.title&#39;.tr(), actions: [
+    WsSheetAction(label: &#39;app.feed.actions.report-post&#39;.tr(), value: _PostMore.reportPost),
+    WsSheetAction(label: &#39;app.feed.actions.report-user&#39;.tr(), value: _PostMore.reportUser),
+    WsSheetAction(label: &#39;app.feed.actions.block&#39;.tr(), value: _PostMore.block, destructive: true),
+  ]);
+  if (choice == null || !context.mounted) return false;
+  switch (choice) {
+    case _PostMore.reportPost:
+      context.router.root.push(ReportRoute(objectRef: _post(post.id), kind: ReportKind.post));
+    case _PostMore.reportUser:
+      context.router.root.push(ReportRoute(objectRef: _users(post.authorId), kind: ReportKind.user));
+    case _PostMore.block:
+      await block(context, uid: post.authorId, name: post.author.displayName);
+  }
+  return false;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">wineshare</a></li>
+    <li><a href="../../util_post_actions/">post_actions</a></li>
+    <li><a href="../../util_post_actions/PostActions-class.html">PostActions</a></li>
+    <li class="self-crumb">moreOnPost static method</li>
+</ol>
+
+    <h5>PostActions class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

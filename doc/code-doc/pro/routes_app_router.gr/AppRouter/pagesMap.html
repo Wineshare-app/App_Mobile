@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the pagesMap property from the AppRouter class, for the Dart programming language.">
+  <title>pagesMap property - AppRouter class - app_router.gr library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">wineshare_pro</a></li>
+    <li><a href="../../routes_app_router.gr/">routes&#47;app_router.gr.dart</a></li>
+    <li><a href="../../routes_app_router.gr/AppRouter-class.html">AppRouter</a></li>
+    <li class="self-crumb">pagesMap property</li>
+  </ol>
+  <div class="self-name">pagesMap</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="routes_app_router.gr&#47;AppRouter-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-property">pagesMap</span> property 
+</h1></div>
+
+    
+      <section class="multi-line-signature">
+        
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+        <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://pub.dev/documentation/auto_route/5.0.4/auto_route/PageFactory.html">PageFactory</a></span>&gt;</span>
+        <span class="name ">pagesMap</span>
+        <div class="features"><span class="feature">final</span></div>
+
+      </section>
+      
+
+      
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+final Map&lt;String, _i28.PageFactory&gt; pagesMap = {
+  LoggedUserAppCoreRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.LoggedUserAppCorePage(),
+    );
+  },
+  AuthParentRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.AuthParentPage(),
+    );
+  },
+  PermissionsRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i2.PermissionsPage(),
+    );
+  },
+  SetPhoneRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i3.SetPhonePage(),
+    );
+  },
+  KybRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i4.KybPage(),
+    );
+  },
+  EstablishmentOnboardingRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;EstablishmentOnboardingRouteArgs&gt;(
+        orElse: () =&gt; const EstablishmentOnboardingRouteArgs());
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i5.EstablishmentOnboardingPage(
+        key: args.key,
+        onFinished: args.onFinished,
+      ),
+    );
+  },
+  EstablishmentPreviewRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i6.EstablishmentPreviewPage(),
+    );
+  },
+  UserProfileRoute.name: (routeData) {
+    final pathParams = routeData.inheritedPathParams;
+    final args = routeData.argsAs&lt;UserProfileRouteArgs&gt;(
+        orElse: () =&gt; UserProfileRouteArgs(uid: pathParams.getString(&#39;uid&#39;)));
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i7.UserProfilePage(
+        key: args.key,
+        uid: args.uid,
+      ),
+    );
+  },
+  NotificationsRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i8.NotificationsPage(),
+    );
+  },
+  EventFormRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;EventFormRouteArgs&gt;(
+        orElse: () =&gt; const EventFormRouteArgs());
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i9.EventFormPage(
+        key: args.key,
+        event: args.event,
+      ),
+    );
+  },
+  PromotionFormRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;PromotionFormRouteArgs&gt;(
+        orElse: () =&gt; const PromotionFormRouteArgs());
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i10.PromotionFormPage(
+        key: args.key,
+        promotion: args.promotion,
+      ),
+    );
+  },
+  ProSuccessRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;ProSuccessRouteArgs&gt;();
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i11.ProSuccessPage(
+        key: args.key,
+        title: args.title,
+        message: args.message,
+      ),
+    );
+  },
+  WineFormRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;WineFormRouteArgs&gt;(
+        orElse: () =&gt; const WineFormRouteArgs());
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i12.WineFormPage(
+        key: args.key,
+        entry: args.entry,
+      ),
+    );
+  },
+  WineImportRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i13.WineImportPage(),
+    );
+  },
+  PremiumRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i14.PremiumPage(),
+    );
+  },
+  ReportRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;ReportRouteArgs&gt;();
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i15.ReportPage(
+        key: args.key,
+        postId: args.postId,
+      ),
+    );
+  },
+  LegalInformationRoute.name: (routeData) {
+    final pathParams = routeData.inheritedPathParams;
+    final args = routeData.argsAs&lt;LegalInformationRouteArgs&gt;(
+        orElse: () =&gt;
+            LegalInformationRouteArgs(info: pathParams.getString(&#39;info&#39;)));
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i1.LegalInformationPage(
+        key: args.key,
+        info: args.info,
+      ),
+    );
+  },
+  MaintenanceRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i16.MaintenancePage(),
+    );
+  },
+  ProShellRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i17.ProShellPage(),
+    );
+  },
+  ProfileParentRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.ProfileParentPage(),
+    );
+  },
+  TchatMessageRoute.name: (routeData) {
+    final pathParams = routeData.inheritedPathParams;
+    final args = routeData.argsAs&lt;TchatMessageRouteArgs&gt;(
+        orElse: () =&gt;
+            TchatMessageRouteArgs(tchatId: pathParams.getString(&#39;tchatId&#39;)));
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i18.TchatMessagePage(
+        key: args.key,
+        tchatId: args.tchatId,
+        tchat: args.tchat,
+      ),
+    );
+  },
+  MediaPreviewerSpecialRoute.name: (routeData) {
+    final pathParams = routeData.inheritedPathParams;
+    final args = routeData.argsAs&lt;MediaPreviewerSpecialRouteArgs&gt;(
+        orElse: () =&gt; MediaPreviewerSpecialRouteArgs(
+            tchatId: pathParams.getString(&#39;tchatId&#39;)));
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i18.MediaPreviewerSpecialPage(
+        key: args.key,
+        tchatId: args.tchatId,
+      ),
+    );
+  },
+  EstablishmentTabRouter.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i19.EmptyRouterPage(),
+    );
+  },
+  EventsTabRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i20.EventsTabPage(),
+    );
+  },
+  WineListTabRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i21.WineListTabPage(),
+    );
+  },
+  MessagesTabRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i22.MessagesTabPage(),
+    );
+  },
+  EstablishmentTabRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i23.EstablishmentTabPage(),
+    );
+  },
+  EstablishmentStatsRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i24.EstablishmentStatsPage(),
+    );
+  },
+  SafeSettingsRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i25.SafeSettingsPage(),
+    );
+  },
+  SafeSubNodeRoute.name: (routeData) {
+    final pathParams = routeData.inheritedPathParams;
+    final args = routeData.argsAs&lt;SafeSubNodeRouteArgs&gt;(
+        orElse: () =&gt; SafeSubNodeRouteArgs(
+            parentCelluleTag: pathParams.getString(&#39;nodeTag&#39;)));
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i25.SafeSubNodePage(
+        key: args.key,
+        parentCelluleTag: args.parentCelluleTag,
+      ),
+    );
+  },
+  MyAccountRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i26.MyAccountPage(),
+    );
+  },
+  ChangeEmailRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.ChangeEmailPage(),
+    );
+  },
+  ChangePasswordRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.ChangePasswordPage(),
+    );
+  },
+  ChangePhoneRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.ChangePhonePage(),
+    );
+  },
+  BlockedUsersRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i27.BlockedUsersPage(),
+    );
+  },
+  LoginRoute.name: (routeData) {
+    final args = routeData.argsAs&lt;LoginRouteArgs&gt;(
+        orElse: () =&gt; const LoginRouteArgs());
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: _i1.LoginPage(
+        key: args.key,
+        onLoginSuccess: args.onLoginSuccess,
+      ),
+    );
+  },
+  PhoneLoginRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.PhoneLoginPage(),
+    );
+  },
+  CreateAccountRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.CreateAccountPage(),
+    );
+  },
+  ResetPasswordRoute.name: (routeData) {
+    return _i28.MaterialPageX&lt;dynamic&gt;(
+      routeData: routeData,
+      child: const _i1.ResetPasswordPage(),
+    );
+  },
+};</code></pre>
+</section>
+
+
+    
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">wineshare_pro</a></li>
+    <li><a href="../../routes_app_router.gr/">app_router.gr</a></li>
+    <li><a href="../../routes_app_router.gr/AppRouter-class.html">AppRouter</a></li>
+    <li class="self-crumb">pagesMap property</li>
+</ol>
+
+  <h5>AppRouter class</h5>
+  <div id="dartdoc-sidebar-left-content"></div>
+</div><!--/.sidebar-offcanvas-->
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare_pro
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

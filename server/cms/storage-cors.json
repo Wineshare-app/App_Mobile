@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://wineshare-cms.web.app", "https://wineshare-cms.firebaseapp.com"],
+    "method": ["GET"],
+    "responseHeader": ["Content-Type", "Authorization", "X-Firebase-GMPID", "X-Firebase-Storage-Version", "X-Firebase-AppCheck"],
+    "maxAgeSeconds": 3600
+  }
+]

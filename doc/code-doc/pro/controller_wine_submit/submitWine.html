@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the submitWine function from the wine_submit library, for the Dart programming language.">
+  <title>submitWine function - wine_submit library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">wineshare_pro</a></li>
+    <li><a href="../controller_wine_submit/">controller&#47;wine_submit.dart</a></li>
+    <li class="self-crumb">submitWine function</li>
+  </ol>
+  <div class="self-name">submitWine</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="controller_wine_submit&#47;controller_wine_submit-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">submitWine</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+<span class="name ">submitWine</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="submitWine-param-draft"><span>required</span> <span class="type-annotation"><a href="../controller_wine_draft/WineDraft-class.html">WineDraft</a></span> <span class="parameter-name">draft</span>, </span></li>
+<li><span class="parameter" id="submitWine-param-entry"><span>required</span> <span class="type-annotation"><a href="../model_wine_entry/WineEntry-class.html">WineEntry</a>?</span> <span class="parameter-name">entry</span>, </span></li>
+<li><span class="parameter" id="submitWine-param-establishmentId"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">establishmentId</span>, </span></li>
+<li><span class="parameter" id="submitWine-param-repo"><span>required</span> <span class="type-annotation"><a href="../repository_wine_list_repository/WineListRepository-class.html">WineListRepository</a></span> <span class="parameter-name">repo</span>, </span></li>
+<li><span class="parameter" id="submitWine-param-storage"><span>required</span> <span class="type-annotation">MediaStorage</span> <span class="parameter-name">storage</span>, </span></li>
+<li><span class="parameter" id="submitWine-param-stillMounted"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">stillMounted</span>() = <span class="default-value">_always</span>, </span></li>
+<li><span class="parameter" id="submitWine-param-onProgress"><span class="type-annotation">void</span> <span class="parameter-name">onProgress</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-progress"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">progress</span></span></li>
+</ol>)?, </span></li>
+</ol>})
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Ajout (<code>entry == null</code>) ou modification d'un vin de la carte ; rend l'id de l'entrée. Même déroulé que
+<code>submitEvent</code> : la photo part d'abord ; si l'écran est quitté ou si l'écriture échoue ensuite, l'objet
+Storage est supprimé et l'erreur remonte.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Future&lt;String&gt; submitWine({
+  required WineDraft draft,
+  required WineEntry? entry,
+  required String establishmentId,
+  required WineListRepository repo,
+  required MediaStorage storage,
+  bool Function() stillMounted = _always,
+  void Function(double progress)? onProgress,
+}) async {
+  final file = draft.newImage;
+  final cover = file == null ? null : await uploadCover(storage, folder: &#39;wines&#39;, establishmentId: establishmentId, file: file, onProgress: onProgress);
+  try {
+    if (!stillMounted()) throw const SubmitCancelled();
+    final fields = draft.toFields(imageUrl: cover?.url);
+    if (entry == null) return await repo.create(fields, establishmentId: establishmentId, wineId: draft.wineId);
+    await repo.updateFields(establishmentId, entry.id, fields);
+    return entry.id;
+  } catch (_) {
+    if (cover != null) {
+      try {
+        await storage.delete(cover.path);
+      } catch (_) {} &#47;&#47; le nettoyage ne doit pas masquer l&#39;erreur d&#39;origine
+    }
+    rethrow;
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">wineshare_pro</a></li>
+    <li><a href="../controller_wine_submit/">wine_submit</a></li>
+    <li class="self-crumb">submitWine function</li>
+</ol>
+
+    <h5>wine_submit library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare_pro
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

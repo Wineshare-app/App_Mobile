@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ProPromotion.fromMap constructor from Class ProPromotion from the pro_promotion library, for the Dart programming language.">
+  <title>ProPromotion.fromMap constructor - ProPromotion - pro_promotion library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">wineshare_pro</a></li>
+    <li><a href="../../model_pro_promotion/">model&#47;pro_promotion.dart</a></li>
+    <li><a href="../../model_pro_promotion/ProPromotion-class.html">ProPromotion</a></li>
+    <li class="self-crumb">ProPromotion.fromMap factory constructor</li>
+  </ol>
+  <div class="self-name">ProPromotion.fromMap</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="model_pro_promotion&#47;ProPromotion-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ProPromotion.fromMap</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ProPromotion.fromMap</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="fromMap-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span></li>
+<li><span class="parameter" id="fromMap-param-data"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">data</span></span></li>
+</ol>)
+    </section>
+    
+<section class="desc markdown">
+  <p>Lecture tolérante : chaque champ peut manquer ou avoir le mauvais type sans faire lever.
+Les documents du seed n'ont ni <code>discountType</code>, ni <code>discountValue</code>, ni <code>minPurchase</code>, ni <code>startAt</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">factory ProPromotion.fromMap(String id, Map&lt;String, dynamic&gt; data) =&gt; ProPromotion(
+      id: id,
+      title: _str(data[&#39;title&#39;]),
+      discountType: PromoDiscountType.parse(data[&#39;discountType&#39;]),
+      discountValue: _double(data[&#39;discountValue&#39;]),
+      minPurchase: _double(data[&#39;minPurchase&#39;]),
+      startAt: _date(data[&#39;startAt&#39;]),
+      validUntil: _date(data[&#39;validUntil&#39;]),
+      description: _str(data[&#39;description&#39;]),
+      image: _image(data[&#39;image&#39;]),
+      establishmentId: _str(data[&#39;establishmentId&#39;]),
+      storedBadge: _str(data[&#39;badge&#39;]),
+    );</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">wineshare_pro</a></li>
+    <li><a href="../../model_pro_promotion/">pro_promotion</a></li>
+    <li><a href="../../model_pro_promotion/ProPromotion-class.html">ProPromotion</a></li>
+    <li class="self-crumb">ProPromotion.fromMap factory constructor</li>
+</ol>
+
+    <h5>ProPromotion class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare_pro
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

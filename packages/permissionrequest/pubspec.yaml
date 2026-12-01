@@ -1,0 +1,44 @@
+name: permissionrequest
+description: A new Flutter package project.
+version: 2.0.0
+homepage: none
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cloud_firestore:
+  firebase_auth:
+  firebase_core:
+  firebase_messaging:
+  hooks_riverpod:
+  geolocator:
+  http:
+  permission_handler:
+  flutter_screenutil:
+  freezed_annotation:
+  json_annotation:
+  flutter_svg:
+
+  core_kosmos:
+    path: ../core_kosmos
+
+  ui_kosmos_v4:
+    path: ../ui_kosmos_v4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner:
+  freezed:
+  auto_route_generator:
+  json_serializable:
+
+flutter:
+  assets:
+    - assets/

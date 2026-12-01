@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the FriendRepository class from the friend_repository library, for the Dart programming language.">
+  <title>FriendRepository class - friend_repository library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">wineshare</a></li>
+    <li><a href="../repository_friend_repository/">repository&#47;friend_repository.dart</a></li>
+    <li class="self-crumb">FriendRepository class</li>
+  </ol>
+  <div class="self-name">FriendRepository</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="repository_friend_repository&#47;repository_friend_repository-library-sidebar.html"
+    data-below-sidebar="repository_friend_repository&#47;FriendRepository-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">FriendRepository</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>Réseau d'amis (spec réseau §2-3.1). <code>userData.friendCount</code> suit les amitiés acceptées, dans la
+même transaction, sur les deux comptes : transaction et non lecture + batch, car les deux
+personnes peuvent agir en même temps (un retrait croisé décrémenterait deux fois).</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="FriendRepository.new" class="callable">
+          <span class="name"><a href="../repository_friend_repository/FriendRepository/FriendRepository.html">FriendRepository</a></span><span class="signature">([<span class="parameter" id="-param-db"><span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore/6.3.0/cloud_firestore/FirebaseFirestore-class.html">FirebaseFirestore</a>?</span> <span class="parameter-name">db</span>, </span><span class="parameter" id="-param-declineCall"><span class="type-annotation"><a href="../repository_friend_repository/DeclineCall.html">DeclineCall</a>?</span> <span class="parameter-name">declineCall</span></span>])</span>
+        </dt>
+        <dd>
+          <code>declineCall</code> injectable pour les tests. Par défaut la fonction serveur, résolue au PREMIER refus seulement :
+les tests n'initialisent pas Firebase.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="accept" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/accept.html">accept</a></span><span class="signature">(<wbr><span class="parameter" id="accept-param-me"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span>, </span><span class="parameter" id="accept-param-uid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Invitation reçue de <code>uid</code> → amitié ; <code>false</code> si elle n'existe plus (annulée entre-temps).
+  
+
+</dd>
+
+        <dt id="decline" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/decline.html">decline</a></span><span class="signature">(<wbr><span class="parameter" id="decline-param-uid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  REFUSE la demande reçue de <code>uid</code> : la fonction serveur <code>declineFriendRequest</code> vérifie que l'appelant en est le destinataire,
+supprime la demande et notifie <code>uid</code> (« a refusé votre demande d'ami »). Seul le serveur sait que c'est un refus et non une
+annulation, d'où l'appel plutôt qu'un <code>unlink</code>. Une demande qui n'est plus en attente (annulée, déjà acceptée) : sans effet.
+  
+
+</dd>
+
+        <dt id="friendsOf" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/friendsOf.html">friendsOf</a></span><span class="signature">(<wbr><span class="parameter" id="friendsOf-param-uid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Amis acceptés de <code>uid</code> (amis en commun). Index composite participants CONTAINS + status.
+  
+
+</dd>
+
+        <dt id="invite" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/invite.html">invite</a></span><span class="signature">(<wbr><span class="parameter" id="invite-param-me"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span>, </span><span class="parameter" id="invite-param-uid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../model_friendship/FriendStatus.html">FriendStatus</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Ce qui a été ÉCRIT : <code>sent</code> (invitation créée), <code>friends</code> (invitation reçue de <code>uid</code>, acceptée),
+<code>none</code> (déjà envoyée, déjà amis, ou soi-même : rien d'écrit, donc aucun push à envoyer).
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="profilesByIds" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/profilesByIds.html">profilesByIds</a></span><span class="signature">(<wbr><span class="parameter" id="profilesByIds-param-ids"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">ids</span>, {</span><span class="parameter" id="profilesByIds-param-me"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span>, </span><span class="parameter" id="profilesByIds-param-exclude"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">exclude</span> = <span class="default-value">const {}</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">PublicProfile</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Profils de <code>ids</code>, DANS CET ORDRE (pertinence de la recherche externe), avec les exclusions de
+<a href="../repository_friend_repository/FriendRepository/searchUsers.html">searchUsers</a> : moi, <code>exclude</code> (retirés avant la lecture, donc hors des <a href="../repository_friend_repository/kUserSearchMax-constant.html">kUserSearchMax</a>), comptes
+pro, documents absents ou illisibles. <code>whereIn</code> sur l'id de document, 10 par requête.
+  
+
+</dd>
+
+        <dt id="resend" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/resend.html">resend</a></span><span class="signature">(<wbr><span class="parameter" id="resend-param-me"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span>, </span><span class="parameter" id="resend-param-uid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Invitation envoyée par moi et toujours en attente → <code>sentAt</code> = maintenant ; <code>false</code> si elle a été
+acceptée, refusée ou annulée entre-temps (transaction). Le délai de 24 h est porté par l'écran.
+  
+
+</dd>
+
+        <dt id="searchUsers" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/searchUsers.html">searchUsers</a></span><span class="signature">(<wbr><span class="parameter" id="searchUsers-param-query"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">query</span>, {</span><span class="parameter" id="searchUsers-param-me"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span>, </span><span class="parameter" id="searchUsers-param-exclude"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">exclude</span> = <span class="default-value">const {}</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">PublicProfile</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  3 requêtes préfixe Firestore sur le premier mot (prénom et nom en initiale majuscule, pseudo
+via <code>pseudoLower</code>, « @ » initial retiré), les mots suivants filtrés localement sur « prénom nom pseudo » ;
+60 lectures au plus.
+Repli quand la recherche Algolia est indisponible (<code>userSearchProvider</code>) ; sinon voir <a href="../repository_friend_repository/FriendRepository/profilesByIds.html">profilesByIds</a>.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="unlink" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/unlink.html">unlink</a></span><span class="signature">(<wbr><span class="parameter" id="unlink-param-me"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span>, </span><span class="parameter" id="unlink-param-uid"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Supprime la relation quel que soit son état (annuler, retirer, bloquer ; le refus passe par <code>decline</code>), −1 sur les deux
+comptes si c'était une amitié ; sans effet s'il n'y a rien. Appelé par <code>PostActions.block</code> (tm-profil).
+  
+
+</dd>
+
+        <dt id="watchMine" class="callable">
+  <span class="name"><a href="../repository_friend_repository/FriendRepository/watchMine.html">watchMine</a></span><span class="signature">(<wbr><span class="parameter" id="watchMine-param-me"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">me</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../model_friendship/Friendship-class.html">Friendship</a></span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">wineshare</a></li>
+    <li><a href="../repository_friend_repository/">friend_repository</a></li>
+    <li class="self-crumb">FriendRepository class</li>
+</ol>
+
+    <h5>friend_repository library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

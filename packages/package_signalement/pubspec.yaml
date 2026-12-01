@@ -1,0 +1,40 @@
+name: package_signalement
+description: A new Flutter package project.
+version: 2.0.0
+homepage: none
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cloud_firestore:  
+  firebase_auth:
+  
+  core_kosmos:
+    path: ../core_kosmos
+
+  ui_kosmos_v4:
+    path: ../ui_kosmos_v4
+
+  flutter_svg:
+  dartz:
+  freezed_annotation:
+  json_annotation:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints:
+
+  build_runner:
+  freezed:
+  auto_route_generator:
+  json_serializable:
+
+flutter:
+

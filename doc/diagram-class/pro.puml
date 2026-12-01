@@ -1,0 +1,1117 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "config" {
+  class MaintenanceGate {
+    {static} -_inMaintenance : bool
+    {static} +start(router) : void
+    {static} -_navigate(router, stack) : void
+  }
+  enum SignInType {
+    {static} +emailPassword
+    {static} +google
+    {static} +apple
+    {static} +facebook
+    {static} +anonymous
+    {static} +none
+    {static} +unknown
+  }
+  class SettingsBillingSection {
+    +build(context, ref) : Widget
+  }
+}
+package "controller" {
+  class EstablishmentFormState {
+    +id : String?
+    +type : String
+    +name : String
+    +description : String
+    +address : String
+    +contactEmail : String
+    +contactPhone : String
+    +tags : List<String>
+    +images : List<String>
+    +logoUrl : String?
+    +visible : bool
+    +openingHours : Map<String, dynamic>
+    +newPhotos : List<File>
+    +newLogo : File?
+    +hydrated : bool
+    +dirty : bool
+    +saving : bool
+    +error : Object?
+    +addressNotLocated : bool
+    +picked : AddressSuggestion?
+    +copyWith(id, type, name, description, address, contactEmail, contactPhone, tags, images, logoUrl, clearLogoUrl, visible, openingHours, newPhotos, newLogo, clearNewLogo, hydrated, dirty, saving, error, clearError, addressNotLocated, picked, clearPicked) : EstablishmentFormState
+    +isValid(premium) : bool
+    +«get» contactEmailValid : bool
+    +«get» contactPhoneValid : bool
+    +«get» contactValid : bool
+    +«get» typeIndex : int
+  }
+  class EstablishmentFormController {
+    +repo : EstablishmentRepository
+    +storage : MediaStorage
+    +locator : AddressLocator
+    +db : FirebaseFirestore?
+    +isPremium : bool Function()
+    -_initial : EstablishmentFormState
+    -_hydratedId : String?
+    -_hydrated : bool
+    {static} -_premiumByDefault() : bool
+    +hydrate(e) : void
+    +setType(v) : void
+    +setName(v) : void
+    +setDescription(v) : void
+    +setAddress(v) : void
+    +setContactEmail(v) : void
+    +setContactPhone(v) : void
+    +selectSuggestion(s) : void
+    +setTags(v) : void
+    +setVisible(v) : void
+    +setDay(key, day) : void
+    +«get» canAddPhoto : bool
+    +addPhoto(f) : void
+    +removeNewPhoto(f) : void
+    +removeImage(url) : void
+    +setLogo(f) : void
+    +reset() : void
+    -_apply(next) : void
+    -«get» _addressChanged : bool
+    -_isDirty(s) : bool
+    +diff(images, logoUrl, located) : Map<String, dynamic>
+    -_locate(address) : Future<LocatedAddress?>
+    -_pickedLocation(address) : LocatedAddress?
+    +save(ownerUid) : Future<bool>
+  }
+  enum EventField {
+    {static} +startAt
+    {static} +endAt
+    {static} +capacity
+    {static} +onSitePrice
+    {static} +registrationUrl
+  }
+  class EventDraft {
+    +title : String
+    +description : String
+    +capacity : String
+    +category : EventCategory?
+    +paidOnSite : bool?
+    +onSitePrice : String
+    +startAt : DateTime?
+    +endAt : DateTime?
+    +registrationUrl : String
+    +hadRegistrationUrl : bool
+    +newImage : File?
+    +imageUrl : String?
+    +registeredCount : int
+    +isEdit : bool
+    +copyWith(title, description, capacity, category, paidOnSite, onSitePrice, startAt, endAt, registrationUrl, newImage) : EventDraft
+    +«get» capacityValue : int?
+    +«get» onSitePriceValue : double?
+    +«get» isComplete : bool
+    +errors(now) : Map<EventField, String>
+    +canSubmit(now) : bool
+    +toFields(imageUrl) : Map<String, dynamic>
+    +sameAs(o) : bool
+  }
+  class SubmitCancelled {
+  }
+  class ProMessageController {
+    -_openProfile(context, tchat) : void
+    +onTchatNameClick(context, tchat, tchatUsers) : void
+    +onTchatPhotoClick(context, tchat, tchatUsers) : void
+  }
+  class ProTchatController {
+    +getUserData(userId) : Future<Map<String, dynamic>>
+  }
+  enum PromoField {
+    {static} +value
+    {static} +minPurchase
+    {static} +validUntil
+  }
+  class PromoDraft {
+    +title : String
+    +description : String
+    +value : String
+    +minPurchase : String
+    +type : PromoDiscountType
+    +startAt : DateTime?
+    +validUntil : DateTime?
+    +newImage : File?
+    +imageUrl : String?
+    +isEdit : bool
+    +copyWith(title, description, value, minPurchase, type, startAt, validUntil, newImage) : PromoDraft
+    +«get» hasValue : bool
+    +«get» hasMinPurchase : bool
+    +«get» valueNumber : double?
+    +«get» minPurchaseNumber : double?
+    +«get» isComplete : bool
+    +errors(now) : Map<PromoField, String>
+    +canSubmit(now) : bool
+    +toPromotion(imageUrl) : ProPromotion
+    +sameAs(o) : bool
+  }
+  enum WineField {
+    {static} +glassPrice
+    {static} +bottlePrice
+    {static} +prices
+  }
+  class WineDraft {
+    +name : String
+    +glassPrice : String
+    +bottlePrice : String
+    +region : String
+    +country : String
+    +appellation : String
+    +wineId : String?
+    +newImage : File?
+    +imageUrl : String?
+    +isEdit : bool
+    +pricesTouched : bool
+    +copyWith(name, glassPrice, bottlePrice, region, country, appellation, newImage, pricesTouched) : WineDraft
+    +withName(value) : WineDraft
+    +linkTo(w) : WineDraft
+    +withoutImage() : WineDraft
+    -_unlinked() : WineDraft
+    +«get» glass : double?
+    +«get» bottle : double?
+    +«get» canSubmit : bool
+    +«get» errors : Map<WineField, String>
+    +toFields(imageUrl) : Map<String, dynamic>
+    +sameAs(o) : bool
+  }
+}
+package "model" {
+  class Conversation {
+    +id : String
+    +otherUid : String
+    +lastMessage : MessageModel?
+    +sentAt : DateTime?
+    +unread : bool
+  }
+  enum KybStatus {
+    {static} +pending
+    {static} +approved
+    {static} +rejected
+  }
+  enum KybDoc {
+    {static} +identity
+    {static} +kbis
+    {static} +license4
+  }
+  class KybDossier {
+    +lastName : String
+    +firstName : String
+    +companyName : String
+    +identityDocPath : String?
+    +kbisDocPath : String?
+    +license4DocPath : String?
+    +status : KybStatus?
+    +rejectionReason : String?
+    +docPath(doc) : String?
+    +«get» sentDocs : Set<KybDoc>
+    {static} -_str(v) : String?
+  }
+  enum KybFieldError {
+    {static} +missing
+    {static} +invalidType
+    {static} +tooLarge
+  }
+  class KybFormErrors {
+    +lastName : KybFieldError?
+    +firstName : KybFieldError?
+    +companyName : KybFieldError?
+    +docs : Map<KybDoc, KybFieldError>
+    +«get» isValid : bool
+  }
+  enum PromoDiscountType {
+    {static} +percent
+    {static} +amount
+    {static} +twoPlusOne
+    {static} +unknown
+  }
+  enum PromoStatus {
+    {static} +scheduled
+    {static} +active
+    {static} +expired
+  }
+  class ProPromotion {
+    +id : String
+    +title : String
+    +discountType : PromoDiscountType
+    +discountValue : double
+    +minPurchase : double
+    +startAt : DateTime?
+    +validUntil : DateTime?
+    +description : String
+    +image : String?
+    +establishmentId : String
+    +storedBadge : String
+    +toFields() : Map<String, dynamic>
+    +«get» badge : String
+    +«get» validityLabel : String
+    +status(now) : PromoStatus
+  }
+  class WineEntry {
+    +id : String
+    +wineId : String
+    +name : String
+    +region : String
+    +appellation : String
+    +country : String
+    +glassPrice : double?
+    +bottlePrice : double?
+    +image : String?
+    +rank : int
+    +toWineModel(establishmentId) : WineModel
+  }
+}
+package "repository" {
+  class LocatedAddress {
+    +lat : double
+    +lng : double
+    +city : String?
+    +postalCode : String?
+    +region : String?
+    +department : String?
+    +country : String?
+  }
+  abstract class AddressLocator {
+    +locate(address) : Future<LocatedAddress?>
+  }
+  class GeocodingAddressLocator {
+    -_forward : ForwardGeocode
+    -_reverse : ReverseGeocode
+    {static} -_timeout : dynamic
+    +locate(address) : Future<LocatedAddress?>
+  }
+  class AddressSuggestion {
+    +label : String
+    +located : LocatedAddress
+  }
+  class AddressSuggester {
+    -_transport : SuggestionTransport
+    +suggest(query) : Future<List<AddressSuggestion>>
+  }
+  class EventProRepository {
+    -_db : FirebaseFirestore
+    -«get» _col : CollectionReference<Map<String, dynamic>>
+    +watchForEstablishment(establishmentId) : Stream<List<EventModel>>
+    +create(fields, establishment) : Future<String>
+    +updateFields(id, fields, establishmentId) : Future<void>
+    +delete(id, establishmentId) : Future<void>
+    -_assertWritable(fields) : void
+    -_assertOwned(id, establishmentId) : Future<void>
+  }
+  class FounderRepository {
+    -_db : FirebaseFirestore
+    +count() : Future<int>
+    +watchIsFounder(uid) : Stream<bool>
+  }
+  class KybRepository {
+    -_db : FirebaseFirestore
+    -_storage : MediaStorage
+    -_doc(uid) : DocumentReference<Map<String, dynamic>>
+    +watch(uid) : Stream<KybDossier?>
+    +fetch(uid) : Future<KybDossier?>
+    {static} -_read(s) : KybDossier?
+    +submit(uid, lastName, firstName, companyName, newFiles, keepLicense4, resubmission) : Future<void>
+  }
+  class PremiumInfo {
+    +active : bool
+    +manageUrl : String?
+    {static} +none : dynamic
+  }
+  enum PremiumPlanKind {
+    {static} +founder
+    {static} +monthly
+    {static} +annual
+  }
+  enum PremiumTrialUnit {
+    {static} +day
+    {static} +week
+    {static} +month
+    {static} +year
+  }
+  class PremiumTrial {
+    +unit : PremiumTrialUnit
+    +count : int
+  }
+  class PremiumPlan {
+    +kind : PremiumPlanKind
+    +priceString : String
+    +trial : PremiumTrial?
+  }
+  abstract class PremiumGateway {
+    +«get» available : bool
+    +«get» info : Stream<PremiumInfo>
+    +logIn(uid) : Future<void>
+    +logOut() : Future<void>
+    +plans() : Future<List<PremiumPlan>>
+    +purchase(plan) : Future<bool>
+    +restore() : Future<PremiumInfo>
+  }
+  class RevenueCatGateway {
+    {static} +instance : dynamic
+    {static} -_androidKey : dynamic
+    {static} -_iosKey : dynamic
+    -_configured : bool
+    -_last : PremiumInfo?
+    -_changes : dynamic
+    +«get» available : bool
+    +configure(uid) : Future<void>
+    -_emit(info) : void
+    +«get» info : Stream<PremiumInfo>
+    +logIn(uid) : Future<void>
+    +logOut() : Future<void>
+    +plans() : Future<List<PremiumPlan>>
+    +purchase(plan) : Future<bool>
+    +restore() : Future<PremiumInfo>
+  }
+  class PromotionProRepository {
+    -_db : FirebaseFirestore
+    -«get» _col : CollectionReference<Map<String, dynamic>>
+    +forEstablishment(establishmentId) : Future<List<ProPromotion>>
+    +create(fields, establishmentId) : Future<String>
+    +updateFields(id, fields, establishmentId) : Future<void>
+    +delete(id, establishmentId) : Future<void>
+    -_assertWritable(fields) : void
+    -_assertOwned(id, establishmentId) : Future<void>
+  }
+  class ReviewReplyRepository {
+    -_db : FirebaseFirestore
+    +replyOf(postId, ownerUid) : Future<CommentModel?>
+    +reply(postId, establishment, text) : Future<void>
+  }
+  class StatsRepository {
+    -_db : FirebaseFirestore
+    +watchRange(estId, from, to) : Stream<Map<String, Map<String, int>>>
+    {static} -_counters(data) : Map<String, int>
+  }
+  class WineImportInterrupted {
+    +done : int
+    +cause : Object
+    +toString() : String
+  }
+  class WineListRepository {
+    -_db : FirebaseFirestore
+    -_col(estId) : CollectionReference<Map<String, dynamic>>
+    -«get» _wines : CollectionReference<Map<String, dynamic>>
+    -_parse(snap) : List<WineEntry>
+    +watch(estId) : Stream<List<WineEntry>>
+    +list(estId) : Future<List<WineEntry>>
+    +create(fields, establishmentId, wineId) : Future<String>
+    +createMany(fieldsList, establishmentId, onProgress, commitTimeout) : Future<void>
+    -_stageCreate(batch, fields, establishmentId, rank, wineId) : DocumentReference<Map<String, dynamic>>
+    +updateFields(estId, entryId, fields) : Future<void>
+    +delete(estId, entry) : Future<void>
+    +reorder(estId, orderedIds) : Future<void>
+    -_assertWritable(fields) : void
+  }
+}
+package "routes" {
+  class $AppRouter {
+  }
+  class AppRouter {
+    +isConnectedGuard : _i1.IsConnectedGuard
+    +phoneIsSetGuard : _i30.PhoneIsSetGuard
+    +permissionGuard : _i31.PermissionGuard
+    +kybGuard : _i32.KybGuard
+    +isNotConnectedGuard : _i1.IsNotConnectedGuard
+    +pagesMap : Map<String, _i28.PageFactory>
+    +«get» routes : List<_i28.RouteConfig>
+  }
+  class LoggedUserAppCoreRoute {
+    {static} +name : String
+  }
+  class AuthParentRoute {
+    {static} +name : String
+  }
+  class PermissionsRoute {
+    {static} +name : String
+  }
+  class SetPhoneRoute {
+    {static} +name : String
+  }
+  class KybRoute {
+    {static} +name : String
+  }
+  class EstablishmentOnboardingRoute {
+    {static} +name : String
+  }
+  class EstablishmentOnboardingRouteArgs {
+    +key : _i29.Key?
+    +onFinished : void Function()?
+    +toString() : String
+  }
+  class EstablishmentPreviewRoute {
+    {static} +name : String
+  }
+  class UserProfileRoute {
+    {static} +name : String
+  }
+  class UserProfileRouteArgs {
+    +key : _i29.Key?
+    +uid : String
+    +toString() : String
+  }
+  class NotificationsRoute {
+    {static} +name : String
+  }
+  class EventFormRoute {
+    {static} +name : String
+  }
+  class EventFormRouteArgs {
+    +key : _i29.Key?
+    +event : _i33.EventModel?
+    +toString() : String
+  }
+  class PromotionFormRoute {
+    {static} +name : String
+  }
+  class PromotionFormRouteArgs {
+    +key : _i29.Key?
+    +promotion : _i34.ProPromotion?
+    +toString() : String
+  }
+  class ProSuccessRoute {
+    {static} +name : String
+  }
+  class ProSuccessRouteArgs {
+    +key : _i29.Key?
+    +title : String
+    +message : String
+    +toString() : String
+  }
+  class WineFormRoute {
+    {static} +name : String
+  }
+  class WineFormRouteArgs {
+    +key : _i29.Key?
+    +entry : _i35.WineEntry?
+    +toString() : String
+  }
+  class WineImportRoute {
+    {static} +name : String
+  }
+  class PremiumRoute {
+    {static} +name : String
+  }
+  class ReportRoute {
+    {static} +name : String
+  }
+  class ReportRouteArgs {
+    +key : _i29.Key?
+    +postId : String
+    +toString() : String
+  }
+  class LegalInformationRoute {
+    {static} +name : String
+  }
+  class LegalInformationRouteArgs {
+    +key : _i29.Key?
+    +info : String
+    +toString() : String
+  }
+  class MaintenanceRoute {
+    {static} +name : String
+  }
+  class ProShellRoute {
+    {static} +name : String
+  }
+  class ProfileParentRoute {
+    {static} +name : String
+  }
+  class TchatMessageRoute {
+    {static} +name : String
+  }
+  class TchatMessageRouteArgs {
+    +key : _i29.Key?
+    +tchatId : String
+    +tchat : _i18.TchatModel?
+    +toString() : String
+  }
+  class MediaPreviewerSpecialRoute {
+    {static} +name : String
+  }
+  class MediaPreviewerSpecialRouteArgs {
+    +key : _i29.Key?
+    +tchatId : String
+    +toString() : String
+  }
+  class EstablishmentTabRouter {
+    {static} +name : String
+  }
+  class EventsTabRoute {
+    {static} +name : String
+  }
+  class WineListTabRoute {
+    {static} +name : String
+  }
+  class MessagesTabRoute {
+    {static} +name : String
+  }
+  class EstablishmentTabRoute {
+    {static} +name : String
+  }
+  class EstablishmentStatsRoute {
+    {static} +name : String
+  }
+  class SafeSettingsRoute {
+    {static} +name : String
+  }
+  class SafeSubNodeRoute {
+    {static} +name : String
+  }
+  class SafeSubNodeRouteArgs {
+    +key : _i29.Key?
+    +parentCelluleTag : String
+    +toString() : String
+  }
+  class MyAccountRoute {
+    {static} +name : String
+  }
+  class ChangeEmailRoute {
+    {static} +name : String
+  }
+  class ChangePasswordRoute {
+    {static} +name : String
+  }
+  class ChangePhoneRoute {
+    {static} +name : String
+  }
+  class BlockedUsersRoute {
+    {static} +name : String
+  }
+  class LoginRoute {
+    {static} +name : String
+  }
+  class LoginRouteArgs {
+    +key : _i29.Key?
+    +onLoginSuccess : void Function(_i29.BuildContext)?
+    +toString() : String
+  }
+  class PhoneLoginRoute {
+    {static} +name : String
+  }
+  class CreateAccountRoute {
+    {static} +name : String
+  }
+  class ResetPasswordRoute {
+    {static} +name : String
+  }
+  class KybGuard {
+    -_repository : KybRepository?
+    -_currentUid : String? Function()
+    +onNavigation(resolver, router) : void
+    -_isApproved() : Future<bool>
+  }
+}
+package "util" {
+  abstract class AccountActions {
+    {static} +forgetSession(container) : void
+    {static} +logout(context, ref) : Future<void>
+    {static} +confirmDeleteAccount(context) : Future<bool>
+    {static} +deleteFromMenu(context) : Future<bool>
+    {static} +deleteAccount(context, ref) : Future<void>
+  }
+  abstract class EventDates {
+    {static} -_weekday(d) : String
+    {static} -_weekdayShort(d) : String
+    {static} -_month(d) : String
+    {static} -_two(n) : String
+    {static} +time(d) : String
+    {static} +badge(d) : (String day, String month)
+    {static} +strip(d) : (String day, String weekday)
+    {static} +short(d) : String
+    {static} +full(start, end) : String
+    {static} +compact(d, now) : String
+  }
+  abstract class OpeningHours {
+    {static} +lastNextDayClose : dynamic
+    {static} +closeAllowed(open, close) : bool
+    {static} +rangeOf(day) : DayRange?
+    {static} +normalize(hours) : Map<String, dynamic>
+    {static} +isOpenAt(hours, now) : bool
+    {static} +openUntilLabel(hours, now) : String?
+    {static} +formatRange(day, closedLabel) : String
+    {static} -_openRange(hours, now) : DayRange?
+    {static} -_key(weekday) : String
+    {static} -_hhmm(minutes) : String
+    {static} -_hLabel(minutes) : String
+  }
+  enum StatsPeriod {
+    {static} +week
+    {static} +month
+    {static} +year
+  }
+  abstract class StatField {
+    {static} +profileViews : dynamic
+    {static} +clicks : dynamic
+    {static} +eventViews : dynamic
+    {static} +promoViews : dynamic
+    {static} +likes : dynamic
+    {static} +comments : dynamic
+    {static} +directions : dynamic
+    {static} +all : dynamic
+  }
+  enum StatTile {
+    {static} +profileViews
+    {static} +eventViews
+    {static} +promoViews
+    {static} +interactions
+    {static} +directions
+    {static} +reviews
+  }
+  class StatsBucket {
+    +start : DateTime
+    +value : int
+    +current : bool
+  }
+  class StatsView {
+    +buckets : List<StatsBucket>
+    +totals : Map<StatTile, int>
+    +deltas : Map<StatTile, int?>
+    +activityTotal : int
+    +activityDelta : int?
+  }
+  enum WineCsvFailure {
+    {static} +empty
+    {static} +tooLarge
+    {static} +missingColumns
+    {static} +tooManyRows
+    {static} +noRows
+  }
+  enum WineCsvIssue {
+    {static} +columns
+    {static} +length
+    {static} +name
+    {static} +region
+    {static} +prices
+    {static} +price
+  }
+  class WineCsvResult {
+    +wines : List<WineDraft>
+    +issues : List<(int, WineCsvIssue)>
+    +failure : WineCsvFailure?
+    +missingColumns : List<String>
+    +«get» canImport : bool
+  }
+}
+package "view/page/establishment" {
+  class EstablishmentOnboardingPage {
+    +onFinished : VoidCallback?
+    +createState() : ConsumerState<EstablishmentOnboardingPage>
+  }
+  class EstablishmentPreviewPage {
+    +build(context, ref) : Widget
+  }
+  class EstablishmentStatsPage {
+    +createState() : ConsumerState<EstablishmentStatsPage>
+  }
+  class EstablishmentTabPage {
+    +createState() : ConsumerState<EstablishmentTabPage>
+  }
+}
+package "view/page/events" {
+  class EventFormPage {
+    +event : EventModel?
+    +createState() : ConsumerState<EventFormPage>
+  }
+  class EventsTabPage {
+    +createState() : ConsumerState<EventsTabPage>
+  }
+  class PromotionFormPage {
+    +promotion : ProPromotion?
+    +createState() : ConsumerState<PromotionFormPage>
+  }
+}
+package "view/page/kyb" {
+  class KybForm {
+    +dossier : KybDossier?
+    +createState() : ConsumerState<KybForm>
+  }
+  class KybPage {
+    +createState() : ConsumerState<KybPage>
+  }
+}
+package "view/page" {
+  class MaintenancePage {
+    +build(context) : Widget
+  }
+  class PremiumPage {
+    {static} -_perks : dynamic
+    +createState() : ConsumerState<PremiumPage>
+  }
+  class ProSuccessPage {
+    +title : String
+    +message : String
+    +build(context) : Widget
+  }
+}
+package "view/page/messages" {
+  class MessagesTabPage {
+    +createState() : ConsumerState<MessagesTabPage>
+  }
+}
+package "view/page/notifications" {
+  class NotificationsPage {
+    {static} -_k : dynamic
+    +build(context, ref) : Widget
+  }
+}
+package "view/page/onboarding" {
+  class PermissionsPage {
+    +createState() : ConsumerState<PermissionsPage>
+  }
+}
+package "view/page/profile" {
+  class UserProfilePage {
+    +uid : String
+    +build(context, ref) : Widget
+  }
+}
+package "view/page/report" {
+  class ReportPage {
+    +postId : String
+    {static} -_objects : dynamic
+    +build(context) : Widget
+  }
+}
+package "view/page/settings" {
+  class BlockedUsersPage {
+    +build(context, ref) : Widget
+  }
+  class MyAccountPage {
+    +createState() : ConsumerState<MyAccountPage>
+  }
+  class SafeSettingsPage {
+    +build(context) : Widget
+  }
+  class SafeSubNodePage {
+    +parentCelluleTag : String
+    +build(context) : Widget
+  }
+}
+package "view/page/wine_list" {
+  class WineFormPage {
+    +entry : WineEntry?
+    +createState() : ConsumerState<WineFormPage>
+  }
+  class WineImportPage {
+    +createState() : ConsumerState<WineImportPage>
+  }
+  class WineListTabPage {
+    +createState() : ConsumerState<WineListTabPage>
+  }
+}
+package "view/shell" {
+  class ProShellPage {
+    {static} -_settingsIndex : int
+    {static} -_items : List<WsTabItem>
+    +build(context, ref) : Widget
+  }
+}
+package "view/widget" {
+  class ConversationRow {
+    +conversation : Conversation
+    +query : String
+    +build(context, ref) : Widget
+  }
+  class EstDayHoursSheetBody {
+    +day : dynamic
+    +onDone : ValueChanged<Map<String, dynamic>>
+    +createState() : State<EstDayHoursSheetBody>
+  }
+  class EstSegmented {
+    +labels : List<String>
+    +activeIndex : int
+    +onChanged : ValueChanged<int>?
+    +height : double?
+    +inset : double?
+    +radius : double?
+    +build(context) : Widget
+  }
+  class EstDashedAddBox {
+    +side : double
+    +onTap : VoidCallback?
+    +build(context) : Widget
+  }
+  class EstDashedBox {
+    +width : double?
+    +height : double
+    +onTap : VoidCallback?
+    +child : Widget
+    +build(context) : Widget
+  }
+  class EstablishmentForm {
+    +establishment : EstablishmentModel?
+    +createState() : ConsumerState<EstablishmentForm>
+  }
+  class EstablishmentSections {
+    +e : EstablishmentModel?
+    +tab : int
+    +onTab : ValueChanged<int>
+    +build(context) : Widget
+  }
+  class NotificationBell {
+    +build(context, ref) : Widget
+  }
+  class ProEventCard {
+    +event : EventModel
+    +onEdit : VoidCallback
+    +onDelete : VoidCallback
+    +build(context) : Widget
+    -_dateBadge(start) : Widget
+  }
+  class ProCardLinks {
+    +onEdit : VoidCallback
+    +onDelete : VoidCallback
+    +build(context) : Widget
+    {static} -_link(label, color, onTap) : Widget
+  }
+  class ProCoverPicker {
+    +file : File?
+    +url : String?
+    +onTap : VoidCallback
+    +build(context) : Widget
+  }
+  class ProFieldError {
+    +message : String
+    +build(context) : Widget
+  }
+  class ProFormFooter {
+    +label : String
+    +enabled : bool
+    +loading : bool
+    +onTap : VoidCallback
+    +progress : double?
+    +build(context) : Widget
+  }
+  class ProDateField {
+    +label : String
+    +hint : String
+    +showTime : bool
+    +required : bool
+    +value : DateTime?
+    +firstDate : DateTime?
+    +lastDate : DateTime?
+    +error : String?
+    +onChanged : ValueChanged<DateTime>
+    +build(context) : Widget
+  }
+  class ProPromoCard {
+    +promo : ProPromotion
+    +onEdit : VoidCallback
+    +onDelete : VoidCallback
+    +now : DateTime?
+    +build(context) : Widget
+    -_badge(label) : Widget
+  }
+  class ProReviewCard {
+    +post : PostModel
+    +readMoreLabel : String
+    +footer : Widget?
+    +build(context) : Widget
+  }
+  class ProStars {
+    +value : double
+    +build(context) : Widget
+  }
+  class ProSearchField {
+    +hint : String
+    +onChanged : ValueChanged<String>
+    +createState() : State<ProSearchField>
+  }
+  class ProWineCard {
+    +entry : WineEntry
+    +hidden : bool
+    +onTap : VoidCallback?
+    +build(context) : Widget
+  }
+  class QuotaBanner {
+    +before : String
+    +after : String
+    +build(context) : Widget
+  }
+  class RegisterTitle {
+    +build(context, ref) : Widget
+  }
+  class ReviewReplyForm {
+    +post : PostModel
+    +createState() : ConsumerState<ReviewReplyForm>
+  }
+  class ReviewsSection {
+    +query : String
+    -«get» _hPad : EdgeInsets
+    +build(context, ref) : Widget
+  }
+  class SenderReadyAudio {
+    {static} +placeholderKey : dynamic
+    +message : MessageModel
+    +tchat : TchatModel
+    +delegate : MessageBuilderCallback
+    +createState() : ConsumerState<SenderReadyAudio>
+  }
+  class StatsDeltaPill {
+    +delta : int
+    +build(context) : Widget
+  }
+  class StatsActivityCard {
+    +view : StatsView
+    +period : StatsPeriod
+    +build(context) : Widget
+    -_labels(gap) : Widget
+  }
+  class StatsTileCard {
+    +tile : StatTile
+    +value : int
+    +delta : int?
+    {static} -_icons : Map<StatTile, IconData>
+    {static} -_labels : Map<StatTile, String>
+    +build(context) : Widget
+  }
+  class EstTagsSheetBody {
+    +selected : List<String>
+    +onDone : ValueChanged<List<String>>
+    +createState() : State<EstTagsSheetBody>
+  }
+}
+
+ConsumerWidget <|-- SettingsBillingSection
+EstablishmentFormState o-- AddressSuggestion
+StateNotifier <|-- EstablishmentFormController
+EstablishmentFormController o-- AddressLocator
+EstablishmentFormController o-- EstablishmentFormState
+Exception <|.. SubmitCancelled
+MessageController <|-- ProMessageController
+TchatController <|-- ProTchatController
+PromoDraft o-- PromoDiscountType
+KybDossier o-- KybStatus
+KybFormErrors o-- KybFieldError
+KybFormErrors o-- KybDoc
+ProPromotion o-- PromoDiscountType
+AddressLocator <|.. GeocodingAddressLocator
+AddressSuggestion o-- LocatedAddress
+PremiumTrial o-- PremiumTrialUnit
+PremiumPlan o-- PremiumPlanKind
+PremiumPlan o-- PremiumTrial
+PremiumGateway <|.. RevenueCatGateway
+RevenueCatGateway o-- PremiumInfo
+Exception <|.. WineImportInterrupted
+_i28.RootStackRouter <|-- AppRouter
+AppRouter o-- KybGuard
+_i28.PageRouteInfo <|-- LoggedUserAppCoreRoute
+_i28.PageRouteInfo <|-- AuthParentRoute
+_i28.PageRouteInfo <|-- PermissionsRoute
+_i28.PageRouteInfo <|-- SetPhoneRoute
+_i28.PageRouteInfo <|-- KybRoute
+_i28.PageRouteInfo <|-- EstablishmentOnboardingRoute
+_i28.PageRouteInfo <|-- EstablishmentPreviewRoute
+_i28.PageRouteInfo <|-- UserProfileRoute
+_i28.PageRouteInfo <|-- NotificationsRoute
+_i28.PageRouteInfo <|-- EventFormRoute
+_i28.PageRouteInfo <|-- PromotionFormRoute
+PromotionFormRouteArgs o-- ProPromotion
+_i28.PageRouteInfo <|-- ProSuccessRoute
+_i28.PageRouteInfo <|-- WineFormRoute
+WineFormRouteArgs o-- WineEntry
+_i28.PageRouteInfo <|-- WineImportRoute
+_i28.PageRouteInfo <|-- PremiumRoute
+_i28.PageRouteInfo <|-- ReportRoute
+_i28.PageRouteInfo <|-- LegalInformationRoute
+_i28.PageRouteInfo <|-- MaintenanceRoute
+_i28.PageRouteInfo <|-- ProShellRoute
+_i28.PageRouteInfo <|-- ProfileParentRoute
+_i28.PageRouteInfo <|-- TchatMessageRoute
+_i28.PageRouteInfo <|-- MediaPreviewerSpecialRoute
+_i28.PageRouteInfo <|-- EstablishmentTabRouter
+_i28.PageRouteInfo <|-- EventsTabRoute
+_i28.PageRouteInfo <|-- WineListTabRoute
+_i28.PageRouteInfo <|-- MessagesTabRoute
+_i28.PageRouteInfo <|-- EstablishmentTabRoute
+_i28.PageRouteInfo <|-- EstablishmentStatsRoute
+_i28.PageRouteInfo <|-- SafeSettingsRoute
+_i28.PageRouteInfo <|-- SafeSubNodeRoute
+_i28.PageRouteInfo <|-- MyAccountRoute
+_i28.PageRouteInfo <|-- ChangeEmailRoute
+_i28.PageRouteInfo <|-- ChangePasswordRoute
+_i28.PageRouteInfo <|-- ChangePhoneRoute
+_i28.PageRouteInfo <|-- BlockedUsersRoute
+_i28.PageRouteInfo <|-- LoginRoute
+_i28.PageRouteInfo <|-- PhoneLoginRoute
+_i28.PageRouteInfo <|-- CreateAccountRoute
+_i28.PageRouteInfo <|-- ResetPasswordRoute
+AutoRouteGuard <|-- KybGuard
+KybGuard o-- KybRepository
+StatsView o-- StatsBucket
+StatsView o-- StatTile
+WineCsvResult o-- WineDraft
+WineCsvResult o-- WineCsvIssue
+WineCsvResult o-- WineCsvFailure
+ConsumerStatefulWidget <|-- EstablishmentOnboardingPage
+ConsumerWidget <|-- EstablishmentPreviewPage
+ConsumerStatefulWidget <|-- EstablishmentStatsPage
+ConsumerStatefulWidget <|-- EstablishmentTabPage
+ConsumerStatefulWidget <|-- EventFormPage
+ConsumerStatefulWidget <|-- EventsTabPage
+ConsumerStatefulWidget <|-- PromotionFormPage
+PromotionFormPage o-- ProPromotion
+ConsumerStatefulWidget <|-- KybForm
+KybForm o-- KybDossier
+ConsumerStatefulWidget <|-- KybPage
+StatelessWidget <|-- MaintenancePage
+ConsumerStatefulWidget <|-- MessagesTabPage
+ConsumerWidget <|-- NotificationsPage
+ConsumerStatefulWidget <|-- PermissionsPage
+ConsumerStatefulWidget <|-- PremiumPage
+StatelessWidget <|-- ProSuccessPage
+ConsumerWidget <|-- UserProfilePage
+StatelessWidget <|-- ReportPage
+ConsumerWidget <|-- BlockedUsersPage
+ConsumerStatefulWidget <|-- MyAccountPage
+StatelessWidget <|-- SafeSettingsPage
+StatelessWidget <|-- SafeSubNodePage
+ConsumerStatefulWidget <|-- WineFormPage
+WineFormPage o-- WineEntry
+ConsumerStatefulWidget <|-- WineImportPage
+ConsumerStatefulWidget <|-- WineListTabPage
+ConsumerWidget <|-- ProShellPage
+ConsumerWidget <|-- ConversationRow
+ConversationRow o-- Conversation
+StatefulWidget <|-- EstDayHoursSheetBody
+StatelessWidget <|-- EstSegmented
+StatelessWidget <|-- EstDashedAddBox
+StatelessWidget <|-- EstDashedBox
+ConsumerStatefulWidget <|-- EstablishmentForm
+StatelessWidget <|-- EstablishmentSections
+ConsumerWidget <|-- NotificationBell
+StatelessWidget <|-- ProEventCard
+StatelessWidget <|-- ProCardLinks
+StatelessWidget <|-- ProCoverPicker
+StatelessWidget <|-- ProFieldError
+StatelessWidget <|-- ProFormFooter
+StatelessWidget <|-- ProDateField
+StatelessWidget <|-- ProPromoCard
+ProPromoCard o-- ProPromotion
+StatelessWidget <|-- ProReviewCard
+StatelessWidget <|-- ProStars
+StatefulWidget <|-- ProSearchField
+StatelessWidget <|-- ProWineCard
+ProWineCard o-- WineEntry
+StatelessWidget <|-- QuotaBanner
+ConsumerWidget <|-- RegisterTitle
+ConsumerStatefulWidget <|-- ReviewReplyForm
+ConsumerWidget <|-- ReviewsSection
+ConsumerStatefulWidget <|-- SenderReadyAudio
+StatelessWidget <|-- StatsDeltaPill
+StatelessWidget <|-- StatsActivityCard
+StatsActivityCard o-- StatsView
+StatsActivityCard o-- StatsPeriod
+StatelessWidget <|-- StatsTileCard
+StatsTileCard o-- StatTile
+StatefulWidget <|-- EstTagsSheetBody
+@enduml

@@ -1,0 +1,11 @@
+# Fichiers générés localement par Flutter et fvm
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.fvm/
+.packages
+pubspec.lock
+*.iml
+.idea/
+.DS_Store

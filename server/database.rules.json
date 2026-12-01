@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "tchat": {
+      "status": {
+        ".read": "auth != null",
+        "$tchatId": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $tchatId.contains(auth.uid)"
+          }
+        }
+      }
+    }
+  }
+}

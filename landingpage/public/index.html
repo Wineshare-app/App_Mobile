@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="title" content="" />
+    <meta
+      name="description"
+      content="WineShare, le réseau social des passionés de vin. Partagez vos dégustations, rencontrez d'autres amateurs, découvrez des établissements partenaires et gagnez des badges exclusifs."
+    />
+
+    <meta name="apple-mobile-web-app-title" content="" id="metaTagName"/>
+    <link rel="icon" type="image/png" href="assets/favicon/favicon-48x48.png" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="assets/favicon/site.webmanifest" />
+
+    <link rel="stylesheet" type="text/css" href="./assets/css/config.css" />
+    <link rel="stylesheet" type="text/css" href="./assets/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="./assets/css/footer.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@700;800&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet">
+    <title></title>
+    <script src="./config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <a class="brand" href="./index.html">
+        <span class="brandMark">
+          <img src="./assets/svg/logo-wineshare.svg" alt="" />
+        </span>
+        <span class="brandName">WineShare</span>
+      </a>
+    </header>
+
+    <section>
+        <div class="bodyContent">
+          <div class="bodyContentLeftFrame">
+
+            <p class="badge">
+              <span class="badgeDot"></span>Bientôt disponible – Paris
+            </p>
+
+            <h1 class="title">
+              Le réseau social des<br />
+              <span class="titleAccent">passionés de vin</span>
+            </h1>
+
+            <p class="paragraphe">
+              Partagez vos dégustations, rencontrez d'autres amateurs, découvrez des établissements partenaires et gagnez des badges exclusifs.
+            </p>
+            <p class="description">Téléchargez notre application</p>
+            <div class="store">
+              <!-- <img class="img_app" src="./assets/png/logo-app.png" /> --> <!-- decomment this for pro links -->
+              <a id="googleplay" href=""><img class="img_store" src="./assets/svg/google_play.svg" alt="Disponible sur Google Play"/></a>
+              <a id="applestore" href=""><img class="img_store" src="./assets/svg/app_store.svg" alt="Télécharger dans l'App Store"/></a>
+            </div>
+            <!-- decomment this for pro links -->
+            <!-- <div class="store pro">
+              <img class="img_app" src="./assets/png/logo-app-pro.png" />
+              <a id="googleplay-pro" href=""><img class="img_store" src="./assets/svg/google_play.svg" alt="Logo Google Play"/></a>
+              <a id="applestore-pro" href=""><img class="img_store" src="./assets/svg/app_store.svg" alt="Logo Apple Store"/></a>
+            </div> -->
+
+            <p class="note">
+              <span class="noteIcon"><img src="./assets/svg/icon-sparkler.svg" alt="" /></span>
+              Pensé avec des sommeliers et des cavistes indépendants.
+            </p>
+          </div>
+
+          <div class="bodyContentRightFrame">
+            <div class="heroPhone">
+              <img class="heroPhoneImg" src="./assets/png/app-mockup.png" alt="L'application WineShare, écran Explorer" />
+
+              <div class="heroCard heroCard--badge">
+                <span class="heroCardIcon heroCardIcon--medal">
+                  <img src="./assets/svg/icon-medal-star.svg" alt="" />
+                </span>
+                <span class="heroCardBody">
+                  <span class="heroCardTitle">Badge débloqué</span>
+                  <span class="heroCardSub">Explorateur • niveau 3</span>
+                </span>
+              </div>
+
+              <div class="heroCard heroCard--place">
+                <span class="heroCardIcon heroCardIcon--glass">
+                  <img src="./assets/svg/icon-glass.svg" alt="" />
+                </span>
+                <span class="heroCardBody">
+                  <span class="heroCardTitle">Rouge ou Blanc</span>
+                  <span class="heroCardStars">
+                    <img src="./assets/svg/icon-star.svg" alt="" />
+                    <img src="./assets/svg/icon-star.svg" alt="" />
+                    <img src="./assets/svg/icon-star.svg" alt="" />
+                    <img src="./assets/svg/icon-star.svg" alt="" />
+                    <img src="./assets/svg/icon-star.svg" alt="" />
+                    <span class="heroCardSub">5/5</span>
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <footer>
+      <ul>
+        <li><a href="./pre-inscription.html">Pré-inscription</a></li>
+        <li><a href="./confidentiality.html">Politique de confidentialité</a></li>
+        <li><a href="./cgvu.html">Conditions générales de vente</a></li>
+        <li><a href="./mention.html">Mentions légales</a></li>
+        <li><a href="./delete-account.html">Supprimer mon compte</a></li>
+        <li><a href="./support.html">Contactez-nous</a></li>
+      </ul>
+    </footer>
+
+    <script>
+      document.querySelector("title").innerHTML = config.appName;
+      document.getElementById("metaTagName").setAttribute("content", config.appName);
+      [["#googleplay", config.googleplayURL], ["#applestore", config.appstoreURL]].forEach(([id, url]) => {
+        const link = document.querySelector(id);
+        if (!link) return;
+        if (url) link.setAttribute("href", url);
+        else link.style.display = "none";
+      });
+    </script>
+  </body>
+</html>

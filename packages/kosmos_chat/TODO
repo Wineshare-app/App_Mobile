@@ -1,0 +1,4 @@
+- [ ] Smart Pagination
+- [ ] Isolate to upload / get message
+- [ ] Lower number of message in cache (only 50 last ?)
+- [ ] Data from outside of firebase

@@ -1,0 +1,41 @@
+{
+  "name": "wineshare-cms",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Back-office WineShare (FireCMS 3.x, auto-hébergé sur Firebase Hosting)",
+  "engines": { "node": ">=20.19.0" },
+  "scripts": {
+    "dev": "vite --mode development",
+    "dev:emulators": "vite --mode emulator --port 5174",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "preview": "vite preview",
+    "emulators": "cd .. && functions/node_modules/.bin/firebase emulators:start --only auth,firestore,storage --project demo-wineshare",
+    "seed:emulators": "node scripts/seed-emulators.mjs",
+    "set-admin": "node scripts/set-admin.mjs",
+    "kyb:backfill": "node scripts/kyb-backfill.mjs"
+  },
+  "dependencies": {
+    "@firecms/core": "^3.5.1",
+    "@firecms/firebase": "^3.5.1",
+    "@firecms/ui": "^3.5.1",
+    "firebase": "^12.9.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^6.28.0",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.15",
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.3",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.3.2",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5.7.3",
+    "vite": "^6.4.2",
+    "vite-plugin-svgr": "^4.2.0"
+  }
+}

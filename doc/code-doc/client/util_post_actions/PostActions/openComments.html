@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the openComments method from the PostActions class, for the Dart programming language.">
+  <title>openComments method - PostActions class - post_actions library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">wineshare</a></li>
+    <li><a href="../../util_post_actions/">util&#47;post_actions.dart</a></li>
+    <li><a href="../../util_post_actions/PostActions-class.html">PostActions</a></li>
+    <li class="self-crumb">openComments static method</li>
+  </ol>
+  <div class="self-name">openComments</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="util_post_actions&#47;PostActions-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">openComments</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+<span class="name ">openComments</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="openComments-param-context"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span> <span class="parameter-name">context</span>, </span></li>
+<li><span class="parameter" id="openComments-param-ref"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_riverpod/2.6.1/flutter_riverpod/WidgetRef-class.html">WidgetRef</a></span> <span class="parameter-name">ref</span>, </span></li>
+<li><span class="parameter" id="openComments-param-post"><span class="type-annotation">PostModel</span> <span class="parameter-name">post</span></span></li>
+</ol>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Feuille des commentaires (p.15) ; invité : lecture libre, envoi → mur.
+<code>blockedNotifier</code> permet à la feuille de se refiltrer en direct si un auteur est bloqué pendant qu'elle est ouverte.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static Future&lt;void&gt; openComments(BuildContext context, WidgetRef ref, PostModel post) async {
+  final user = ref.read(userProvider).user;
+  final uid = ref.read(myUidProvider);
+  final blockedNotifier = ValueNotifier&lt;Set&lt;String&gt;&gt;(ref.read(feedControllerProvider).blockedIds);
+  try {
+    await showWsCommentsSheet(
+      context,
+      comments: ref.read(commentRepositoryProvider).watch(post.id),
+      labels: WsCommentsLabels(
+        title: &#39;app.feed.comments.title&#39;.tr(), hint: &#39;app.feed.comments.hint&#39;.tr(),
+        emptyTitle: &#39;app.feed.comments.empty-title&#39;.tr(), emptyMessage: &#39;app.feed.comments.empty-message&#39;.tr(),
+        actionsTitle: &#39;app.feed.actions.title&#39;.tr(), edit: &#39;app.feed.comments.edit&#39;.tr(), delete: &#39;app.feed.comments.delete&#39;.tr(),
+        editing: &#39;app.feed.comments.editing&#39;.tr(), deleteTitle: &#39;app.feed.comments.delete-title&#39;.tr(),
+        deleteMessage: &#39;app.feed.comments.delete-message&#39;.tr(), deleteConfirm: &#39;app.feed.comments.delete-confirm&#39;.tr(), cancel: &#39;utils.cancel&#39;.tr(),
+      ),
+      blockedIdsListenable: blockedNotifier,
+      canInteract: uid != null &amp;&amp; currentAuthUid() == uid,
+      currentUserId: uid,
+      onRequireLogin: () async {
+        &#47;&#47; Firebase connecté mais session de l&#39;app pas encore chargée : requireLogin renverrait true sans rien afficher.
+        if (currentAuthUid() != null) return EasyLoading.showError(&#39;app.feed.action-failed&#39;.tr());
+        await requireLogin(context);
+      },
+      onMore: (comment) async {
+        if (await moreOnComment(context, ref, post, comment)) blockedNotifier.value = {...blockedNotifier.value, comment.sender.id};
+      },
+      onEdit: (comment, text, note) async {
+        try {
+          await ref.read(commentRepositoryProvider).update(postId: post.id, commentId: comment.id, text: text, note: note);
+        } catch (_) {
+          EasyLoading.showError(&#39;app.feed.action-failed&#39;.tr());
+        }
+      },
+      onDelete: (comment) async {
+        try {
+          await ref.read(commentRepositoryProvider).delete(postId: post.id, commentId: comment.id);
+        } catch (_) {
+          EasyLoading.showError(&#39;app.feed.action-failed&#39;.tr());
+        }
+      },
+      onSenderTap: (sender) {
+        Navigator.of(context).pop();
+        context.router.root.push(UserProfileRoute(uid: sender.id, author: sender));
+      },
+      onSend: (text, note, replyTo) async {
+        if (uid == null || user == null) return;
+        try {
+          await ref.read(commentRepositoryProvider).add(
+                postId: post.id,
+                draft: CommentModel(
+                  sender: PostAuthor(id: uid, firstname: user.firstname ?? &#39;&#39;, lastname: user.lastname ?? &#39;&#39;, userProfileImage: user.userProfileImage),
+                  commentary: text,
+                  note: note,
+                  metadata: replyTo == null ? null : {&#39;replyTo&#39;: replyTo.toJson()},
+                ),
+              );
+        } catch (_) {
+          EasyLoading.showError(&#39;app.feed.action-failed&#39;.tr());
+        }
+      },
+    );
+  } finally {
+    blockedNotifier.dispose();
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">wineshare</a></li>
+    <li><a href="../../util_post_actions/">post_actions</a></li>
+    <li><a href="../../util_post_actions/PostActions-class.html">PostActions</a></li>
+    <li class="self-crumb">openComments static method</li>
+</ol>
+
+    <h5>PostActions class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

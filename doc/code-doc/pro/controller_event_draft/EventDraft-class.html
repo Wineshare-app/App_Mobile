@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the EventDraft class from the event_draft library, for the Dart programming language.">
+  <title>EventDraft class - event_draft library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">wineshare_pro</a></li>
+    <li><a href="../controller_event_draft/">controller&#47;event_draft.dart</a></li>
+    <li class="self-crumb">EventDraft class</li>
+  </ol>
+  <div class="self-name">EventDraft</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="controller_event_draft&#47;controller_event_draft-library-sidebar.html"
+    data-below-sidebar="controller_event_draft&#47;EventDraft-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">EventDraft</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>Brouillon du formulaire évènement, immuable : la page en tient un et le remplace à chaque saisie.</p>
+<p>Deux niveaux de contrôle. <a href="../controller_event_draft/EventDraft/isComplete.html">isComplete</a> : tous les champs obligatoires sont remplis ; il ne produit
+AUCUN message, le bouton reste simplement inactif (un formulaire vierge couvert d'erreurs serait
+agressif). <a href="../controller_event_draft/EventDraft/errors.html">errors</a> : une valeur saisie est incohérente ; le message s'affiche sous le champ.</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="EventDraft.new" class="callable">
+          <span class="name"><a href="../controller_event_draft/EventDraft/EventDraft.html">EventDraft</a></span><span class="signature">({<span class="parameter" id="-param-title"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">title</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-description"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">description</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-capacity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">capacity</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-category"><span class="type-annotation">EventCategory?</span> <span class="parameter-name">category</span>, </span><span class="parameter" id="-param-paidOnSite"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">paidOnSite</span>, </span><span class="parameter" id="-param-onSitePrice"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">onSitePrice</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-startAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">startAt</span>, </span><span class="parameter" id="-param-endAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">endAt</span>, </span><span class="parameter" id="-param-registrationUrl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">registrationUrl</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-hadRegistrationUrl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">hadRegistrationUrl</span> = <span class="default-value">false</span>, </span><span class="parameter" id="-param-newImage"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/extended_image_library/File-class.html">File</a>?</span> <span class="parameter-name">newImage</span>, </span><span class="parameter" id="-param-imageUrl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">imageUrl</span>, </span><span class="parameter" id="-param-registeredCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">registeredCount</span> = <span class="default-value">0</span>, </span><span class="parameter" id="-param-isEdit"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">isEdit</span> = <span class="default-value">false</span></span>})</span>
+        </dt>
+        <dd>
+          
+            <div class="constructor-modifier features">const</div>
+        </dd>
+        <dt id="EventDraft.fromEvent" class="callable">
+          <span class="name"><a href="../controller_event_draft/EventDraft/EventDraft.fromEvent.html">EventDraft.fromEvent</a></span><span class="signature">(<span class="parameter" id="fromEvent-param-e"><span class="type-annotation">EventModel?</span> <span class="parameter-name">e</span></span>)</span>
+        </dt>
+        <dd>
+          
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="capacity" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/capacity.html">capacity</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="capacityValue" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/capacityValue.html">capacityValue</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="category" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/category.html">category</a></span>
+  <span class="signature">&#8594; EventCategory?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="description" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/description.html">description</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="endAt" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/endAt.html">endAt</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="hadRegistrationUrl" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/hadRegistrationUrl.html">hadRegistrationUrl</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="imageUrl" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/imageUrl.html">imageUrl</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  Couverture déjà en ligne (modification).
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="isComplete" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/isComplete.html">isComplete</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="isEdit" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/isEdit.html">isEdit</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="newImage" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/newImage.html">newImage</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/extended_image_library/File-class.html">File</a>?</span>
+  
+
+</dt>
+<dd>
+  Nouvelle couverture choisie, envoyée au Storage seulement à la soumission.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="onSitePrice" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/onSitePrice.html">onSitePrice</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="onSitePriceValue" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/onSitePriceValue.html">onSitePriceValue</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a>?</span>
+  
+
+</dt>
+<dd>
+  Même lecture que <code>_num</code> de promo_draft.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="paidOnSite" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/paidOnSite.html">paidOnSite</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span>
+  
+
+</dt>
+<dd>
+  Payant sur place (R08) ; null = pas encore répondu. <a href="../controller_event_draft/EventDraft/onSitePrice.html">onSitePrice</a> : texte saisi.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="registeredCount" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/registeredCount.html">registeredCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Inscrits existants : 0 à la création, plancher du nombre de places en modification — sinon
+« 30 / 12 inscrits » et <code>isFull</code> à tort.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="registrationUrl" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/registrationUrl.html">registrationUrl</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  Lien de réservation externe, facultatif : texte saisi. <a href="../controller_event_draft/EventDraft/hadRegistrationUrl.html">hadRegistrationUrl</a> : l'évènement en avait un en base,
+donc le vider doit l'effacer (null) ; sans lien d'origine la clé n'est jamais envoyée.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="startAt" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/startAt.html">startAt</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="title" class="property">
+  <span class="name"><a href="../controller_event_draft/EventDraft/title.html">title</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="canSubmit" class="callable">
+  <span class="name"><a href="../controller_event_draft/EventDraft/canSubmit.html">canSubmit</a></span><span class="signature">(<wbr><span class="parameter" id="canSubmit-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span> <span class="parameter-name">now</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+        <dt id="copyWith" class="callable">
+  <span class="name"><a href="../controller_event_draft/EventDraft/copyWith.html">copyWith</a></span><span class="signature">(<wbr>{<span class="parameter" id="copyWith-param-title"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">title</span>, </span><span class="parameter" id="copyWith-param-description"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">description</span>, </span><span class="parameter" id="copyWith-param-capacity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">capacity</span>, </span><span class="parameter" id="copyWith-param-category"><span class="type-annotation">EventCategory?</span> <span class="parameter-name">category</span>, </span><span class="parameter" id="copyWith-param-paidOnSite"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">paidOnSite</span>, </span><span class="parameter" id="copyWith-param-onSitePrice"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">onSitePrice</span>, </span><span class="parameter" id="copyWith-param-startAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">startAt</span>, </span><span class="parameter" id="copyWith-param-endAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">endAt</span>, </span><span class="parameter" id="copyWith-param-registrationUrl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">registrationUrl</span>, </span><span class="parameter" id="copyWith-param-newImage"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/extended_image_library/File-class.html">File</a>?</span> <span class="parameter-name">newImage</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../controller_event_draft/EventDraft-class.html">EventDraft</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+        <dt id="errors" class="callable">
+  <span class="name"><a href="../controller_event_draft/EventDraft/errors.html">errors</a></span><span class="signature">(<wbr><span class="parameter" id="errors-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span> <span class="parameter-name">now</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../controller_event_draft/EventField.html">EventField</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Clés de traduction des erreurs, par champ. Seulement les valeurs saisies et incohérentes.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="sameAs" class="callable">
+  <span class="name"><a href="../controller_event_draft/EventDraft/sameAs.html">sameAs</a></span><span class="signature">(<wbr><span class="parameter" id="sameAs-param-o"><span class="type-annotation"><a href="../controller_event_draft/EventDraft-class.html">EventDraft</a></span> <span class="parameter-name">o</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Même contenu (pour la modale p-095 : quitter un formulaire modifié).
+  
+
+</dd>
+
+        <dt id="toFields" class="callable">
+  <span class="name"><a href="../controller_event_draft/EventDraft/toFields.html">toFields</a></span><span class="signature">(<wbr>{<span class="parameter" id="toFields-param-imageUrl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">imageUrl</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Clés de la liste blanche d'<code>EventProRepository</code> seulement. <code>image</code> n'est émise que si elle est connue :
+un <code>update</code> avec <code>image: null</code> l'effacerait en base.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">wineshare_pro</a></li>
+    <li><a href="../controller_event_draft/">event_draft</a></li>
+    <li class="self-crumb">EventDraft class</li>
+</ol>
+
+    <h5>event_draft library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare_pro
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the initSkeletonAppConfig function from the skeleton_config library, for the Dart programming language.">
+  <title>initSkeletonAppConfig function - skeleton_config library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">wineshare</a></li>
+    <li><a href="../config_skeleton_config/">config&#47;skeleton_config.dart</a></li>
+    <li class="self-crumb">initSkeletonAppConfig function</li>
+  </ol>
+  <div class="self-name">initSkeletonAppConfig</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="config_skeleton_config&#47;config_skeleton_config-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">initSkeletonAppConfig</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype">SkeletonAppConfig</span>
+<span class="name ">initSkeletonAppConfig</span>(<wbr>)
+
+        
+
+    </section>
+    
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">SkeletonAppConfig initSkeletonAppConfig() {
+  return SkeletonAppConfig(
+    cloudRegion: kCloudRegion,
+    logoPath: &quot;assets&#47;images&#47;login_app_logo.jpg&quot;,
+    logoFormat: LogoFormat.png,
+    mainRouteInfo: const MaybeLoggedUserAppCoreRoute(),
+    authentificationConfig: SkeletonAuthentificationConfig(
+      userType: &quot;client&quot;,
+      authTiers: Platform.isIOS ? const [AuthTiers.apple, AuthTiers.google] : const [AuthTiers.google],
+      canLoginWithPhone: true,
+      enableLocalAuth: false,
+      registerFirst: true, &#47;&#47; affiche « Vous avez déjà un compte ? Connexion » en haut de l&#39;inscription (p. inscription)
+      loginDefaultRoute: &quot;&#47;auth&#47;login&quot;,
+      showLogoOnPage: false,
+      emailMustBeVerified: false,
+      sendEmailVerificationIfNotVerified: false,
+      requireProfilCompletion: true,
+      profilCompletionRoutesPerUser: const {&quot;client&quot;: &quot;profil-completion&quot;, &quot;default&quot;: &quot;profil-completion&quot;},
+      onBackLoginPage: (context) {
+        if (context.router.canPop()) {
+          context.router.pop();
+        } else {
+          backToShell(context);
+        }
+      },
+      &#47;&#47;&#47; Spec §7.1 : un compte non « client » (app pro) est refusé — toast + signOut, `true` stoppe le flux de connexion.
+      loginSuccess: (context) async {
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid == null) return false;
+        final data = (await FirebaseFirestore.instance.collection(&quot;users&quot;).doc(uid).get()).data();
+        if (data?[&quot;userType&quot;] == &quot;client&quot;) return false;
+        if (context.mounted) {
+          PopupAlert.toast(context, FToast().init(context), title: &#39;utils.error&#39;.tr(), subtitle: &#39;app.auth.wrong-user-type&#39;.tr());
+        }
+        await FirebaseAuth.instance.signOut();
+        return true;
+      },
+      logoutCallback: AccountActions.logout, &#47;&#47; vide aussi userProvider (le « ⋯ » des Paramètres)
+    ),
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">wineshare</a></li>
+    <li><a href="../config_skeleton_config/">skeleton_config</a></li>
+    <li class="self-crumb">initSkeletonAppConfig function</li>
+</ol>
+
+    <h5>skeleton_config library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

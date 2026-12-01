@@ -1,0 +1,290 @@
+[
+ {
+  "fichier": "avatar-camille.jpg",
+  "role": "avatar",
+  "source": "https://commons.wikimedia.org/wiki/File:Large_wine_grape_cluster.jpg",
+  "auteur": "Iwona Erskine-Kellie",
+  "licence": "CC BY 2.0",
+  "description": "Grappe de raisin rouge sur le pied de vigne"
+ },
+ {
+  "fichier": "avatar-hugo.jpg",
+  "role": "avatar",
+  "source": "https://commons.wikimedia.org/wiki/File:Wine_tasting_bar.jpg",
+  "auteur": "ayako from Tokyo, Japan",
+  "licence": "CC BY 2.0",
+  "description": "Étagères de bouteilles d'un comptoir de dégustation"
+ },
+ {
+  "fichier": "avatar-lea.jpg",
+  "role": "avatar",
+  "source": "https://commons.wikimedia.org/wiki/File:Corkscrew_bottle_openers.jpg",
+  "auteur": "Chris Olszewski",
+  "licence": "CC BY-SA 4.0",
+  "description": "Trois tire-bouchons posés sur du marbre"
+ },
+ {
+  "fichier": "avatar-thomas.jpg",
+  "role": "avatar",
+  "source": "https://commons.wikimedia.org/wiki/File:Mazet_in_vineyards,_M%C3%A8ze_cf02.jpg",
+  "auteur": "Christian Ferrer",
+  "licence": "CC BY 4.0",
+  "description": "Cabanon et arbre au milieu des vignes"
+ },
+ {
+  "fichier": "avatar-ines.jpg",
+  "role": "avatar",
+  "source": "https://commons.wikimedia.org/wiki/File:Cork_p1160013.jpg",
+  "auteur": "David Monniaux",
+  "licence": "CC BY-SA 3.0",
+  "description": "Bouchon de liège posé"
+ },
+ {
+  "fichier": "avatar-julien.jpg",
+  "role": "avatar",
+  "source": "https://commons.wikimedia.org/wiki/File:Fut_bourguignon_barrique_bordelaise.jpg",
+  "auteur": "Olivier Lemoine (https://Photo-Terroir.fr)",
+  "licence": "CC BY-SA 4.0",
+  "description": "Deux barriques de chêne"
+ },
+ {
+  "fichier": "bar-1.jpg",
+  "role": "galerie",
+  "source": "https://commons.wikimedia.org/wiki/File:Bar_%C3%A0_vin_012.jpg",
+  "auteur": "Arnaud 25",
+  "licence": "CC BY-SA 4.0",
+  "description": "Bar à vin chaleureux, verre de blanc et assiette de charcuterie"
+ },
+ {
+  "fichier": "bar-2.jpg",
+  "role": "galerie",
+  "source": "https://commons.wikimedia.org/wiki/File:Parkside_Wine_Bar_-_November_2023_-_Sarah_Stierch_05.jpg",
+  "auteur": "Missvain",
+  "licence": "CC BY 4.0",
+  "description": "Salon de dégustation cosy avec fauteuils"
+ },
+ {
+  "fichier": "bar-3.jpg",
+  "role": "galerie",
+  "source": "https://commons.wikimedia.org/wiki/File:Le_Brazier_Wine_Bar_-_cave.jpg",
+  "auteur": "Benoît Prieur",
+  "licence": "CC0",
+  "description": "Cave à vins en casiers de bois"
+ },
+ {
+  "fichier": "bar-4.jpg",
+  "role": "galerie",
+  "source": "https://commons.wikimedia.org/wiki/File:Bar_%C3%A0_vin_010.jpg",
+  "auteur": "Arnaud 25",
+  "licence": "CC BY-SA 4.0",
+  "description": "Terrasse de bar à vin en soirée"
+ },
+ {
+  "fichier": "vin-1.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Bottle_and_glass_of_red_wine.jpg",
+  "auteur": "congerdesign",
+  "licence": "CC0",
+  "description": "Bouteille et verre de vin rouge"
+ },
+ {
+  "fichier": "vin-2.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_wine_white_background.jpg",
+  "auteur": "Paolo Neo",
+  "licence": "Public domain",
+  "description": "Verre de vin rouge sur fond blanc"
+ },
+ {
+  "fichier": "vin-3.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_of_white_wine.jpg",
+  "auteur": "Jon Sullivan",
+  "licence": "Public domain",
+  "description": "Verre de vin blanc sur une table"
+ },
+ {
+  "fichier": "vin-4.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:White_wine_tasting_glass.jpg",
+  "auteur": "Tim Parkinson",
+  "licence": "CC BY 2.0",
+  "description": "Verre de vin blanc en terrasse"
+ },
+ {
+  "fichier": "vin-5.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Ros%C3%A9_wine_-_July_2023_-_Sarah_Stierch_01-cropped.jpg",
+  "auteur": "User:Missvain",
+  "licence": "CC BY 4.0",
+  "description": "Verre de rosé sur une table bleue"
+ },
+ {
+  "fichier": "vin-6.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Rose_Wine_02232.jpg",
+  "auteur": "Ashley Pomeroy",
+  "licence": "CC BY 3.0",
+  "description": "Verre de rosé"
+ },
+ {
+  "fichier": "vin-7.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Sparkling_wine_in_flutes.jpg",
+  "auteur": "Benj Roberts",
+  "licence": "CC BY-SA 2.0",
+  "description": "Flûtes de vin pétillant"
+ },
+ {
+  "fichier": "vin-8.jpg",
+  "role": "vin",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_of_champagne.jpg",
+  "auteur": "bgvjpe",
+  "licence": "CC BY 2.0",
+  "description": "Coupe de vin effervescent"
+ },
+ {
+  "fichier": "post-01.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:A_charcuterie_board.jpg",
+  "auteur": "Ddolacki",
+  "licence": "CC BY-SA 4.0",
+  "description": "Planche de charcuterie et fromages"
+ },
+ {
+  "fichier": "post-02.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Monte_Creek_Ranch_Winery_(19276430824).jpg",
+  "auteur": "CK Golf from Vancouver, Canada",
+  "licence": "CC BY-SA 2.0",
+  "description": "Planche de charcuterie, olives et pain"
+ },
+ {
+  "fichier": "post-03.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:C%C3%B4tes-du-rh%C3%B4ne_et_charcuterie.jpg",
+  "auteur": "dynamosquito",
+  "licence": "CC BY-SA 2.0",
+  "description": "Côtes-du-Rhône et charcuterie"
+ },
+ {
+  "fichier": "post-04.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Planche_de_fromages_affin%C3%A9s_et_charcuterie,_Le_Bistrot_du_Fromager,_Vieux-Nice.jpg",
+  "auteur": "Mathieu Bloch",
+  "licence": "CC BY-SA 4.0",
+  "description": "Planche de fromages et charcuterie, verres"
+ },
+ {
+  "fichier": "post-05.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Luberon_red_wine_and_food_pairing.jpg",
+  "auteur": "Jana Reifegerste",
+  "licence": "CC BY-SA 2.0",
+  "description": "Verre de rouge face aux collines et toasts"
+ },
+ {
+  "fichier": "post-06.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Mindful_wine_tasting_-_February_2023_-_Sarah_Stierch_02.jpg",
+  "auteur": "Missvain",
+  "licence": "CC BY 4.0",
+  "description": "Plateau de dégustation de verres de blanc et rouge"
+ },
+ {
+  "fichier": "post-07.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Enjoying_a_book_with_a_glass_of_wine_(Unsplash).jpg",
+  "auteur": "Aliis Sinisalu aliissinisalu",
+  "licence": "CC0",
+  "description": "Verre de rouge sur une table en bois avec un livre"
+ },
+ {
+  "fichier": "post-08.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Ap%C3%A9ritif_en_terrasse.jpeg",
+  "auteur": "User:Polo-le-def",
+  "licence": "CC BY-SA 3.0",
+  "description": "Apéritif en terrasse, blanc et rouge"
+ },
+ {
+  "fichier": "post-09.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Merlot_wine_tasting_set_up_at_Meerendal.jpg",
+  "auteur": "Danie van der Merwe",
+  "licence": "CC BY 2.0",
+  "description": "Dégustation de merlot, verres et seau à glace sur une table"
+ },
+ {
+  "fichier": "post-10.jpg",
+  "role": "publication",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_of_red_wine.jpg",
+  "auteur": "Photos Public Domain",
+  "licence": "Public domain",
+  "description": "Verre de rouge à la lueur d'une bougie"
+ },
+ {
+  "fichier": "evenement-1.jpg",
+  "role": "évènement",
+  "source": "https://commons.wikimedia.org/wiki/File:Gevorkian_Winery_Wine_Tasting_hall.jpg",
+  "auteur": "Narek75",
+  "licence": "CC BY-SA 4.0",
+  "description": "Salle de dégustation entre barriques et tables en bois"
+ },
+ {
+  "fichier": "evenement-2.jpg",
+  "role": "évènement",
+  "source": "https://commons.wikimedia.org/wiki/File:Wine_tasting_at_Domaine_Carneros_in_2016_-_Sarah_Stierch.jpg",
+  "auteur": "Missvain",
+  "licence": "CC BY 4.0",
+  "description": "Dégustation de quatre pétillants"
+ },
+ {
+  "fichier": "evenement-3.jpg",
+  "role": "évènement",
+  "source": "https://commons.wikimedia.org/wiki/File:Tasting_Room_Gallery_at_Sula_Nashik.jpg",
+  "auteur": "Wikieditor11221",
+  "licence": "CC BY-SA 4.0",
+  "description": "Salle de dégustation ouverte sur le vignoble"
+ },
+ {
+  "fichier": "promo-1.jpg",
+  "role": "promotion",
+  "source": "https://commons.wikimedia.org/wiki/File:Cases_of_Bordaux-wine.jpg",
+  "auteur": "Bjørn Erik Pedersen",
+  "licence": "CC BY-SA 3.0",
+  "description": "Caisses de bouteilles de bordeaux"
+ },
+ {
+  "fichier": "promo-2.jpg",
+  "role": "promotion",
+  "source": "https://commons.wikimedia.org/wiki/File:Harvest_crates_for_wine_grapes.jpg",
+  "auteur": "Pascal Willuhn",
+  "licence": "CC BY 2.0",
+  "description": "Caisses de vendange dans les vignes"
+ },
+ {
+  "fichier": "article-1.jpg",
+  "role": "article",
+  "source": "https://commons.wikimedia.org/wiki/File:Etiquette_d%27une_bouteille_de_vin_Pomerol_2010_La_Croix_des_Huguenots.jpg",
+  "auteur": "Marie-Walt",
+  "licence": "CC BY-SA 4.0",
+  "description": "Gros plan sur l'étiquette d'une bouteille de vin de Pomerol"
+ },
+ {
+  "fichier": "article-2.jpg",
+  "role": "article",
+  "source": "https://commons.wikimedia.org/wiki/File:Le_Domjohn_Bar_(Beynost)_-_hu%C3%AEtres_et_vin_blanc_-_1.JPG",
+  "auteur": "Benoît Prieur",
+  "licence": "CC0",
+  "description": "Bouteille de vin blanc et plateau d'huîtres au citron"
+ },
+ {
+  "fichier": "article-3.jpg",
+  "role": "article",
+  "source": "https://commons.wikimedia.org/wiki/File:Cotes_de_Provence_between_Cuers_and_Pierrefeu-du-Var.jpg",
+  "auteur": "Bonvol",
+  "licence": "CC BY-SA 3.0",
+  "description": "Vignoble de Côtes de Provence entre Cuers et Pierrefeu-du-Var"
+ }
+]

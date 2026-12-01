@@ -1,0 +1,130 @@
+rules_version = '2';
+
+// Règles Storage de wineshare-448aa (apps client et pro). Les Cloud Functions passent par l'Admin SDK et ignorent
+// ces règles (factures, suppression de compte). Chaque chemin correspond à un envoi réel d'une app ou d'un package.
+//
+// Les images s'affichent par leur URL de téléchargement (`?alt=media&token=…`), qui porte son propre jeton et
+// n'est PAS soumise à ces règles : elles ne gouvernent que l'accès par le SDK (envoi, `getDownloadURL` juste après,
+// suppression). D'où : lecture et écriture réservées à qui a le droit d'écrire au chemin, jamais de liste.
+// Types et tailles imposés pour qu'un compte ne puisse pas héberger n'importe quoi dans le bucket.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ───────────────────────── Helpers ─────────────────────────
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Administrateur WineShare (back-office FireCMS, WineShare-server/cms) : claim `admin: true` (cms/scripts/set-admin.mjs).
+    function isAdmin() { return request.auth != null && request.auth.token.get('admin', false) == true; }
+
+    // Propriétaire de la fiche (`ownerUid`) : lecture du document Firestore, un appel inter-service par requête.
+    function ownsEstablishment(estId) {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/establishments/$(estId)).data.get('ownerUid', '') == request.auth.uid;
+    }
+
+    // Dossier KYB du compte connecté validé (`kyb/{uid}.kybStatus == 'APPROVED'`, spec KYB interne §4). UN SEUL appel Firestore :
+    // Storage en autorise 2 par requête et `ownsEstablishment` prend déjà le premier. Dossier absent = erreur d'évaluation = refus.
+    function kybApproved() {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/kyb/$(request.auth.uid)).data.get('kybStatus', '') == 'APPROVED';
+    }
+
+    // Participant de la conversation (`participants` du document tchat).
+    function inChat(tchatId) {
+      return signedIn()
+        && request.auth.uid in firestore.get(/databases/(default)/documents/tchat/$(tchatId)).data.participants;
+    }
+
+    // Type ET taille du fichier envoyé. Mesuré sur les envois réels : photos < 0,5 Mo, vidéo de 5,5 Mo (≤ 60 s).
+    function isImage() { return request.resource.contentType.matches('image/.*') && request.resource.size <= 15 * 1024 * 1024; }
+    function isVideo() { return request.resource.contentType.matches('video/.*') && request.resource.size <= 100 * 1024 * 1024; }
+    function isAudio() { return request.resource.contentType.matches('audio/.*') && request.resource.size <= 25 * 1024 * 1024; }
+
+    // ───────────────────────── Comptes ─────────────────────────
+
+    // Dégustation : posts/{uid}/{postId}.jpg | .mp4 et {postId}_thumb.jpg, posés avant le document Firestore.
+    match /posts/{uid}/{file} {
+      allow get, delete: if isUser(uid);
+      allow create, update: if isUser(uid) && (isImage() || isVideo());
+    }
+
+    // Photo de profil et sa version compressée : users/{uid}/profileImage*.* (client, package settings).
+    match /users/{uid}/{file=**} {
+      allow get, delete: if isUser(uid);
+      allow create, update: if isUser(uid) && isImage();
+    }
+
+    // ───────────────────────── App pro : tout est rattaché à la fiche ─────────────────────────
+
+    // Envoi, remplacement et suppression par le pro : propriétaire de la fiche ET dossier KYB validé. `get` inchangé.
+
+    // Logo (establishments/{id}/logo.jpg) et photos (establishments/{id}/photos/…). L'administrateur d'abord : il envoie les images
+    // d'une fiche avant que son document existe, et la lecture du document (ownsEstablishment) échouerait.
+    match /establishments/{estId}/{file=**} {
+      allow get: if isAdmin() || ownsEstablishment(estId);
+      allow delete: if isAdmin() || (ownsEstablishment(estId) && kybApproved());
+      allow create, update: if (isAdmin() || (ownsEstablishment(estId) && kybApproved())) && isImage();
+    }
+
+    // Couvertures : {dossier}/{id de la fiche}/{millis}.jpg (cover_upload.dart) ; le back-office range les siennes sous events/{id de l'évènement}/.
+    match /events/{estId}/{file} {
+      allow get: if isAdmin() || ownsEstablishment(estId);
+      allow delete: if isAdmin() || (ownsEstablishment(estId) && kybApproved());
+      allow create, update: if (isAdmin() || (ownsEstablishment(estId) && kybApproved())) && isImage();
+    }
+    match /promotions/{estId}/{file} {
+      allow get: if ownsEstablishment(estId);
+      allow delete: if ownsEstablishment(estId) && kybApproved();
+      allow create, update: if ownsEstablishment(estId) && kybApproved() && isImage();
+    }
+    match /wines/{estId}/{file} {
+      allow get: if ownsEstablishment(estId);
+      allow delete: if ownsEstablishment(estId) && kybApproved();
+      allow create, update: if ownsEstablishment(estId) && kybApproved() && isImage();
+    }
+
+    // ───────────────────────── Pièces KYB du pro (spec KYB interne §4) ─────────────────────────
+
+    // kyb/{uid}/identity | kbis | license4 : données personnelles. Le titulaire envoie et remplace les siennes (JPEG, PNG ou PDF,
+    // 15 Mo au plus), SEUL un administrateur les lit (back-office, `getBlob`). Ni liste, ni suppression, ni lecture par le titulaire :
+    // l'app envoie par `MediaStorage.put`, sans `getDownloadURL`, et le document Firestore ne porte que le chemin.
+    match /kyb/{uid}/{file} {
+      allow get: if isAdmin();
+      allow create, update: if isUser(uid)
+        && file in ['identity', 'kbis', 'license4']
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'application/pdf'];
+    }
+
+    // ───────────────────────── Back-office : articles du blog ─────────────────────────
+
+    // articles/{fichier} et articles/authors/{fichier} : images des articles, envoyées depuis le back-office par un administrateur.
+    match /articles/{file=**} {
+      allow get, delete: if isAdmin();
+      allow create, update: if isAdmin() && isImage();
+    }
+
+    // ───────────────────────── Messagerie (package kosmos_chat) ─────────────────────────
+
+    // tchat/{id}/media/** (photos, vidéos, vignettes, audios) et tchat/{id}/tchatImage.* : les participants.
+    match /tchat/{tchatId}/{file=**} {
+      allow get, delete: if inChat(tchatId);
+      allow create, update: if inChat(tchatId) && (isImage() || isVideo() || isAudio());
+    }
+
+    // ───────────────────────── Signalements (package_signalement) ─────────────────────────
+
+    // reports/{type}/{fichier} : captures et pièces jointes. Écrites une fois, jamais modifiées ni supprimées par
+    // un client (le back-office passe par l'Admin SDK). `get` ouvert aux comptes connectés : l'app appelle
+    // `getDownloadURL` juste après l'envoi et n'a aucun moyen de prouver qu'elle en est l'auteur.
+    // `resource == null` : un fichier existant n'est jamais réécrit (l'envoi sur un nom déjà pris compte comme une création).
+    match /reports/{type}/{file} {
+      allow get: if signedIn();
+      allow create: if signedIn() && resource == null && (isImage() || isVideo() || (request.resource.contentType == 'application/pdf' && request.resource.size <= 15 * 1024 * 1024));
+    }
+
+    // Tout le reste : serveur seul.
+  }
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="apple-mobile-web-app-title" content="" id="metaTagName" />
+  <link rel="icon" type="image/png" href="assets/favicon/favicon-48x48.png" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="assets/favicon/site.webmanifest" />
+
+  <link rel="stylesheet" type="text/css" href="./assets/css/config.css" />
+  <link rel="stylesheet" type="text/css" href="./assets/css/main.css" />
+  <link rel="stylesheet" type="text/css" href="./assets/css/delete-account.css" />
+  <link rel="stylesheet" type="text/css" href="./assets/css/footer.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@700;800&family=Poppins:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <title>Supprimer mon compte</title>
+  <script src="./config.js"></script>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <script src="https://unpkg.com/axios@1.7.9/dist/axios.min.js"></script>
+</head>
+
+<body>
+  <!-- ****************************************************************** -->
+  <!-- Toile de fond : le hero de la landing, purement décoratif (inert). -->
+  <!-- ****************************************************************** -->
+  <header class="backdrop" inert>
+    <span class="brand">
+      <span class="brandMark">
+        <img src="./assets/svg/logo-wineshare.svg" alt="" />
+      </span>
+      <span class="brandName">WineShare</span>
+    </span>
+  </header>
+
+  <section class="backdrop" inert>
+    <div class="bodyContent">
+      <div class="bodyContentLeftFrame">
+
+        <p class="badge">
+          <span class="badgeDot"></span>Bientôt disponible – Paris
+        </p>
+
+        <h2 class="title">
+          Le réseau social des<br />
+          <span class="titleAccent">passionés de vin</span>
+        </h2>
+
+        <p class="paragraphe">
+          Partagez vos dégustations, rencontrez d'autres amateurs, découvrez des établissements partenaires et gagnez des badges exclusifs.
+        </p>
+        <p class="description">Téléchargez notre application</p>
+        <div class="store">
+          <img class="img_store" src="./assets/svg/google_play.svg" alt="" />
+          <img class="img_store" src="./assets/svg/app_store.svg" alt="" />
+        </div>
+
+        <p class="note">
+          <span class="noteIcon"><img src="./assets/svg/icon-sparkler.svg" alt="" /></span>
+          Pensé avec des sommeliers et des cavistes indépendants.
+        </p>
+      </div>
+
+      <div class="bodyContentRightFrame">
+        <div class="heroPhone">
+          <img class="heroPhoneImg" src="./assets/png/app-mockup.png" alt="" />
+
+          <div class="heroCard heroCard--badge">
+            <span class="heroCardIcon heroCardIcon--medal">
+              <img src="./assets/svg/icon-medal-star.svg" alt="" />
+            </span>
+            <span class="heroCardBody">
+              <span class="heroCardTitle">Badge débloqué</span>
+              <span class="heroCardSub">Explorateur • niveau 3</span>
+            </span>
+          </div>
+
+          <div class="heroCard heroCard--place">
+            <span class="heroCardIcon heroCardIcon--glass">
+              <img src="./assets/svg/icon-glass.svg" alt="" />
+            </span>
+            <span class="heroCardBody">
+              <span class="heroCardTitle">Rouge ou Blanc</span>
+              <span class="heroCardStars">
+                <img src="./assets/svg/icon-star.svg" alt="" />
+                <img src="./assets/svg/icon-star.svg" alt="" />
+                <img src="./assets/svg/icon-star.svg" alt="" />
+                <img src="./assets/svg/icon-star.svg" alt="" />
+                <img src="./assets/svg/icon-star.svg" alt="" />
+                <span class="heroCardSub">5/5</span>
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="backdrop" inert>
+    <ul>
+        <li><a href="./pre-inscription.html">Pré-inscription</a></li>
+        <li><a href="./confidentiality.html">Politique de confidentialité</a></li>
+        <li><a href="./cgvu.html">Conditions générales de vente</a></li>
+        <li><a href="./mention.html">Mentions légales</a></li>
+        <li><a href="./delete-account.html">Supprimer mon compte</a></li>
+        <li><a href="./support.html">Contactez-nous</a></li>
+      </ul>
+  </footer>
+
+  <!-- ******************************* -->
+  <!-- Le module de suppression        -->
+  <!-- ******************************* -->
+  <div class="modalScrim">
+    <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <a class="modalClose" href="./index.html" aria-label="Fermer et revenir à l'accueil">
+        <img src="./assets/svg/icon-close.svg" alt="" />
+      </a>
+
+      <h1 class="modalTitle" id="modalTitle">Supprimer mon compte</h1>
+      <p class="modalText">
+        Vous recevrez un email contenant les étapes à suivre pour supprimer votre compte.
+      </p>
+
+      <form id="supportform" onsubmit="sendEmail(event)">
+        <label class="modalLabel" for="email">Adresse email</label>
+        <input type="email" placeholder="john.doe@gmail.com" class="modalInput" name="email" id="email" />
+        <div id="recaptcha" class="g-recaptcha" data-sitekey=""></div>
+        <button id="btn" type="submit" class="modalBtn">Demander la suppression de mon compte</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("metaTagName").setAttribute("content", config.appName);
+    document.querySelector("#recaptcha").setAttribute("data-sitekey", config.captcha_key);
+
+    async function sendEmail(event) {
+      // Doit être synchrone : sinon le navigateur soumet le formulaire et
+      // navigue, ce qui annule la requête axios en vol.
+      event.preventDefault();
+
+      var token = grecaptcha.getResponse();
+      if (!token) {
+        alert("Renseignez le formulaire et validez la captcha");
+        return;
+      }
+
+      var email = document.getElementById("email").value.trim();
+      if (!email) {
+        alert("Renseignez le formulaire");
+        return;
+      }
+
+      var btn = document.getElementById("btn");
+      btn.disabled = true;
+
+      try {
+        await axios.post(config.deleteAccountURL, { email, token });
+        alert("Demande envoyée. Vous allez recevoir un email avec les étapes à suivre.");
+        document.getElementById("supportform").reset();
+      } catch (error) {
+        console.log(error);
+        alert("L'envoi a échoué, merci de réessayer.");
+      } finally {
+        grecaptcha.reset();
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+
+</html>

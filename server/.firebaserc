@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "wineshare-448aa"
+  },
+  "targets": {
+    "wineshare-448aa": {
+      "hosting": {
+        "cms": [
+          "wineshare-cms"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ProPromotion class from the pro_promotion library, for the Dart programming language.">
+  <title>ProPromotion class - pro_promotion library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">wineshare_pro</a></li>
+    <li><a href="../model_pro_promotion/">model&#47;pro_promotion.dart</a></li>
+    <li class="self-crumb">ProPromotion class</li>
+  </ol>
+  <div class="self-name">ProPromotion</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="model_pro_promotion&#47;model_pro_promotion-library-sidebar.html"
+    data-below-sidebar="model_pro_promotion&#47;ProPromotion-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">ProPromotion</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p><code>promotions/{id}</code> vue par l'app pro — celle qui écrit le document, donc celle qui connaît
+le type de réduction. <code>PromotionModel</code> de <code>commun</code> ne déclare que ce que l'app client affiche
+(<code>badge</code> et <code>validityLabel</code> déjà formatés) : les deux modèles lisent la même collection.</p>
+<p><code>badge</code> et <code>validityLabel</code> sont <strong>dérivés</strong> ici et écrits par <a href="../model_pro_promotion/ProPromotion/toFields.html">toFields</a> : il n'y a pas de champ
+« badge » au formulaire, mais la carte client (<code>WsPromoCard</code>) lit la chaîne stockée telle quelle.</p>
+<p>Classe simple : un seul usage, dans une seule app.</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="ProPromotion.new" class="callable">
+          <span class="name"><a href="../model_pro_promotion/ProPromotion/ProPromotion.html">ProPromotion</a></span><span class="signature">({<span class="parameter" id="-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-title"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">title</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-discountType"><span class="type-annotation"><a href="../model_pro_promotion/PromoDiscountType.html">PromoDiscountType</a></span> <span class="parameter-name">discountType</span> = <span class="default-value">PromoDiscountType.unknown</span>, </span><span class="parameter" id="-param-discountValue"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">discountValue</span> = <span class="default-value">0</span>, </span><span class="parameter" id="-param-minPurchase"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">minPurchase</span> = <span class="default-value">0</span>, </span><span class="parameter" id="-param-startAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">startAt</span>, </span><span class="parameter" id="-param-validUntil"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">validUntil</span>, </span><span class="parameter" id="-param-description"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">description</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-image"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">image</span>, </span><span class="parameter" id="-param-establishmentId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">establishmentId</span> = <span class="default-value">&#39;&#39;</span>, </span><span class="parameter" id="-param-storedBadge"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">storedBadge</span> = <span class="default-value">&#39;&#39;</span></span>})</span>
+        </dt>
+        <dd>
+          
+            <div class="constructor-modifier features">const</div>
+        </dd>
+        <dt id="ProPromotion.fromDoc" class="callable">
+          <span class="name"><a href="../model_pro_promotion/ProPromotion/ProPromotion.fromDoc.html">ProPromotion.fromDoc</a></span><span class="signature">(<span class="parameter" id="fromDoc-param-doc"><span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore/6.3.0/cloud_firestore/DocumentSnapshot-class.html">DocumentSnapshot</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">doc</span></span>)</span>
+        </dt>
+        <dd>
+          
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+        <dt id="ProPromotion.fromMap" class="callable">
+          <span class="name"><a href="../model_pro_promotion/ProPromotion/ProPromotion.fromMap.html">ProPromotion.fromMap</a></span><span class="signature">(<span class="parameter" id="fromMap-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span><span class="parameter" id="fromMap-param-data"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">data</span></span>)</span>
+        </dt>
+        <dd>
+          Lecture tolérante : chaque champ peut manquer ou avoir le mauvais type sans faire lever.
+Les documents du seed n'ont ni <code>discountType</code>, ni <code>discountValue</code>, ni <code>minPurchase</code>, ni <code>startAt</code>.
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="badge" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/badge.html">badge</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  Pastille rouge de la carte : « -30% », « 10 € », « 2+1 ». Vide tant que le type est inconnu
+(cas des documents du seed, qui portent un <code>badge</code> stocké que rien ne réécrit ici).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="description" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/description.html">description</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="discountType" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/discountType.html">discountType</a></span>
+  <span class="signature">&#8594; <a href="../model_pro_promotion/PromoDiscountType.html">PromoDiscountType</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="discountValue" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/discountValue.html">discountValue</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+  30 pour « -30% », 10 pour « 10 € », ignorée pour « 2+1 ».
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="establishmentId" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/establishmentId.html">establishmentId</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="id" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/id.html">id</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="image" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/image.html">image</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="minPurchase" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/minPurchase.html">minPurchase</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+  Seuil « à partir de X € d'achat » ; 0 quand il n'y en a pas.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="startAt" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/startAt.html">startAt</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="storedBadge" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/storedBadge.html">storedBadge</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  Badge tel qu'il est STOCKÉ en base. Sert de repli d'affichage pour les documents du seed, qui
+n'ont pas de <code>discountType</code> : sans lui leur pastille rouge resterait vide à l'écran.
+Jamais réécrit tel quel — <a href="../model_pro_promotion/ProPromotion/toFields.html">toFields</a> écrit toujours le badge dérivé.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="title" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/title.html">title</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="validityLabel" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/validityLabel.html">validityLabel</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  « Valable jusqu'au 30 juin », l'année en plus quand elle diffère de l'année courante.
+Chaîne dénormalisée écrite en base pour l'app client, donc du français en dur et pas une clé
+de traduction : une clé serait résolue à l'écriture, avec la locale du pro, et figée en base.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="validUntil" class="property">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/validUntil.html">validUntil</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span>
+  
+
+</dt>
+<dd>
+  
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="status" class="callable">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/status.html">status</a></span><span class="signature">(<wbr><span class="parameter" id="status-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span> <span class="parameter-name">now</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../model_pro_promotion/PromoStatus.html">PromoStatus</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Statut dérivé. L'expiration l'emporte sur la programmation : un document dont les deux dates
+sont incohérentes est expiré, pas à venir.
+  
+
+</dd>
+
+        <dt id="toFields" class="callable">
+  <span class="name"><a href="../model_pro_promotion/ProPromotion/toFields.html">toFields</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Champs écrits en base, <code>badge</code> et <code>validityLabel</code> dérivés compris (la carte client les lit
+tels quels). Ni <code>id</code> ni <code>establishmentId</code> : le premier est l'id du document, le second n'est
+écrit qu'à la création — les deux sont hors liste blanche du repository.
+Les champs absents ne sont PAS émis : <code>updateFields</code> fait un <code>update</code> par champs, donc émettre
+<code>null</code> ou <code>''</code> EFFACE en base. Un <code>toFields()</code> inconditionnel appliqué au document du seed vidait
+<code>validUntil</code> et <code>validityLabel</code> — la fiche client perdait sa ligne de validité, exactement le
+sinistre que la liste blanche ne peut pas attraper (ces deux clés y figurent légitimement).
+Effacer une image se fait par un <code>updateFields(id, {'image': null})</code> explicite, jamais par omission.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">wineshare_pro</a></li>
+    <li><a href="../model_pro_promotion/">pro_promotion</a></li>
+    <li class="self-crumb">ProPromotion class</li>
+</ol>
+
+    <h5>pro_promotion library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    wineshare_pro
+      1.0.0+2
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
