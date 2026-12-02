@@ -189,7 +189,7 @@ class RevenueCatGateway implements PremiumGateway {
         final all = offerings.all.keys.join(', ');
         return 'RevenueCat : aucune offre « Current ».${all.isEmpty ? ' Aucune offre renvoyée par le store.' : ' Offres reçues : $all.'}';
       }
-      if (current.availablePackages.isEmpty) return 'RevenueCat : l'offre « ${current.identifier} » ne contient aucun produit disponible dans le store.';
+      if (current.availablePackages.isEmpty) return "RevenueCat : l'offre « ${current.identifier} » ne contient aucun produit disponible dans le store.";
       if (premiumPlansOf(current).isNotEmpty) return null;
       final found = current.availablePackages.map((p) => p.identifier).join(', ');
       final expected = PremiumPlanKind.values.map((k) => k.packageId).join(', ');
