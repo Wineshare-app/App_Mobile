@@ -60,7 +60,7 @@ function fakeDeps(over: Partial<ProAccountDeps> = {}) {
     deleteAuthUser: async (uid) => { calls.push(`delete:${uid}`); },
     attach: async (uid) => { calls.push(`attach:${uid}`); },
     readAccount: async () => ({ email: "pro@b.fr", neverSignedIn: true }),
-    setPassword: async (uid, password) => { calls.push(`setPassword:${uid}:${password}`); },
+    sendAccessEmail: async (email, name) => { calls.push(`email:${email}:${name}`); },
     ...over,
   };
   return { deps, calls };
@@ -69,13 +69,27 @@ const input = { email: "A@b.fr", establishmentId: "e1" };
 const resetInput = { reset: true, establishmentId: "e1" };
 const owned = async () => ({ name: "Cave X", ownerUid: "owner1" });
 
-test("création nominale : mot de passe généré, le même est passé à Auth et rendu, e-mail normalisé, aucun envoi", async () => {
+test("création nominale : e-mail normalisé, mot de passe interne jamais rendu, e-mail d'accès envoyé après le rattachement", async () => {
   const { deps, calls } = fakeDeps();
   const result = await createProAccountFlow(deps, input, "admin1");
-  assert.equal(result.uid, "u1");
-  assert.equal(result.email, "a@b.fr");
-  assert.ok(result.password.length >= 12);
-  assert.deepEqual(calls, [`create:a@b.fr:${result.password}`, "attach:u1"]);
+  assert.deepEqual(result, { uid: "u1", email: "a@b.fr", emailSent: true });
+  assert.equal("password" in result, false);
+  assert.equal(calls.length, 3);
+  assert.match(calls[0], /^create:a@b\.fr:.{12,}$/);
+  assert.deepEqual(calls.slice(1), ["attach:u1", "email:a@b.fr:Cave X"]);
+});
+
+test("création : échec de l'envoi → le compte reste créé, emailSent faux, sans détail de l'erreur", async () => {
+  const { deps, calls } = fakeDeps({ sendAccessEmail: async () => { throw new Error("MailerSend secret@x.fr"); } });
+  const result = await createProAccountFlow(deps, input, "admin1");
+  assert.deepEqual(result, { uid: "u1", email: "a@b.fr", emailSent: false });
+  assert.equal(calls.some((c) => c.startsWith("delete:")), false);
+});
+
+test("création refusée : aucun e-mail n'est envoyé", async () => {
+  const { deps, calls } = fakeDeps({ attach: async () => { throw Object.assign(new Error("x"), { code: "failed-precondition" }); } });
+  await assert.rejects(createProAccountFlow(deps, input, "admin1"), code("failed-precondition"));
+  assert.equal(calls.some((c) => c.startsWith("email:")), false);
 });
 
 test("fiche introuvable ou déjà rattachée : refus avant toute création", async () => {
@@ -107,16 +121,14 @@ test("écriture en échec : compensation puis l'erreur remonte, sans détail", a
   assert.equal(calls[1], "delete:u1");
 });
 
-test("reset nominal : setPassword reçoit le mot de passe rendu, e-mail du compte rendu, ni création ni rattachement", async () => {
+test("renvoi nominal : e-mail d'accès envoyé à l'adresse du compte, ni création ni rattachement", async () => {
   const { deps, calls } = fakeDeps({ readEstablishment: owned });
   const result = await createProAccountFlow(deps, resetInput, "admin1");
-  assert.equal(result.uid, "owner1");
-  assert.equal(result.email, "pro@b.fr");
-  assert.ok(result.password.length >= 12);
-  assert.deepEqual(calls, [`setPassword:owner1:${result.password}`]);
+  assert.deepEqual(result, { uid: "owner1", email: "pro@b.fr", emailSent: true });
+  assert.deepEqual(calls, ["email:pro@b.fr:Cave X"]);
 });
 
-test("reset refusé : fiche introuvable, sans propriétaire, compte disparu, déjà connecté, sans e-mail", async () => {
+test("renvoi refusé : fiche introuvable, sans propriétaire, compte disparu, déjà connecté, sans e-mail", async () => {
   const cases: [string, Partial<ProAccountDeps>, string, RegExp][] = [
     ["fiche introuvable", { readEstablishment: async () => null }, "not-found", /Fiche introuvable/],
     ["sans propriétaire", { readEstablishment: async () => ({ name: "X", ownerUid: null }) }, "failed-precondition", /pas encore de compte/],
@@ -131,15 +143,10 @@ test("reset refusé : fiche introuvable, sans propriétaire, compte disparu, dé
   }
 });
 
-test("reset : échec de setPassword → internal, aucun message ne contient le mot de passe", async () => {
-  let seen = "";
-  const { deps } = fakeDeps({
-    readEstablishment: owned,
-    setPassword: async (_uid, password) => { seen = password; throw new Error(`échec avec ${password}`); },
-  });
+test("renvoi : échec de l'envoi → internal avec un message neutre", async () => {
+  const { deps } = fakeDeps({ readEstablishment: owned, sendAccessEmail: async () => { throw new Error("MailerSend pro@b.fr"); } });
   await assert.rejects(createProAccountFlow(deps, resetInput, "admin1"), (e: any) =>
-    e.code === "internal" && e.message === "Le mot de passe n'a pas pu être changé." && !e.message.includes(seen));
-  assert.notEqual(seen, "");
+    e.code === "internal" && e.message === "L'e-mail n'a pas pu être envoyé. Réessayez.");
 });
 
 test("reset: \"true\" (chaîne) ou 1 ne prend pas la branche reset : e-mail exigé", async () => {

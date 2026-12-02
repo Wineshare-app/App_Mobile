@@ -1,13 +1,18 @@
 import { auth, firestore } from "firebase-admin";
 import { type CallableRequest, HttpsError, logger } from "../../runtime/firebase";
 import { buildProAccountDocs, createProAccountFlow, type ProAccountDeps } from "../../pro_account/pro_account";
+import { AppConfigRepository } from "../../database/app_config/app_config_repository";
+import { generateTemplateProAccessEmail } from "../../template/email_pro_access";
+import { mailIdentity } from "../../utils/mail_identity";
+import { sendEmail } from "../../utils/send_email";
+import type { UserModel } from "../../model/user/user_model";
 
 /**
- * Crée le compte d'un professionnel pour une fiche sans propriétaire, ou renouvelle son mot de passe tant qu'il ne s'est jamais
- * connecté (back-office, administrateurs seulement : le garde est dans `ownerCallableAdapter`). Aucun e-mail n'est envoyé :
- * l'administrateur transmet lui-même les identifiants.
- * Données { email, establishmentId } ou { establishmentId, reset: true } ; réponse { uid, email, password } (affichée une seule fois).
- * Jamais journalisés : l'e-mail et le mot de passe, ni l'objet résultat. Uid et id de fiche seulement.
+ * Crée le compte d'un professionnel pour une fiche sans propriétaire, ou renvoie son invitation tant qu'il ne s'est jamais connecté
+ * (back-office, administrateurs seulement : le garde est dans `ownerCallableAdapter`). Le professionnel reçoit par e-mail son adresse
+ * de connexion et un lien pour choisir lui-même son mot de passe : aucun mot de passe ne circule ni n'est affiché.
+ * Données { email, establishmentId } ou { establishmentId, reset: true } ; réponse { uid, email, emailSent }.
+ * Jamais journalisés : l'e-mail et le lien, ni l'objet résultat. Uid et id de fiche seulement.
  */
 export default async (data: unknown, request: CallableRequest<unknown>) => {
   if (request.auth == null) throw new HttpsError("unauthenticated", "Connexion requise.");
@@ -60,17 +65,23 @@ export default async (data: unknown, request: CallableRequest<unknown>) => {
         throw e;
       }
     },
-    setPassword: async (uid, password) => {
+    sendAccessEmail: async (email, establishmentName) => {
       try {
-        await auth().updateUser(uid, { password });
+        const config = await AppConfigRepository.instance.getMetadata();
+        if (config == null) throw new Error("app_config/metadata introuvable");
+        const sender = mailIdentity(config);
+        const link = await auth().generatePasswordResetLink(email);
+        // `sendEmail` ne lit que l'adresse et le nom du destinataire.
+        const recipient = { email, fullName: establishmentName } as unknown as UserModel;
+        await sendEmail(config, recipient, generateTemplateProAccessEmail(establishmentName, email, link, sender.contactEmail, sender.appName), "Votre accès");
       } catch (e) {
-        logger.error("[Error] createProAccount : changement de mot de passe refusé", { uid, code: (e as { code?: string })?.code });
+        logger.error("[Error] createProAccount : e-mail d'accès non envoyé", { code: (e as { code?: string })?.code });
         throw e;
       }
     },
   };
   const result = await createProAccountFlow(deps, data, request.auth.uid);
   const reset = (data as { reset?: unknown } | null)?.reset === true;
-  logger.info(`[Info] createProAccount : ${reset ? "mot de passe renouvelé" : "compte créé"}`, { uid: result.uid, establishmentId: (data as { establishmentId?: string }).establishmentId });
+  logger.info(`[Info] createProAccount : ${reset ? "invitation renvoyée" : "compte créé"}`, { uid: result.uid, establishmentId: (data as { establishmentId?: string }).establishmentId });
   return result;
 };

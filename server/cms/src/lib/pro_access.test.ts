@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { isPlausibleEmail, proAccessErrorMessage, proAccessMessage, withoutOwnerUid } from "./pro_access.ts";
+import { isPlausibleEmail, proAccessErrorMessage, proAccessStatus, withoutOwnerUid } from "./pro_access.ts";
 
 test("proAccessErrorMessage : le message du serveur passe pour les motifs connus, sinon un texte neutre", () => {
     for (const code of ["functions/already-exists", "functions/failed-precondition", "functions/not-found", "functions/invalid-argument"]) {
@@ -14,14 +14,14 @@ test("proAccessErrorMessage : le message du serveur passe pour les motifs connus
     }
 });
 
-test("proAccessMessage : e-mail, mot de passe et consigne de connexion", () => {
-    const message = proAccessMessage("pro@b.fr", "Ab3_x-9Zq0Lm");
-    assert.match(message, /^Votre accès à WineShare Pro/);
-    assert.match(message, /E-mail : pro@b\.fr/);
-    assert.match(message, /Mot de passe provisoire : Ab3_x-9Zq0Lm/);
-    assert.match(message, /« Connexion »/);
-    assert.match(message, /numéro de mobile par SMS/);
-    assert.match(message, /Paramètres › Sécurité du compte › Mot de passe/);
+test("proAccessStatus : invitation envoyée, ou compte créé mais envoi à refaire", () => {
+    assert.deepEqual(proAccessStatus("pro@b.fr", true, false), { type: "success", message: "Compte créé. Invitation envoyée à pro@b.fr." });
+    assert.deepEqual(proAccessStatus("pro@b.fr", true, true), { type: "success", message: "Invitation renvoyée à pro@b.fr." });
+    const failed = proAccessStatus("pro@b.fr", false, false);
+    assert.equal(failed.type, "warning");
+    assert.match(failed.message, /Le compte est créé, mais l'invitation n'a pas pu être envoyée à pro@b\.fr/);
+    assert.match(failed.message, /Renvoyer l'invitation/);
+    assert.match(proAccessStatus("pro@b.fr", false, true).message, /^L'invitation n'a pas pu être envoyée/);
 });
 
 test("isPlausibleEmail : contrôle de saisie avant l'appel (le serveur revalide)", () => {

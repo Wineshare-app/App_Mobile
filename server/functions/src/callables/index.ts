@@ -50,6 +50,6 @@ export const declineFriendRequest = onCall(limitCallable("declineFriendRequest",
 /// Évènements : se désinscrire (données { eventId }, réponse { ok: true }) ///
 export const leaveEvent = onCall(limitCallable("leaveEvent", callableAdapter("callables/events/leave_event")));
 
-/// Back-office : créer le compte d'un professionnel pour sa fiche ou renouveler son mot de passe (réservé aux administrateurs, claim `admin` strictement `true`) ///
-// `secrets: []` explicite : sans lui, le CLI Firebase ne retire pas les anciennes liaisons (secrets du mailer) d'une fonction redéployée sans secret.
-export const createProAccount = onCall({ secrets: [] }, limitCallable("createProAccount", ownerCallableAdapter("callables/admin/create_pro_account", isAdminCaller, "Action réservée aux administrateurs.")));
+/// Back-office : créer le compte d'un professionnel pour sa fiche, ou lui renvoyer son invitation (réservé aux administrateurs, claim `admin` strictement `true`) ///
+// Envoie l'e-mail d'accès (adresse + lien pour choisir son mot de passe) : elle monte donc les secrets du mailer.
+export const createProAccount = onCall({ secrets: MAILER_SECRET_PARAMS }, limitCallable("createProAccount", ownerCallableAdapter("callables/admin/create_pro_account", isAdminCaller, "Action réservée aux administrateurs.")));

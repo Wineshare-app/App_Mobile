@@ -2,7 +2,7 @@ const KNOWN = new Set(["already-exists", "failed-precondition", "not-found", "in
 
 /**
  * Message affiché après l'échec de `createProAccount`. Le serveur ne renvoie que le motif (e-mail déjà utilisé, fiche déjà rattachée,
- * fiche introuvable, e-mail invalide, mot de passe non renouvelable) : seuls ces codes laissent passer son texte.
+ * fiche introuvable, e-mail invalide, invitation impossible à renvoyer) : seuls ces codes laissent passer son texte.
  */
 export function proAccessErrorMessage(error: unknown): string {
     const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
@@ -13,22 +13,10 @@ export function proAccessErrorMessage(error: unknown): string {
     return "L'opération n'a pas abouti. Réessayez.";
 }
 
-/**
- * Message que l'administrateur copie et transmet au professionnel. Libellés repris de l'app WineShare Pro :
- * lien « Connexion » de l'écran d'inscription (paquet Skeleton, `package.skeleton.auth.signin`), onglet « Paramètres »
- * (`app.tabs.settings`) › « Sécurité du compte » (`app.settings.account-security`) › « Mot de passe » (`package.settings.node.change-password.title`).
- */
-export function proAccessMessage(email: string, password: string): string {
-    return [
-        "Votre accès à WineShare Pro",
-        "",
-        "Ouvrez l'application WineShare Pro et touchez « Connexion » (et non « Créer un compte »), puis saisissez :",
-        `E-mail : ${email}`,
-        `Mot de passe provisoire : ${password}`,
-        "",
-        "À votre première connexion, acceptez les conditions puis validez votre numéro de mobile par SMS.",
-        "Changez ensuite votre mot de passe : Paramètres › Sécurité du compte › Mot de passe.",
-    ].join("\n");
+/** Texte affiché après l'appel : le professionnel reçoit son accès par e-mail, rien d'autre n'est à lui transmettre. */
+export function proAccessStatus(email: string, emailSent: boolean, resend: boolean): { type: "success" | "warning"; message: string } {
+    if (emailSent) return { type: "success", message: `${resend ? "Invitation renvoyée" : "Compte créé. Invitation envoyée"} à ${email}.` };
+    return { type: "warning", message: `${resend ? "L'invitation" : "Le compte est créé, mais l'invitation"} n'a pas pu être envoyée à ${email}. Utilisez « Renvoyer l'invitation » pour réessayer.` };
 }
 
 export const isPlausibleEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());

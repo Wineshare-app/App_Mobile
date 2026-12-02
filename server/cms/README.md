@@ -45,9 +45,11 @@ articles, publications), calculés par des requêtes d'agrégation.
 entier ou refusé à la première ligne en défaut) et ajoute les vins à la fin de la carte de la
 fiche, par lots.
 
-**Accès du professionnel.** L'onglet crée le compte du professionnel d'une fiche, ou renouvelle
-son mot de passe, par l'appelable `createProAccount` (région `europe-west9`). Le mot de passe
-s'affiche une seule fois, à transmettre au professionnel.
+**Accès du professionnel.** L'onglet crée le compte du professionnel d'une fiche, ou lui renvoie
+son invitation, par l'appelable `createProAccount` (région `europe-west9`). Le professionnel reçoit
+aussitôt par e-mail (MailerSend) son adresse de connexion et un lien d'une heure pour choisir
+lui-même son mot de passe ; aucun mot de passe n'est affiché ni transmis. Si le lien expire, il
+utilise « Mot de passe oublié » dans l'app, ou l'administrateur renvoie l'invitation.
 
 **Enregistrement.** Le CMS calcule `nameNormalized` et `updatedAt` des fiches, recopie le nom, la
 ville et l'adresse de la fiche dans un évènement (enregistrement refusé si la fiche n'existe
