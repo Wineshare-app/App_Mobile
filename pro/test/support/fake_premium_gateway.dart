@@ -49,6 +49,9 @@ class FakePremiumGateway implements PremiumGateway {
   Future<List<PremiumPlan>> plans() async => available ? storePlans : const [];
 
   @override
+  Future<String?> diagnose() async => available ? null : 'RevenueCat : clé absente de ce build (test).';
+
+  @override
   Future<bool> purchase(PremiumPlan plan) async {
     calls.add('purchase:${plan.kind.name}');
     await purchaseGate?.future;

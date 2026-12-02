@@ -10,3 +10,6 @@ final premiumInfoProvider = StreamProvider<PremiumInfo>((ref) => ref.watch(premi
 /// Formules (Fondateur, mensuel, annuel) que le store propose, avec ses prix. Vide = rien à vendre : la page garde
 /// son placeholder « Bientôt disponible ».
 final premiumPlansProvider = FutureProvider.autoDispose<List<PremiumPlan>>((ref) => ref.watch(premiumGatewayProvider).plans());
+
+/// Cause de l'absence de formule (voir [PremiumGateway.diagnose]), lue seulement quand la page n'a rien à vendre.
+final premiumDiagnosticProvider = FutureProvider.autoDispose<String?>((ref) => ref.watch(premiumGatewayProvider).diagnose());

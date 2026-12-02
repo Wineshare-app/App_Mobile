@@ -118,6 +118,12 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                     sh(16),
                     _primaryButton('app.premium.subscribe'.tr(), _soon),
                     sh(10),
+                    // Cause réelle de l'absence de formule (clé, erreur RevenueCat, offre ou packages mal nommés).
+                    if (ref.watch(premiumDiagnosticProvider).valueOrNull case final why?)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: formatHeight(10)),
+                        child: SelectableText(why, style: _legal, textAlign: TextAlign.center),
+                      ),
                   ] else
                     for (final plan in shown) ...[_planCard(plan), sh(16)],
                 ],
