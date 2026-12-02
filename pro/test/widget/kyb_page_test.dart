@@ -93,6 +93,13 @@ void main() {
   /// Prochain fichier renvoyé par le sélecteur de fichiers système (canal de `file_picker`).
   void queuePick(String name, {int size = 1000}) => pickQueue.add({'name': name, 'path': '/tmp/$name', 'size': size});
 
+  /// Étape « code postal de l'établissement » (zone ouverte) : saisit [cp] et continue vers le formulaire.
+  Future<void> passGate(WidgetTester tester, {String cp = '75003'}) async {
+    await tester.enterText(find.byType(EditableText).first, cp);
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> pump(
     WidgetTester tester, {
     required Stream<KybDossier?> Function() dossier,
@@ -125,6 +132,7 @@ void main() {
     if (settle && skipChoice && find.text('Récupérer mon établissement').evaluate().isNotEmpty) {
       await tester.tap(find.text('Créer mon établissement'));
       await tester.pumpAndSettle();
+      await passGate(tester);
     }
   }
 
@@ -461,6 +469,85 @@ void main() {
     });
   });
 
+  group('zone ouverte (Île-de-France)', () {
+    Future<void> toGate(WidgetTester tester) async {
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+      await tester.tap(find.text('Créer mon établissement'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('code postal incomplet : message, on reste sur l’étape', (tester) async {
+      await toGate(tester);
+      await tester.enterText(find.byType(EditableText).first, '750');
+      await tester.tap(find.text('Continuer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saisissez un code postal à 5 chiffres.'), findsOneWidget);
+      expect(send(), findsNothing);
+    });
+
+    testWidgets('Bretagne : « pas encore disponible », pas de formulaire KYB, rien dans kyb', (tester) async {
+      await toGate(tester);
+      await passGate(tester, cp: '35000');
+
+      expect(find.text('Pas encore disponible dans votre région'), findsOneWidget);
+      expect(find.textContaining('Île-de-France'), findsOneWidget);
+      expect(send(), findsNothing);
+      expect((await db.collection('kyb').doc('u1').get()).exists, isFalse);
+    });
+
+    testWidgets('pré-inscription : nom et e-mail obligatoires, puis écrite dans proWaitlist', (tester) async {
+      await toGate(tester);
+      await passGate(tester, cp: '35000');
+
+      await tester.tap(find.text('Me pré-inscrire'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ce champ est obligatoire.'), findsOneWidget);
+      expect(find.text('Saisissez une adresse e-mail valide.'), findsOneWidget);
+      expect((await db.collection('proWaitlist').doc('u1').get()).exists, isFalse);
+
+      await tester.enterText(find.byType(EditableText).at(0), '  Le Phare ');
+      await tester.enterText(find.byType(EditableText).at(1), 'Rennes');
+      await tester.enterText(find.byType(EditableText).at(2), 'pro@example.com');
+      await tester.tap(find.text('Me pré-inscrire'));
+      await tester.pumpAndSettle();
+
+      final saved = (await db.collection('proWaitlist').doc('u1').get()).data()!;
+      expect(saved['establishmentName'], 'Le Phare');
+      expect(saved['postalCode'], '35000');
+      expect(saved['city'], 'Rennes');
+      expect(saved['email'], 'pro@example.com');
+      expect(find.text('Pré-inscription enregistrée'), findsOneWidget);
+      expect((await db.collection('kyb').doc('u1').get()).exists, isFalse);
+    });
+
+    testWidgets('« Modifier le code postal » ramène à l’étape, une zone ouverte ouvre le formulaire', (tester) async {
+      await toGate(tester);
+      await passGate(tester, cp: '35000');
+      await tester.tap(find.text('Modifier le code postal'));
+      await tester.pumpAndSettle();
+      await passGate(tester, cp: '92100');
+
+      expect(send(), findsOneWidget);
+    });
+
+    testWidgets('fiche à récupérer hors zone : même blocage', (tester) async {
+      await db.collection('establishments').doc('e9').set({'name': 'Chez Armor', 'city': 'Brest', 'postalCode': '29200'});
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+      await tester.tap(find.text('Récupérer mon établissement'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'armor');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chez Armor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pas encore disponible dans votre région'), findsOneWidget);
+      expect(send(), findsNothing);
+    });
+  });
+
   group('récupérer mon établissement', () {
     Future<void> seedFiches() async {
       await db.collection('establishments').doc('e1').set({'name': 'Le Barav', 'city': 'Paris', 'address': '12 rue de Rivoli', 'postalCode': '75001'});
@@ -482,6 +569,9 @@ void main() {
       await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
       await tester.tap(find.text('Créer mon établissement'));
       await tester.pumpAndSettle();
+      expect(find.text('Où se trouve votre établissement ?'), findsOneWidget);
+      expect(send(), findsNothing, reason: 'le formulaire attend le code postal');
+      await passGate(tester);
 
       expect(send(), findsOneWidget);
       expect(find.text('Établissement à récupérer'), findsNothing);
@@ -518,6 +608,7 @@ void main() {
 
       await tester.tap(find.text('Créer mon établissement'));
       await tester.pumpAndSettle();
+      await passGate(tester);
       expect(send(), findsOneWidget);
     });
 
@@ -531,6 +622,9 @@ void main() {
 
       await tester.tap(find.text('Le Barav'));
       await tester.pumpAndSettle();
+      expect(find.text('75001'), findsOneWidget, reason: 'code postal de la fiche prérempli');
+      await tester.tap(find.text('Continuer'));
+      await tester.pumpAndSettle();
       expect(find.text('Établissement à récupérer'), findsOneWidget);
       expect(find.text('Le Barav'), findsOneWidget);
       expect(send(), findsOneWidget);
@@ -541,6 +635,8 @@ void main() {
       await tester.enterText(find.byType(EditableText), 'barav');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Le Barav'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuer'));
       await tester.pumpAndSettle();
 
       await fillAndPickRequired(tester);

@@ -730,6 +730,29 @@
           "too-large": "Fichier trop volumineux (15 Mo maximum)."
         }
       },
+      "region": {
+        "title": "Où se trouve votre établissement ?",
+        "intro": "WineShare Pro ouvre région par région. Indiquez le code postal de votre établissement.",
+        "postal": "Code postal",
+        "postal-hint": "Ex. 75003",
+        "closed-title": "Pas encore disponible dans votre région",
+        "closed-message": "WineShare Pro est pour l'instant réservé aux établissements d'{region}. Laissez-nous vos coordonnées : nous vous préviendrons dès l'ouverture de votre région.",
+        "name": "Nom de l'établissement",
+        "name-hint": "Le nom de votre établissement",
+        "city": "Ville (facultatif)",
+        "city-hint": "Ville de l'établissement",
+        "email": "E-mail",
+        "email-hint": "Votre adresse e-mail",
+        "change-postal": "Modifier le code postal",
+        "join": "Me pré-inscrire",
+        "done-title": "Pré-inscription enregistrée",
+        "done-message": "Merci ! Nous vous écrirons dès que WineShare Pro ouvrira dans votre région.",
+        "errors": {
+          "missing": "Ce champ est obligatoire.",
+          "postal": "Saisissez un code postal à 5 chiffres.",
+          "email": "Saisissez une adresse e-mail valide."
+        }
+      },
       "choice": {
         "title": "Votre établissement",
         "intro": "Votre établissement est peut-être déjà présent sur WineShare. Retrouvez-le pour en devenir le gestionnaire, ou créez-le.",

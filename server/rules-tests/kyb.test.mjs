@@ -75,7 +75,7 @@ const kybOf = (uid, of = uid) => doc(fs(uid), "kyb", of);
 const submission = (uid, extra = {}) => ({
   lastName: "Durand", firstName: "Léa", companyName: "Cave Durand SARL",
   identityDocPath: `kyb/${uid}/identity`, kbisDocPath: `kyb/${uid}/kbis`, license4DocPath: null,
-  kybStatus: "PENDING", submittedAt: serverTimestamp(), ...extra,
+  kybStatus: "PENDING", submittedAt: serverTimestamp(), postalCode: "75003", ...extra,
 });
 
 describe("dossier KYB : création par le titulaire", () => {
@@ -88,6 +88,9 @@ describe("dossier KYB : création par le titulaire", () => {
     ["création avec rejectionReason", submission("new", { rejectionReason: null })],
     ["création avec reviewedBy", submission("new", { reviewedBy: "new" })],
     ["création avec migrated", submission("new", { migrated: true })],
+    ["création sans code postal", submission("new", { postalCode: null })],
+    ["création hors zone ouverte (Bretagne)", submission("new", { postalCode: "35000" })],
+    ["création avec un code postal mal formé", submission("new", { postalCode: "7500" })],
     ["création avec un nom vide", submission("new", { lastName: "   " })],
     ["création sans raison sociale", submission("new", { companyName: "" })],
     ["création avec une date choisie par le client", submission("new", { submittedAt: new Date() })],
@@ -356,5 +359,46 @@ describe("carte des vins importée par l'administrateur", () => {
   });
   test("un client ne crée pas d'entrée de carte", async () => {
     await assertFails(setDoc(doc(fs("client"), "establishments", "est-ok", "wineList", "imp-cl"), impEntry("wine-imp-ok", 40)));
+  });
+});
+
+describe("proWaitlist : pré-inscription d'un pro hors zone ouverte", () => {
+  const waitRef = (uid, of = uid) => doc(fs(uid), "proWaitlist", of);
+  const entry = (extra = {}) => ({ email: "pro@example.com", establishmentName: "Le Phare", postalCode: "35000", city: "Rennes", createdAt: serverTimestamp(), ...extra });
+
+  test("pro hors zone (Bretagne) : pré-inscription acceptée, puis remplaçable", async () => {
+    await assertSucceeds(setDoc(waitRef("new"), entry()));
+    await assertSucceeds(setDoc(waitRef("new"), entry({ postalCode: "29200", city: "Brest" })));
+  });
+  test("ville facultative", async () => {
+    const { city, ...sans } = entry();
+    await assertSucceeds(setDoc(waitRef("none"), sans));
+  });
+  for (const [label, data] of [
+    ["code postal d'une zone ouverte (Paris)", entry({ postalCode: "75003" })],
+    ["code postal mal formé", entry({ postalCode: "3500" })],
+    ["e-mail invalide", entry({ email: "pas un mail" })],
+    ["nom d'établissement vide", entry({ establishmentName: "  " })],
+    ["champ en plus", entry({ approved: true })],
+    ["date choisie par le client", entry({ createdAt: new Date() })],
+    ["sans e-mail", (({ email, ...r }) => r)(entry())],
+  ]) {
+    test(`${label} : refusé`, async () => {
+      await assertFails(setDoc(waitRef("pending"), data));
+    });
+  }
+  test("document d'un autre compte, sans connexion : refusé", async () => {
+    await assertFails(setDoc(waitRef("new", "someone"), entry()));
+    await assertFails(setDoc(doc(c.fs(null), "proWaitlist", "new"), entry()));
+  });
+  test("lecture : le titulaire et l'administrateur, pas un autre compte ; liste réservée à l'administrateur", async () => {
+    await assertSucceeds(getDoc(waitRef("new")));
+    await assertSucceeds(getDoc(waitRef("admin", "new")));
+    await assertFails(getDoc(waitRef("client", "new")));
+    await assertSucceeds(getDocs(collection(fs("admin"), "proWaitlist")));
+    await assertFails(getDocs(collection(fs("new"), "proWaitlist")));
+  });
+  test("aucune suppression par le titulaire", async () => {
+    await assertFails(deleteDoc(waitRef("new")));
   });
 });

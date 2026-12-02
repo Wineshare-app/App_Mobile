@@ -7,6 +7,7 @@ import 'package:wineshare_pro/provider/kyb_provider.dart';
 import 'package:wineshare_pro/util/account_actions.dart';
 import 'package:wineshare_pro/view/page/kyb/kyb_claim.dart';
 import 'package:wineshare_pro/view/page/kyb/kyb_form.dart';
+import 'package:wineshare_pro/view/page/kyb/kyb_region.dart';
 
 /// Vérification KYB (route racine `kyb`, sans garde : la `KybGuard` de `app` y envoie tant que le dossier n'est pas
 /// `APPROVED`). Suit `kybDossierProvider` : choix « récupérer ma fiche » ou « créer ma fiche » puis formulaire (aucun
@@ -33,6 +34,9 @@ class _KybPageState extends ConsumerState<KybPage> {
 
   /// Fiche choisie à récupérer (étape [_Step.claim]) ; `null` tant que le pro n'a pas choisi.
   EstablishmentModel? _claim;
+
+  /// Code postal de l'établissement, validé dans une zone ouverte ; `null` tant que le pro n'a pas passé [KybRegionGate].
+  String? _postalCode;
 
   @override
   Widget build(BuildContext context) {
@@ -84,24 +88,45 @@ class _KybPageState extends ConsumerState<KybPage> {
   Widget _newDossier() {
     switch (_step) {
       case _Step.choose:
-        return KybChoice(
-          onClaim: () => setState(() => _step = _Step.claim),
-          onCreate: () => setState(() => _step = _Step.create),
-        );
+        return KybChoice(onClaim: () => _go(_Step.claim), onCreate: () => _go(_Step.create));
       case _Step.claim:
         final fiche = _claim;
         if (fiche == null) {
           return KybClaimSearch(
             onPicked: (e) => setState(() => _claim = e),
-            onBack: () => setState(() => _step = _Step.choose),
-            onCreate: () => setState(() => _step = _Step.create),
+            onBack: () => _go(_Step.choose),
+            onCreate: () => _go(_Step.create),
           );
         }
-        return KybForm(claim: fiche, onChangeClaim: () => setState(() => _claim = null));
+        final claimCp = _postalCode;
+        if (claimCp == null) {
+          return KybRegionGate(
+            initialPostalCode: fiche.postalCode,
+            initialName: fiche.name,
+            initialCity: fiche.city,
+            onOpen: (cp) => setState(() => _postalCode = cp),
+            onBack: () => setState(() => _claim = null),
+          );
+        }
+        return KybForm(claim: fiche, postalCode: claimCp, onChangeClaim: () => setState(() {
+              _claim = null;
+              _postalCode = null;
+            }));
       case _Step.create:
-        return const KybForm();
+        final cp = _postalCode;
+        if (cp == null) {
+          return KybRegionGate(onOpen: (v) => setState(() => _postalCode = v), onBack: () => _go(_Step.choose));
+        }
+        return KybForm(postalCode: cp);
     }
   }
+
+  /// Change d'étape en repartant de zéro : un code postal validé pour « créer » ne vaut pas pour « récupérer ».
+  void _go(_Step step) => setState(() {
+        _step = step;
+        _claim = null;
+        _postalCode = null;
+      });
 
   Widget _dossier(KybDossier? dossier) {
     if (dossier == null) return _newDossier();

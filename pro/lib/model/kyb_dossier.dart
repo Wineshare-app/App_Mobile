@@ -6,6 +6,9 @@ import 'package:path/path.dart' as p;
 /// Collection Firestore du dossier (id du document = uid du pro).
 const String kKybCollection = 'kyb';
 
+/// Pré-inscriptions des pros hors zone ouverte (document `proWaitlist/{uid}`).
+const String kWaitlistCollection = 'proWaitlist';
+
 /// Poids maximal d'une pièce (même plafond que les règles Storage).
 const int kKybMaxBytes = 15 * 1024 * 1024;
 

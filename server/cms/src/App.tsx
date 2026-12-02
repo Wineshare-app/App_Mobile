@@ -37,6 +37,7 @@ import { articlesCollection } from "./collections/articles.ts";
 import { allEstablishmentsCollection, partnerEstablishmentsCollection, premiumEstablishmentsCollection } from "./collections/establishments.ts";
 import { partnerEventsCollection } from "./collections/events.ts";
 import { kybCollection } from "./collections/kyb.ts";
+import { proWaitlistCollection } from "./collections/pro_waitlist.ts";
 import { usersCollection } from "./collections/users.ts";
 import { Dashboard } from "./Dashboard";
 import { firebaseConfig } from "./firebase_config.ts";
@@ -88,7 +89,8 @@ function Cms() {
         partnerEventsCollection,
         articlesCollection,
         usersCollection,
-        kybCollection
+        kybCollection,
+        proWaitlistCollection
     ], []);
 
     const { firebaseApp, firebaseConfigLoading, configError } = useInitialiseFirebase({ firebaseConfig, onFirebaseInit: connectEmulators });

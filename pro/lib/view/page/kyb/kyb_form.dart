@@ -25,7 +25,10 @@ class KybForm extends ConsumerStatefulWidget {
   /// soumission d'un dossier refusé, la fiche demandée est celle du dossier : elle est rappelée, sans changement possible.
   final EstablishmentModel? claim;
   final VoidCallback? onChangeClaim;
-  const KybForm({super.key, this.dossier, this.claim, this.onChangeClaim});
+
+  /// Code postal de l'établissement, déjà validé dans une zone ouverte (première soumission) ; `null` à la nouvelle soumission.
+  final String? postalCode;
+  const KybForm({super.key, this.dossier, this.claim, this.onChangeClaim, this.postalCode});
 
   @override
   ConsumerState<KybForm> createState() => _KybFormState();
@@ -98,6 +101,7 @@ class _KybFormState extends ConsumerState<KybForm> {
             keepLicense4: _kept.contains(KybDoc.license4),
             resubmission: widget.dossier != null,
             claimEstablishmentId: widget.claim?.id ?? widget.dossier?.claimEstablishmentId,
+            postalCode: widget.postalCode,
           );
     } catch (_) {
       EasyLoading.showError('utils.error-default'.tr());

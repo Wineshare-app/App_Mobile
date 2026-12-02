@@ -389,8 +389,13 @@ service cloud.firestore {
     function kybPathOk(p, uid, name) { return p == 'kyb/' + uid + '/' + name; }
     function kybText(v, max) { return v is string && v.trim().size() > 0 && v.size() <= max; }
     function kybProFields() {
-      return ['lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt', 'claimEstablishmentId'];
+      return ['lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt', 'claimEstablishmentId', 'postalCode'];
     }
+    // Zone ouverte aux pros : Île-de-France (75, 77, 78, 91, 92, 93, 94, 95). Même liste que `kOpenDepartments` (pro/lib/util/open_region.dart).
+    // À la première soumission, `postalCode` (code postal de l'établissement) est obligatoire et doit être dans la zone ; à la nouvelle
+    // soumission d'un dossier refusé il est facultatif (dossiers antérieurs à cette règle), mais s'il est là il doit être dans la zone.
+    function openPostalCode(cp) { return cp is string && cp.matches('^(75|77|78|91|92|93|94|95)[0-9]{3}$'); }
+    function postalOkOnUpdate(d) { return d.get('postalCode', null) == null || openPostalCode(d.postalCode); }
     // « Récupérer mon établissement » : `claimEstablishmentId` (facultatif) désigne une fiche EXISTANTE et SANS propriétaire. Il ne donne
     // aucun droit : le serveur rattache la fiche seulement quand un administrateur valide le dossier (functions/src/claim). `claimResult`
     // (refus du rattachement) est écrit par le serveur seul : il n'est pas dans la liste du pro.
@@ -420,6 +425,7 @@ service cloud.firestore {
       // Première soumission : PENDING, sans aucun champ de revue (`rejectionReason`, `reviewedAt`, `reviewedBy`, `migrated`).
       allow create: if isUser(uid)
         && request.resource.data.keys().hasOnly(kybProFields())
+        && openPostalCode(request.resource.data.get('postalCode', null))
         && kybSubmissionOk(uid);
 
       // Titulaire : nouvelle soumission après un refus seulement ; motif et revue restent intacts (un pro ne se valide pas, n'efface rien).
@@ -427,6 +433,7 @@ service cloud.firestore {
       allow update: if (isUser(uid)
           && resource.data.kybStatus == 'REJECTED'
           && onlyChanges(kybProFields())
+          && postalOkOnUpdate(request.resource.data)
           && kybSubmissionOk(uid))
         || (isAdmin()
           && onlyChanges(['kybStatus', 'rejectionReason', 'reviewedAt', 'reviewedBy'])
@@ -436,6 +443,25 @@ service cloud.firestore {
               || (request.resource.data.kybStatus == 'REJECTED' && kybText(request.resource.data.get('rejectionReason', null), 1000))));
 
       // Aucune suppression par un client (le dossier repris des pros existants est créé par l'Admin SDK, cms/scripts/kyb-backfill.mjs).
+    }
+
+    // proWaitlist/{uid} : pré-inscription d'un pro dont l'établissement est HORS zone ouverte (un document par compte, remplaçable).
+    // Lecture : le titulaire et l'administration (back-office). Le code postal doit être valide et hors zone : un pro d'une zone ouverte
+    // passe par le dossier KYB. Aucune suppression par un client.
+    function waitlistOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'establishmentName', 'postalCode', 'city', 'createdAt'])
+        && d.keys().hasAll(['email', 'establishmentName', 'postalCode', 'createdAt'])
+        && kybText(d.email, 200) && d.email.matches('^[^ @]+@[^ @]+[.][^ @]+$')
+        && kybText(d.establishmentName, 200)
+        && d.postalCode is string && d.postalCode.matches('^[0-9]{5}$') && !openPostalCode(d.postalCode)
+        && d.get('city', '') is string && d.get('city', '').size() <= 100
+        && d.createdAt == request.time;
+    }
+    match /proWaitlist/{uid} {
+      allow get: if isUser(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isUser(uid) && waitlistOk();
     }
 
     // ───────────────────────── établissements ─────────────────────────

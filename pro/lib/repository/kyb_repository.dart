@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:commun/commun.dart';
 import 'package:wineshare_pro/model/kyb_dossier.dart';
+import 'package:wineshare_pro/util/open_region.dart';
 
 /// Dossier KYB du pro (`kyb/{uid}`) et ses pièces (Storage). Les règles n'autorisent le pro à écrire que les
 /// champs ci-dessous : `rejectionReason`, `reviewedAt`, `reviewedBy` et `migrated` appartiennent à l'administration.
@@ -65,7 +66,10 @@ class KybRepository {
     bool keepLicense4 = false,
     bool resubmission = false,
     String? claimEstablishmentId,
+    String? postalCode,
   }) async {
+    // Première soumission : le code postal de l'établissement doit être dans une zone ouverte (les règles le refusent sinon).
+    if (!resubmission && (postalCode == null || !isOpenPostalCode(postalCode))) throw ArgumentError('zone non ouverte');
     // Tout est contrôlé avant le premier envoi : jamais de pièce envoyée pour un dossier qui ne sera pas écrit.
     final types = {for (final e in newFiles.entries) e.key: kybContentType(e.value.path)};
     if (types.values.any((t) => t == null)) throw ArgumentError('type de fichier non accepté');
@@ -83,9 +87,30 @@ class KybRepository {
       'kbisDocPath': kybDocPath(uid, KybDoc.kbis),
       'license4DocPath': newFiles.containsKey(KybDoc.license4) || keepLicense4 ? kybDocPath(uid, KybDoc.license4) : null,
       'claimEstablishmentId': claimEstablishmentId,
+      if (postalCode != null) 'postalCode': normalizePostalCode(postalCode),
       'kybStatus': KybStatus.pending.wire,
       'submittedAt': FieldValue.serverTimestamp(),
     };
     await (resubmission ? _doc(uid).update(fields) : _doc(uid).set(fields));
+  }
+
+  /// Pré-inscription d'un pro dont l'établissement est hors zone ouverte : `proWaitlist/{uid}` (un document par compte,
+  /// une nouvelle demande remplace la précédente). Les règles refusent un code postal d'une zone ouverte.
+  Future<void> joinWaitlist({
+    required String uid,
+    required String email,
+    required String establishmentName,
+    required String postalCode,
+    String city = '',
+  }) async {
+    final cp = normalizePostalCode(postalCode);
+    if (cp == null || isOpenPostalCode(cp)) throw ArgumentError('code postal invalide ou zone ouverte');
+    await _db.collection(kWaitlistCollection).doc(uid).set({
+      'email': email.trim(),
+      'establishmentName': establishmentName.trim(),
+      'postalCode': cp,
+      'city': city.trim(),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
   }
 }

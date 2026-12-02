@@ -25,7 +25,7 @@ class _Storage extends MediaStorage {
 }
 
 /// Les champs que les règles autorisent le pro à écrire, ni plus ni moins.
-const _proKeys = {'lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt', 'claimEstablishmentId'};
+const _proKeys = {'lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt', 'claimEstablishmentId', 'postalCode'};
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -46,6 +46,7 @@ void main() {
     bool resubmission = false,
     String lastName = '  Dupont ',
     String? claim,
+    String? postalCode,
   }) =>
       repo.submit(
         uid: 'u1',
@@ -56,7 +57,49 @@ void main() {
         keepLicense4: keepLicense4,
         resubmission: resubmission,
         claimEstablishmentId: claim,
+        // Première soumission : code postal d'une zone ouverte exigé ; la nouvelle soumission d'un dossier refusé n'en porte pas.
+        postalCode: postalCode ?? (resubmission ? null : '75003'),
       );
+
+  group('zone ouverte', () {
+    test('première soumission : code postal normalisé, écrit dans le dossier', () async {
+      await submit(postalCode: ' 92100 ');
+      expect((await read('u1'))!['postalCode'], '92100');
+    });
+
+    test('hors zone, mal formé ou absent : refusé, aucune pièce envoyée', () async {
+      for (final cp in ['35000', '7500', 'abcde', '']) {
+        await expectLater(submit(postalCode: cp), throwsArgumentError, reason: cp);
+      }
+      await expectLater(
+        repo.submit(uid: 'u1', lastName: 'A', firstName: 'B', companyName: 'C', newFiles: {KybDoc.identity: File('/tmp/cni.pdf'), KybDoc.kbis: File('/tmp/kbis.PNG')}),
+        throwsArgumentError,
+      );
+      expect(storage.puts, isEmpty);
+      expect(await read('u1'), isNull);
+    });
+
+    test('nouvelle soumission sans code postal : acceptée, le champ n’est pas écrit', () async {
+      await db.collection('kyb').doc('u1').set({'kybStatus': 'REJECTED', 'license4DocPath': null});
+      await submit(resubmission: true, files: const {});
+      expect((await read('u1'))!.containsKey('postalCode'), isFalse);
+    });
+
+    test('pré-inscription : écrite dans proWaitlist/{uid}, remplaçable ; une zone ouverte ou un code mal formé est refusé', () async {
+      await repo.joinWaitlist(uid: 'u1', email: ' pro@example.com ', establishmentName: ' Le Phare ', postalCode: '35000', city: ' Rennes ');
+      var d = (await db.collection('proWaitlist').doc('u1').get()).data()!;
+      expect((d['email'], d['establishmentName'], d['postalCode'], d['city']), ('pro@example.com', 'Le Phare', '35000', 'Rennes'));
+      expect(d['createdAt'], isNotNull);
+
+      await repo.joinWaitlist(uid: 'u1', email: 'pro@example.com', establishmentName: 'Le Phare', postalCode: '29200');
+      d = (await db.collection('proWaitlist').doc('u1').get()).data()!;
+      expect(d['postalCode'], '29200');
+
+      await expectLater(repo.joinWaitlist(uid: 'u2', email: 'a@b.c', establishmentName: 'X', postalCode: '75003'), throwsArgumentError);
+      await expectLater(repo.joinWaitlist(uid: 'u2', email: 'a@b.c', establishmentName: 'X', postalCode: '35'), throwsArgumentError);
+      expect((await db.collection('proWaitlist').doc('u2').get()).exists, isFalse);
+    });
+  });
 
   group('récupérer mon établissement', () {
     test('la fiche demandée est écrite dans le dossier ; sans demande, le champ vaut null', () async {
@@ -223,7 +266,7 @@ void main() {
       await submit(resubmission: true, files: const {}, keepLicense4: true);
 
       final data = (await read('u1'))!;
-      expect(data.keys.toSet(), {..._proKeys, 'rejectionReason', 'reviewedAt', 'reviewedBy'});
+      expect(data.keys.toSet(), {..._proKeys.difference({'postalCode'}), 'rejectionReason', 'reviewedAt', 'reviewedBy'});
     });
 
     test('sans dossier existant, un update lève (jamais un set qui créerait le dossier)', () async {
