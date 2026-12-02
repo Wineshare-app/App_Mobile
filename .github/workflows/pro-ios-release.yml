@@ -73,7 +73,15 @@ jobs:
             pods-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Pods
-        run: cd ios && pod install
+        # Le CDN CocoaPods (GitHub) limite parfois les requêtes (429) : jusqu'à 4 essais, avec une pause croissante.
+        run: |
+          cd ios
+          for i in 1 2 3 4; do
+            pod install && exit 0
+            echo "pod install a échoué (essai $i/4), nouvel essai dans $((i * 90)) s"
+            sleep $((i * 90))
+          done
+          exit 1
 
       # Certificat et clé API communs aux deux apps ; le profil de provisionnement est propre à com.wineshare.pro.
       - name: Certificat et profil de distribution
