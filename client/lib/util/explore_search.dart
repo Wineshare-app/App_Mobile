@@ -135,6 +135,10 @@ class WineOffer {
 
   WinePlace get shown => places.first;
 
+  /// Photo du vin : celle du catalogue, sinon celle que le pro a mise sur sa carte (lieu affiché d'abord, puis les autres
+  /// lieux), sinon la photo de l'établissement affiché.
+  String? get photo => wine.image ?? places.map((p) => p.image).whereType<String>().firstOrNull ?? shown.place.e.thumbnailUrl;
+
   /// Le même vin réduit aux lieux qui passent [keep] ; `null` s'il n'en reste aucun.
   WineOffer? keepPlaces(bool Function(PlaceHit) keep) {
     final kept = places.where((p) => keep(p.place)).toList();
@@ -355,7 +359,7 @@ List<PlaceHit> sortPlaces(List<PlaceHit> list, ExploreSort sort, String query) {
   return out;
 }
 
-/// Vins : pertinence = nom trouvé, puis `searchCount`, puis nombre de lieux ; distance = lieu le plus
+/// Vins : pertinence = nom trouvé, puis vin d'un établissement Premium, puis `searchCount`, puis nombre de lieux ; distance = lieu le plus
 /// proche ; note = meilleur lieu.
 List<WineOffer> sortOffers(List<WineOffer> list, ExploreSort sort, String query) {
   int byName(WineOffer a, WineOffer b) => a.wine.name.compareTo(b.wine.name);
@@ -365,6 +369,9 @@ List<WineOffer> sortOffers(List<WineOffer> list, ExploreSort sort, String query)
       final named = {for (final o in list) o.wine.id: matchesQuery(query, o.wine.name)};
       out.sort((a, b) {
         if (named[a.wine.id] != named[b.wine.id]) return named[a.wine.id]! ? -1 : 1;
+        // Un vin proposé par un établissement Premium passe avant tout vin qui n'en a aucun (comme pour les lieux).
+        final pa = a.places.any((p) => p.place.e.premium), pb = b.places.any((p) => p.place.e.premium);
+        if (pa != pb) return pa ? -1 : 1;
         final s = b.searchCount.compareTo(a.searchCount);
         if (s != 0) return s;
         final n = b.places.length.compareTo(a.places.length);

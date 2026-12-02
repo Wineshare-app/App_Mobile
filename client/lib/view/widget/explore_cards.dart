@@ -265,7 +265,7 @@ class ExploreWineCard extends StatelessWidget {
           Row(children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(r(WsDimens.formThumbRadius)),
-              child: _Picture(wine.image ?? offer.shown.place.e.thumbnailUrl, width: formatWidth(WsDimens.wineThumbWidth), height: formatHeight(WsDimens.wineThumb), fallback: WsGlyphs.glass),
+              child: _Picture(offer.photo, width: formatWidth(WsDimens.wineThumbWidth), height: formatHeight(WsDimens.wineThumb), fallback: WsGlyphs.glass),
             ),
             sw(WsDimens.wineTextGap),
             Expanded(

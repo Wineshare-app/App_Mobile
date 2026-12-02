@@ -365,6 +365,19 @@ void main() {
       expect(names(sortOffers([x, y, z], ExploreSort.distance, '')), ['ynnis', 'zinfandel', 'xérès']);
       expect(names(sortOffers([x, y, z], ExploreSort.rating, '')), ['xérès', 'zinfandel', 'ynnis']);
     });
+    test('photo du vin : catalogue, sinon photo de la carte du pro, sinon photo de l’établissement', () {
+      expect(WineOffer(wine: WineModel(id: 'w', name: 'w', image: 'cat'), places: [WinePlace(place: a, image: 'carte')]).photo, 'cat');
+      expect(WineOffer(wine: WineModel(id: 'w', name: 'w'), places: [WinePlace(place: a), WinePlace(place: b, image: 'carte')]).photo, 'carte');
+      expect(WineOffer(wine: WineModel(id: 'w', name: 'w'), places: [WinePlace(place: a)]).photo, a.e.thumbnailUrl);
+    });
+    test('vins : celui d’un établissement Premium passe avant les autres en pertinence seulement', () {
+      final pro = PlaceHit(_est('pro', name: 'Zeta', premium: true, rating: 1), 9000);
+      final plain = offer('ynnis', searchCount: 5, at: [a]);
+      final premium = offer('xérès', searchCount: 0, at: [pro]);
+      List<String> names(List<WineOffer> l) => l.map((o) => o.wine.id).toList();
+      expect(names(sortOffers([plain, premium], ExploreSort.relevance, '')), ['xérès', 'ynnis']);
+      expect(names(sortOffers([plain, premium], ExploreSort.distance, '')), ['ynnis', 'xérès']);
+    });
   });
 
   group('weekendOf', () {
