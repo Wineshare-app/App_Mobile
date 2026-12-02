@@ -24,6 +24,9 @@ export const onDeleteUser = onDocumentDeleted({ document: "users/{userId}", secr
 /** Skeleton : Budget — coupe-circuit facturation (retour Spark si dépassement) */
 export const onBudgetAlert = onMessagePublished("budget-alerts", onBudgetAlertHandler);
 
+/** « Récupérer mon établissement » : à la validation d'un dossier KYB qui porte une demande, la fiche demandée est rattachée au pro (si elle n'a toujours pas de propriétaire). `retry` : une panne passagère ne doit pas laisser un pro validé sans sa fiche. */
+export const onUpdateKybClaim = onDocumentUpdated({ document: "kyb/{uid}", retry: true }, documentUpdatedAdapter("triggers/kyb/on_update_kyb_claim"));
+
 /** Premium : une fiche créée après l'achat de son propriétaire hérite de l'abonnement (le webhook ne touche que les fiches existantes). */
 export const onCreateEstablishmentPremium = onDocumentCreated("establishments/{id}", documentCreatedAdapter("triggers/premium/on_create_establishment_premium"));
 

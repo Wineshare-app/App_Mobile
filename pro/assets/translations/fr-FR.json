@@ -730,9 +730,39 @@
           "too-large": "Fichier trop volumineux (15 Mo maximum)."
         }
       },
+      "choice": {
+        "title": "Votre établissement",
+        "intro": "Votre établissement est peut-être déjà présent sur WineShare. Retrouvez-le pour en devenir le gestionnaire, ou créez-le.",
+        "claim": {
+          "title": "Récupérer mon établissement",
+          "message": "Il existe déjà sur WineShare : je le retrouve et je demande à le gérer. L'équipe WineShare vérifie ma pièce d'identité et mon KBIS."
+        },
+        "create": {
+          "title": "Créer mon établissement",
+          "message": "Il n'est pas encore sur WineShare : je crée sa fiche après la vérification de mon dossier."
+        }
+      },
+      "claim": {
+        "back": "Retour",
+        "title": "Retrouvez votre établissement",
+        "intro": "Recherchez-le par son nom, sa ville ou son code postal. Seuls les établissements sans gestionnaire sont proposés.",
+        "search-hint": "Nom, ville ou code postal",
+        "type-more": "Saisissez au moins deux caractères pour lancer la recherche.",
+        "none-title": "Aucun établissement trouvé",
+        "none-message": "Vérifiez l'orthographe, ou créez votre établissement s'il n'existe pas encore sur WineShare.",
+        "none-action": "Créer mon établissement",
+        "banner": "Établissement à récupérer",
+        "change": "Changer",
+        "attaching": "Rattachement de votre établissement en cours…",
+        "failed-title": "Établissement non rattaché",
+        "failed-owned": "Votre dossier est validé, mais cet établissement est déjà géré par un autre compte. Vous pouvez créer le vôtre.",
+        "failed-missing": "Votre dossier est validé, mais cet établissement n'existe plus. Vous pouvez créer le vôtre.",
+        "failed-action": "Créer mon établissement"
+      },
       "pending": {
         "title": "Dossier en cours d'examen",
-        "message": "Votre dossier est en cours d'examen par l'équipe WineShare. Vous aurez accès à l'application dès sa validation."
+        "message": "Votre dossier est en cours d'examen par l'équipe WineShare. Vous aurez accès à l'application dès sa validation.",
+        "claim": "Établissement demandé : {name}."
       },
       "rejected": {
         "title": "Dossier refusé",

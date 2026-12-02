@@ -1,11 +1,11 @@
-import { type ReactNode, useState } from "react";
-import { doc, getFirestore, serverTimestamp, updateDoc } from "firebase/firestore";
+import { type ReactNode, useEffect, useState } from "react";
+import { doc, getDoc, getFirestore, serverTimestamp, updateDoc } from "firebase/firestore";
 import { getBlob, getStorage, ref } from "firebase/storage";
 import { type EntityCustomViewParams, useAuthController, useSnackbarController } from "@firecms/core";
 import { Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LoadingButton, TextField, Typography } from "@firecms/ui";
 
 import {
-    KYB_STATUSES, type KybDocument, type KybDossier, kybDecision, kybDocuments, kybExtension, kybFileName, kybStatusLabel, REJECTION_REASON_MAX,
+    KYB_STATUSES, type KybDocument, type KybDossier, kybClaimResultLabel, kybDecision, kybDocuments, kybExtension, kybFileName, kybStatusLabel, REJECTION_REASON_MAX,
 } from "../lib/kyb.ts";
 
 const formatDate = (value: unknown): string =>
@@ -27,6 +27,45 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
             <Typography variant="caption" color="secondary">{label}</Typography>
             <Typography variant="body1">{children}</Typography>
         </div>
+    );
+}
+
+/**
+ * Fiche que le professionnel demande à récupérer : son nom, son adresse et son propriétaire actuel, lus avec l'identité de l'administrateur.
+ * À la validation, le serveur rattache cette fiche au professionnel si elle n'a toujours pas de propriétaire : l'administrateur compare
+ * donc ici la fiche avec la raison sociale du KBIS avant d'accepter.
+ */
+function ClaimedEstablishment({ id, result }: { id: string; result: string | null | undefined }) {
+    const [fiche, setFiche] = useState<{ name: string; where: string; owned: boolean } | "missing" | "error" | null>(null);
+    useEffect(() => {
+        let alive = true;
+        setFiche(null);
+        getDoc(doc(getFirestore(), "establishments", id)).then((snap) => {
+            if (!alive) return;
+            if (!snap.exists()) return setFiche("missing");
+            const d = snap.data();
+            const where = [d.address, [d.postalCode, d.city].filter(Boolean).join(" ")].filter((p) => typeof p === "string" && p.trim() !== "").join(", ");
+            setFiche({ name: String(d.name ?? id), where, owned: typeof d.ownerUid === "string" && d.ownerUid !== "" });
+        }, () => alive && setFiche("error"));
+        return () => { alive = false; };
+    }, [id]);
+    const outcome = kybClaimResultLabel(result);
+    return (
+        <section className="flex flex-col gap-3">
+            <Typography variant="h6">Établissement demandé</Typography>
+            {fiche === null ? <Typography variant="body2" color="secondary">Chargement de la fiche…</Typography>
+                : fiche === "error" ? <Alert color="warning">La fiche demandée n'a pas pu être lue (identifiant {id}).</Alert>
+                : fiche === "missing" ? <Alert color="error">La fiche demandée (identifiant {id}) n'existe plus.</Alert>
+                : (
+                    <div className="rounded-lg border border-surface-200 dark:border-surface-700 p-3 flex flex-col gap-1">
+                        <Typography variant="subtitle2">{fiche.name}</Typography>
+                        {fiche.where && <Typography variant="body2" color="secondary">{fiche.where}</Typography>}
+                        <Typography variant="caption" color="secondary">Identifiant : {id}</Typography>
+                        {fiche.owned && !outcome && <Alert color="warning">Cette fiche a déjà un propriétaire : elle ne pourra pas être rattachée à ce professionnel.</Alert>}
+                    </div>
+                )}
+            {outcome && <Alert color={result === "ATTACHED" ? "success" : "error"}>{outcome}</Alert>}
+        </section>
     );
 }
 
@@ -89,6 +128,8 @@ export function KybReviewView({ entity }: EntityCustomViewParams<KybDossier>) {
                 </Field>
             </section>
 
+            {dossier.claimEstablishmentId && <ClaimedEstablishment id={dossier.claimEstablishmentId} result={dossier.claimResult}/>}
+
             {dossier.rejectionReason && (
                 <Alert color={dossier.kybStatus === "REJECTED" ? "error" : "warning"}>
                     <strong>{dossier.kybStatus === "REJECTED" ? "Motif du refus" : "Motif du refus précédent"}</strong>
@@ -122,13 +163,13 @@ export function KybReviewView({ entity }: EntityCustomViewParams<KybDossier>) {
                 </section>
             )}
 
-            {deciding && <DecisionDialog approve={deciding === "approve"} entityId={entity.id} onClose={() => setDeciding(null)}/>}
+            {deciding && <DecisionDialog approve={deciding === "approve"} entityId={entity.id} claims={Boolean(dossier.claimEstablishmentId)} onClose={() => setDeciding(null)}/>}
         </div>
     );
 }
 
 /** Confirmation de la décision. L'état du dossier affiché vient de FireCMS, qui écoute le document : il change dès que l'écriture est enregistrée. */
-function DecisionDialog({ approve, entityId, onClose }: { approve: boolean; entityId: string; onClose: () => void }) {
+function DecisionDialog({ approve, entityId, claims, onClose }: { approve: boolean; entityId: string; claims: boolean; onClose: () => void }) {
     const authController = useAuthController();
     const snackbar = useSnackbarController();
     const [reason, setReason] = useState("");
@@ -167,7 +208,10 @@ function DecisionDialog({ approve, entityId, onClose }: { approve: boolean; enti
             <DialogTitle variant="h6">{approve ? "Accepter ce dossier ?" : "Refuser ce dossier"}</DialogTitle>
             <DialogContent className="flex flex-col gap-3">
                 {approve ? (
-                    <Typography>Le professionnel retrouvera l'accès complet à l'application WineShare Pro.</Typography>
+                    <>
+                        <Typography>Le professionnel retrouvera l'accès complet à l'application WineShare Pro.</Typography>
+                        {claims && <Typography>Il a demandé à récupérer une fiche existante : elle lui sera rattachée automatiquement si elle n'a toujours pas de propriétaire.</Typography>}
+                    </>
                 ) : (
                     <>
                         <Typography>Le motif est obligatoire : il sera communiqué au professionnel, qui pourra soumettre à nouveau son dossier.</Typography>

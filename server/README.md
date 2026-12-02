@@ -139,7 +139,11 @@ les autres collections du serveur ne sont accessibles qu'à lui.
   partages) bougent d'une unité par écriture, celui des « j'aime » avec le document
   `users/{uid}/likes/{post}` du compte, écrit dans la même opération.
 - Dossiers KYB (`kyb/{uid}`) : le titulaire soumet son dossier, puis le soumet de nouveau après
-  un refus ; seul un administrateur le liste et le tranche.
+  un refus ; seul un administrateur le liste et le tranche. Le dossier peut demander à récupérer une
+  fiche existante sans propriétaire (`claimEstablishmentId`, contrôlé à la soumission) ; rien n'est
+  rattaché à la demande : à la validation du dossier, le déclencheur `onUpdateKybClaim` pose
+  `ownerUid` sur la fiche si elle est toujours libre, et note `claimResult` (`ATTACHED`,
+  `ALREADY_OWNED` ou `NOT_FOUND`), que le pro ne peut pas écrire.
 - Amitiés et messagerie : une amitié est créée par l'un des deux comptes et acceptée par
   l'autre. Une conversation à deux est créée par l'un de ses participants, sous l'identifiant
   de leur paire ; seuls ses participants la lisent, la modifient et y écrivent, sans en changer

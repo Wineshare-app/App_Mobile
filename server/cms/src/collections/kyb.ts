@@ -31,5 +31,14 @@ export const kybCollection = buildCollection<KybDossier>({
         reviewedAt: { name: "Examiné le", dataType: "date", mode: "date_time", readOnly: true },
         reviewedBy: { name: "Examiné par", dataType: "string", readOnly: true },
         migrated: { name: "Repris sans pièces", dataType: "boolean", readOnly: true },
+        claimEstablishmentId: { name: "Fiche à récupérer (id)", dataType: "string", readOnly: true },
+        claimResult: {
+            name: "Rattachement de la fiche", dataType: "string", readOnly: true,
+            enumValues: [
+                { id: "ATTACHED", label: "Rattachée", color: "greenLight" },
+                { id: "ALREADY_OWNED", label: "Déjà gérée", color: "redLight" },
+                { id: "NOT_FOUND", label: "Introuvable", color: "redLight" },
+            ],
+        },
     },
 });

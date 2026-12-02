@@ -17,6 +17,22 @@ export interface KybDossier {
     reviewedAt?: Date | null;
     reviewedBy?: string | null;
     migrated?: boolean;
+    /** Fiche que le professionnel demande à récupérer (« Récupérer mon établissement »), écrite par lui à la soumission. */
+    claimEstablishmentId?: string | null;
+    /** Résultat du rattachement, écrit par le serveur à la validation : la fiche est rattachée, déjà prise, ou introuvable. */
+    claimResult?: KybClaimResult | null;
+}
+
+export type KybClaimResult = "ATTACHED" | "ALREADY_OWNED" | "NOT_FOUND";
+
+/** Libellé du résultat du rattachement, pour l'administrateur ; `null` tant que le serveur n'a rien écrit. */
+export function kybClaimResultLabel(result: unknown): string | null {
+    switch (result) {
+        case "ATTACHED": return "Fiche rattachée au professionnel.";
+        case "ALREADY_OWNED": return "Fiche non rattachée : un autre compte la gérait déjà au moment de la validation.";
+        case "NOT_FOUND": return "Fiche non rattachée : elle n'existe plus.";
+        default: return null;
+    }
 }
 
 /** Plafond du motif de refus : le même que celui des règles Firestore. */

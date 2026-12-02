@@ -30,6 +30,29 @@ enum KybStatus {
   }
 }
 
+/// Résultat du rattachement d'une fiche demandée (« Récupérer mon établissement »), écrit par le serveur dans `claimResult`
+/// quand un administrateur valide le dossier.
+enum KybClaimResult {
+  attached('ATTACHED'),
+  alreadyOwned('ALREADY_OWNED'),
+  notFound('NOT_FOUND');
+
+  /// Valeur écrite dans `claimResult`.
+  final String wire;
+  const KybClaimResult(this.wire);
+
+  /// `null` pour une valeur absente ou inconnue.
+  static KybClaimResult? parse(Object? raw) {
+    for (final r in values) {
+      if (r.wire == raw) return r;
+    }
+    return null;
+  }
+
+  /// La fiche demandée n'a pas pu être rattachée : le pro doit créer la sienne.
+  bool get failed => this != attached;
+}
+
 enum KybDoc {
   identity('identity', required: true),
   kbis('kbis', required: true),
@@ -60,6 +83,12 @@ class KybDossier {
   /// Motif saisi par l'administrateur (dossier refusé) ; jamais écrit par le pro.
   final String? rejectionReason;
 
+  /// Fiche existante que le pro demande à récupérer (écrite par le pro à la soumission) ; `null` s'il crée la sienne.
+  final String? claimEstablishmentId;
+
+  /// Résultat du rattachement, écrit par le serveur à la validation du dossier ; `null` tant qu'il n'a pas eu lieu.
+  final KybClaimResult? claimResult;
+
   const KybDossier({
     this.lastName = '',
     this.firstName = '',
@@ -69,6 +98,8 @@ class KybDossier {
     this.license4DocPath,
     this.status,
     this.rejectionReason,
+    this.claimEstablishmentId,
+    this.claimResult,
   });
 
   /// Lecture tolérante : un champ manquant ou mal typé ne fait jamais lever.
@@ -81,6 +112,8 @@ class KybDossier {
         license4DocPath: _str(data['license4DocPath']),
         status: KybStatus.parse(data['kybStatus']),
         rejectionReason: _str(data['rejectionReason']),
+        claimEstablishmentId: _str(data['claimEstablishmentId']),
+        claimResult: KybClaimResult.parse(data['claimResult']),
       );
 
   /// Chemin Storage de la pièce, `null` si elle n'a pas été envoyée.

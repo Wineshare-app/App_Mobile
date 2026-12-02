@@ -10,6 +10,7 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:ui_kosmos_v4/ui_kosmos_v4.dart';
 import 'package:wineshare_pro/model/kyb_dossier.dart';
 import 'package:wineshare_pro/provider/kyb_provider.dart';
+import 'package:wineshare_pro/view/page/kyb/kyb_claim.dart';
 import 'package:wineshare_pro/view/widget/pro_form_parts.dart';
 
 /// Formulaire KYB : première soumission ([dossier] `null`) ou nouvelle soumission d'un dossier refusé (champs
@@ -19,7 +20,12 @@ import 'package:wineshare_pro/view/widget/pro_form_parts.dart';
 /// Aucun journal : noms, chemins et erreurs sont des données personnelles (Crashlytics est actif en release).
 class KybForm extends ConsumerStatefulWidget {
   final KybDossier? dossier;
-  const KybForm({super.key, this.dossier});
+
+  /// Fiche que le pro demande à récupérer (première soumission) ; [onChangeClaim] le ramène à la recherche. À la nouvelle
+  /// soumission d'un dossier refusé, la fiche demandée est celle du dossier : elle est rappelée, sans changement possible.
+  final EstablishmentModel? claim;
+  final VoidCallback? onChangeClaim;
+  const KybForm({super.key, this.dossier, this.claim, this.onChangeClaim});
 
   @override
   ConsumerState<KybForm> createState() => _KybFormState();
@@ -91,6 +97,7 @@ class _KybFormState extends ConsumerState<KybForm> {
             newFiles: {for (final e in _picked.entries) e.key: File(e.value.path!)},
             keepLicense4: _kept.contains(KybDoc.license4),
             resubmission: widget.dossier != null,
+            claimEstablishmentId: widget.claim?.id ?? widget.dossier?.claimEstablishmentId,
           );
     } catch (_) {
       EasyLoading.showError('utils.error-default'.tr());
@@ -149,6 +156,8 @@ class _KybFormState extends ConsumerState<KybForm> {
             Text('app.kyb.form.title'.tr(), style: WsText.display(24)),
             sh(8),
             Text('app.kyb.form.intro'.tr(), style: WsText.bodySecondary),
+            if (widget.claim != null) ...[sh(12), KybClaimBanner(name: widget.claim!.name, onChange: widget.onChangeClaim)],
+            if (widget.claim == null && widget.dossier?.claimEstablishmentId != null) ...[sh(12), _ClaimedBanner(id: widget.dossier!.claimEstablishmentId!)],
             sh(12),
             Text('utils.mandatory-fields'.tr(), style: WsText.caption.copyWith(color: _attempted && !errors.isValid ? WsColor.danger : null)),
             sh(16),
@@ -164,5 +173,17 @@ class _KybFormState extends ConsumerState<KybForm> {
       ),
       ProFormFooter(label: 'app.kyb.form.submit'.tr(), enabled: !_busy, loading: _busy, onTap: _submit),
     ]);
+  }
+}
+
+/// Fiche demandée par un dossier refusé, rappelée sans changement possible (omise tant que son nom n'est pas lu).
+class _ClaimedBanner extends ConsumerWidget {
+  final String id;
+  const _ClaimedBanner({required this.id});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(claimedEstablishmentNameProvider(id)).valueOrNull;
+    return name == null ? const SizedBox.shrink() : KybClaimBanner(name: name);
   }
 }

@@ -97,6 +97,18 @@ void main() {
       expect(d.sentDocs, {KybDoc.identity, KybDoc.kbis, KybDoc.license4});
     });
 
+    test('demande de récupération et son résultat : lus, valeurs inconnues ignorées', () {
+      final d = KybDossier.fromMap(const {'kybStatus': 'APPROVED', 'claimEstablishmentId': 'est1', 'claimResult': 'ALREADY_OWNED'});
+      expect(d.claimEstablishmentId, 'est1');
+      expect(d.claimResult, KybClaimResult.alreadyOwned);
+      expect(d.claimResult!.failed, isTrue);
+      final other = KybDossier.fromMap(const {'claimEstablishmentId': 42, 'claimResult': 'AUTRE'});
+      expect(other.claimEstablishmentId, isNull);
+      expect(other.claimResult, isNull);
+      expect(KybClaimResult.attached.failed, isFalse);
+      expect(KybClaimResult.notFound.failed, isTrue);
+    });
+
     test('licence et motif absents : null ; pièces envoyées = celles qui ont un chemin', () {
       final d = KybDossier.fromMap(const {
         'lastName': 'Dupont',

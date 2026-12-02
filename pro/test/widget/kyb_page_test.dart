@@ -64,7 +64,7 @@ class _Users extends UserProvider {
 
 const _pickerChannel = MethodChannel('miguelruivo.flutter.plugins.filepicker');
 
-KybDossier _dossier(KybStatus status, {String? reason, bool license = true}) => KybDossier(
+KybDossier _dossier(KybStatus status, {String? reason, bool license = true, String? claim, KybClaimResult? claimResult}) => KybDossier(
       lastName: 'Ancien',
       firstName: 'Nom',
       companyName: 'Ancienne SAS',
@@ -73,6 +73,8 @@ KybDossier _dossier(KybStatus status, {String? reason, bool license = true}) => 
       license4DocPath: license ? 'kyb/u1/license4' : null,
       status: status,
       rejectionReason: reason,
+      claimEstablishmentId: claim,
+      claimResult: claimResult,
     );
 
 void main() {
@@ -96,6 +98,8 @@ void main() {
     required Stream<KybDossier?> Function() dossier,
     UserModel? user,
     bool settle = true,
+    // Un pro sans dossier voit d'abord le choix « récupérer / créer » : sauf test dédié, on passe par « Créer » pour atteindre le formulaire.
+    bool skipChoice = true,
   }) async {
     tester.view.physicalSize = const Size(1000, 3000);
     tester.view.devicePixelRatio = 1;
@@ -118,6 +122,10 @@ void main() {
     ));
     // L'indicateur de chargement tourne sans fin : pas de pumpAndSettle tant que rien n'est chargé.
     settle ? await tester.pumpAndSettle() : await tester.pump();
+    if (settle && skipChoice && find.text('Récupérer mon établissement').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Créer mon établissement'));
+      await tester.pumpAndSettle();
+    }
   }
 
   Finder label(String text) => find.text(text, findRichText: true);
@@ -450,6 +458,154 @@ void main() {
       expect(find.text('Dossier refusé'), findsOneWidget);
       expect(find.text('second motif'), findsOneWidget);
       expect(send(), findsNothing);
+    });
+  });
+
+  group('récupérer mon établissement', () {
+    Future<void> seedFiches() async {
+      await db.collection('establishments').doc('e1').set({'name': 'Le Barav', 'city': 'Paris', 'address': '12 rue de Rivoli', 'postalCode': '75001'});
+      await db.collection('establishments').doc('e2').set({'name': 'Barav Annexe', 'city': 'Lyon', 'ownerUid': 'autre'});
+      await db.collection('establishments').doc('e3').set({'name': 'Cave Durand', 'city': 'Nantes'});
+    }
+
+    testWidgets('sans dossier : le choix d’abord, ni formulaire ni recherche', (tester) async {
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+
+      expect(find.text('Votre établissement'), findsOneWidget);
+      expect(find.text('Récupérer mon établissement'), findsOneWidget);
+      expect(find.text('Créer mon établissement'), findsOneWidget);
+      expect(send(), findsNothing);
+      expect(find.text('Se déconnecter'), findsOneWidget);
+    });
+
+    testWidgets('« Créer mon établissement » : le formulaire habituel, sans fiche demandée', (tester) async {
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+      await tester.tap(find.text('Créer mon établissement'));
+      await tester.pumpAndSettle();
+
+      expect(send(), findsOneWidget);
+      expect(find.text('Établissement à récupérer'), findsNothing);
+    });
+
+    testWidgets('recherche : deux caractères minimum, uniquement les fiches sans propriétaire', (tester) async {
+      await seedFiches();
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+      await tester.tap(find.text('Récupérer mon établissement'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saisissez au moins deux caractères pour lancer la recherche.'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'b');
+      await tester.pumpAndSettle();
+      expect(find.text('Le Barav'), findsNothing);
+
+      await tester.enterText(find.byType(EditableText), 'barav');
+      await tester.pumpAndSettle();
+      expect(find.text('Le Barav'), findsOneWidget);
+      expect(find.text('12 rue de Rivoli, 75001 Paris'), findsOneWidget);
+      expect(find.text('Barav Annexe'), findsNothing, reason: 'fiche déjà gérée par un autre compte');
+      expect(find.text('Cave Durand'), findsNothing);
+    });
+
+    testWidgets('recherche sans résultat : message et « Créer mon établissement » mène au formulaire', (tester) async {
+      await seedFiches();
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+      await tester.tap(find.text('Récupérer mon établissement'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(EditableText), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('Aucun établissement trouvé'), findsOneWidget);
+
+      await tester.tap(find.text('Créer mon établissement'));
+      await tester.pumpAndSettle();
+      expect(send(), findsOneWidget);
+    });
+
+    testWidgets('fiche choisie : rappelée au formulaire, « Changer » ramène à la recherche, l’envoi écrit la demande', (tester) async {
+      await seedFiches();
+      await pump(tester, dossier: () => Stream.value(null), skipChoice: false);
+      await tester.tap(find.text('Récupérer mon établissement'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'barav');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Le Barav'));
+      await tester.pumpAndSettle();
+      expect(find.text('Établissement à récupérer'), findsOneWidget);
+      expect(find.text('Le Barav'), findsOneWidget);
+      expect(send(), findsOneWidget);
+
+      await tester.tap(find.text('Changer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Retrouvez votre établissement'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'barav');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Le Barav'));
+      await tester.pumpAndSettle();
+
+      await fillAndPickRequired(tester);
+      await tester.tap(send());
+      await tester.pumpAndSettle();
+
+      final saved = (await db.collection('kyb').doc('u1').get()).data()!;
+      expect(saved['claimEstablishmentId'], 'e1');
+      expect(saved['kybStatus'], 'PENDING');
+      expect((await db.collection('establishments').doc('e1').get()).data()!.containsKey('ownerUid'), isFalse, reason: 'rien n’est rattaché à la demande');
+    });
+
+    testWidgets('en attente : le nom de la fiche demandée est rappelé', (tester) async {
+      await seedFiches();
+      await pump(tester, dossier: () => Stream.value(_dossier(KybStatus.pending, claim: 'e1')));
+
+      expect(find.text('Dossier en cours d\'examen'), findsOneWidget);
+      expect(find.textContaining('Établissement demandé : Le Barav.'), findsOneWidget);
+    });
+
+    testWidgets('validé avec une fiche demandée : attend le rattachement, puis rend la main une fois fait', (tester) async {
+      final stream = StreamController<KybDossier?>.broadcast();
+      addTearDown(stream.close);
+      await pump(tester, dossier: () => stream.stream, settle: false);
+
+      stream.add(_dossier(KybStatus.approved, claim: 'e1'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Rattachement de votre établissement en cours…'), findsOneWidget);
+      expect(find.text('app ouverte'), findsNothing);
+
+      stream.add(_dossier(KybStatus.approved, claim: 'e1', claimResult: KybClaimResult.attached));
+      await tester.pumpAndSettle();
+      expect(find.text('app ouverte'), findsOneWidget);
+    });
+
+    testWidgets('validé mais fiche déjà prise : message, puis « Créer mon établissement » rend la main', (tester) async {
+      await pump(tester, dossier: () => Stream.value(_dossier(KybStatus.approved, claim: 'e1', claimResult: KybClaimResult.alreadyOwned)), skipChoice: false);
+
+      expect(find.text('Établissement non rattaché'), findsOneWidget);
+      expect(find.textContaining('déjà géré par un autre compte'), findsOneWidget);
+      expect(find.text('app ouverte'), findsNothing);
+
+      await tester.tap(find.text('Créer mon établissement'));
+      await tester.pumpAndSettle();
+      expect(find.text('app ouverte'), findsOneWidget);
+    });
+
+    testWidgets('validé mais fiche disparue : message dédié', (tester) async {
+      await pump(tester, dossier: () => Stream.value(_dossier(KybStatus.approved, claim: 'e1', claimResult: KybClaimResult.notFound)), skipChoice: false);
+
+      expect(find.text('Établissement non rattaché'), findsOneWidget);
+      expect(find.textContaining('n\'existe plus'), findsOneWidget);
+    });
+
+    testWidgets('refusé : la fiche demandée est rappelée à la nouvelle soumission et reste au dossier', (tester) async {
+      await seedFiches();
+      await db.collection('kyb').doc('u1').set({'kybStatus': 'REJECTED', 'claimEstablishmentId': 'e1', 'rejectionReason': 'KBIS illisible'});
+      await pump(tester, dossier: () => Stream.value(_dossier(KybStatus.rejected, reason: 'KBIS illisible', claim: 'e1')));
+      await tester.tap(find.text('Soumettre à nouveau'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Établissement à récupérer'), findsOneWidget);
+      expect(find.text('Le Barav'), findsOneWidget);
+      expect(find.text('Changer'), findsNothing);
     });
   });
 

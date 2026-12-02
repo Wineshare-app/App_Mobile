@@ -25,7 +25,7 @@ class _Storage extends MediaStorage {
 }
 
 /// Les champs que les règles autorisent le pro à écrire, ni plus ni moins.
-const _proKeys = {'lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt'};
+const _proKeys = {'lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt', 'claimEstablishmentId'};
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -45,6 +45,7 @@ void main() {
     bool keepLicense4 = false,
     bool resubmission = false,
     String lastName = '  Dupont ',
+    String? claim,
   }) =>
       repo.submit(
         uid: 'u1',
@@ -54,7 +55,34 @@ void main() {
         newFiles: files ?? {KybDoc.identity: File('/tmp/cni.pdf'), KybDoc.kbis: File('/tmp/kbis.PNG')},
         keepLicense4: keepLicense4,
         resubmission: resubmission,
+        claimEstablishmentId: claim,
       );
+
+  group('récupérer mon établissement', () {
+    test('la fiche demandée est écrite dans le dossier ; sans demande, le champ vaut null', () async {
+      await submit(claim: 'est1');
+      expect((await read('u1'))!['claimEstablishmentId'], 'est1');
+      await db.collection('kyb').doc('u1').delete();
+      await submit();
+      expect((await read('u1'))!['claimEstablishmentId'], isNull);
+    });
+
+    test('claimable : seules les fiches sans propriétaire (champ absent, nul ou vide), triées par nom', () async {
+      await db.collection('establishments').doc('a').set({'name': 'Zeta'});
+      await db.collection('establishments').doc('b').set({'name': 'alpha', 'ownerUid': null});
+      await db.collection('establishments').doc('c').set({'name': 'Prise', 'ownerUid': 'u9'});
+      await db.collection('establishments').doc('d').set({'name': 'Mu', 'ownerUid': ''});
+      await db.collection('establishments').doc('e').set({'name': '   '});
+      final ids = (await repo.claimable()).map((e) => e.id).toList();
+      expect(ids, ['b', 'd', 'a']);
+    });
+
+    test('establishmentName : le nom, ou null pour une fiche absente', () async {
+      await db.collection('establishments').doc('a').set({'name': 'Le Barav'});
+      expect(await repo.establishmentName('a'), 'Le Barav');
+      expect(await repo.establishmentName('absente'), isNull);
+    });
+  });
 
   group('première soumission', () {
     test('envoie les pièces à leurs chemins exacts, avec leur contentType', () async {

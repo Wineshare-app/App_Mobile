@@ -389,7 +389,17 @@ service cloud.firestore {
     function kybPathOk(p, uid, name) { return p == 'kyb/' + uid + '/' + name; }
     function kybText(v, max) { return v is string && v.trim().size() > 0 && v.size() <= max; }
     function kybProFields() {
-      return ['lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt'];
+      return ['lastName', 'firstName', 'companyName', 'identityDocPath', 'kbisDocPath', 'license4DocPath', 'kybStatus', 'submittedAt', 'claimEstablishmentId'];
+    }
+    // « Récupérer mon établissement » : `claimEstablishmentId` (facultatif) désigne une fiche EXISTANTE et SANS propriétaire. Il ne donne
+    // aucun droit : le serveur rattache la fiche seulement quand un administrateur valide le dossier (functions/src/claim). `claimResult`
+    // (refus du rattachement) est écrit par le serveur seul : il n'est pas dans la liste du pro.
+    function kybClaimOk(d) {
+      return d.get('claimEstablishmentId', null) == null
+        || (d.claimEstablishmentId is string && d.claimEstablishmentId.size() > 0 && d.claimEstablishmentId.size() <= 128
+            && !d.claimEstablishmentId.matches('.*/.*')
+            && exists(/databases/$(database)/documents/establishments/$(d.claimEstablishmentId))
+            && get(/databases/$(database)/documents/establishments/$(d.claimEstablishmentId)).data.get('ownerUid', null) in [null, '']);
     }
     // Soumission du titulaire : identité et raison sociale non vides, chemins EXACTS de ses pièces (licence IV facultative), PENDING, heure serveur.
     function kybSubmissionOk(uid) {
@@ -398,6 +408,7 @@ service cloud.firestore {
         && kybPathOk(d.identityDocPath, uid, 'identity')
         && kybPathOk(d.kbisDocPath, uid, 'kbis')
         && (d.get('license4DocPath', null) == null || kybPathOk(d.license4DocPath, uid, 'license4'))
+        && kybClaimOk(d)
         && d.kybStatus == 'PENDING'
         && d.submittedAt == request.time;
     }

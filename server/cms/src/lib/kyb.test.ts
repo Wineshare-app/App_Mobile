@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { KYB_STATUSES, kybDecision, kybDocuments, kybExtension, kybFileName, kybStatusLabel, REJECTION_REASON_MAX } from "./kyb.ts";
+import { KYB_STATUSES, kybClaimResultLabel, kybDecision, kybDocuments, kybExtension, kybFileName, kybStatusLabel, REJECTION_REASON_MAX } from "./kyb.ts";
 
 test("kybDecision : accepter pose APPROVED et efface le motif, même si un motif traîne", () => {
     const approved = { error: null, update: { kybStatus: "APPROVED", rejectionReason: null } };
@@ -74,4 +74,11 @@ test("kybFileName : type inconnu → sans extension ; raison sociale vide ou ill
 test("kybStatusLabel : libellés français des trois statuts, « Inconnu » sinon", () => {
     assert.deepEqual(KYB_STATUSES.map((s) => kybStatusLabel(s.id)), ["En attente", "Validé", "Refusé"]);
     for (const status of [undefined, null, "", "approved", "OTHER"]) assert.equal(kybStatusLabel(status), "Inconnu", String(status));
+});
+
+test("kybClaimResultLabel : le résultat du rattachement, rien tant que le serveur n'a pas écrit", () => {
+    assert.match(kybClaimResultLabel("ATTACHED") ?? "", /rattachée au professionnel/);
+    assert.match(kybClaimResultLabel("ALREADY_OWNED") ?? "", /un autre compte la gérait déjà/);
+    assert.match(kybClaimResultLabel("NOT_FOUND") ?? "", /n'existe plus/);
+    for (const unknown of [undefined, null, "", "AUTRE", 42]) assert.equal(kybClaimResultLabel(unknown), null, String(unknown));
 });

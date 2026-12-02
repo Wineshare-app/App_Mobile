@@ -23,6 +23,35 @@ class KybRepository {
 
   static KybDossier? _read(DocumentSnapshot<Map<String, dynamic>> s) => s.exists ? KybDossier.fromMap(s.data() ?? const {}) : null;
 
+  /// Fiches sans propriétaire, que le pro peut demander à récupérer (« Récupérer mon établissement »). Les fiches se lisent
+  /// sans connexion (règles) ; le filtre sur le propriétaire se fait ici, car Firestore ne sait pas chercher un champ absent.
+  /// [limit] borne la lecture : au-delà, la recherche devra passer par l'index de recherche.
+  Future<List<EstablishmentModel>> claimable({int limit = 1000}) async {
+    final snap = await _db.collection('establishments').limit(limit).get();
+    final out = <EstablishmentModel>[];
+    for (final doc in snap.docs) {
+      try {
+        final e = EstablishmentModel.fromDoc(doc);
+        if ((e.ownerUid ?? '').isEmpty && e.name.trim().isNotEmpty) out.add(e);
+      } catch (_) {
+        // Fiche illisible : ignorée, une seule ne doit pas vider la recherche.
+      }
+    }
+    out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return out;
+  }
+
+  /// Nom de la fiche demandée, `null` si elle est introuvable ou illisible.
+  Future<String?> establishmentName(String id) async {
+    try {
+      final snap = await _db.collection('establishments').doc(id).get();
+      final name = snap.data()?['name'];
+      return name is String && name.trim().isNotEmpty ? name : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Envoie les pièces de [newFiles] (par `put` : sans URL de téléchargement, que les règles refusent au pro), puis
   /// écrit le dossier en `PENDING`. [resubmission] (dossier refusé) = `update`, qui laisse motif et revue intacts ;
   /// sinon `set`. [keepLicense4] : la licence IV déjà envoyée est conservée. Pièce d'identité et KBIS absents de
@@ -35,6 +64,7 @@ class KybRepository {
     required Map<KybDoc, File> newFiles,
     bool keepLicense4 = false,
     bool resubmission = false,
+    String? claimEstablishmentId,
   }) async {
     // Tout est contrôlé avant le premier envoi : jamais de pièce envoyée pour un dossier qui ne sera pas écrit.
     final types = {for (final e in newFiles.entries) e.key: kybContentType(e.value.path)};
@@ -52,6 +82,7 @@ class KybRepository {
       'identityDocPath': kybDocPath(uid, KybDoc.identity),
       'kbisDocPath': kybDocPath(uid, KybDoc.kbis),
       'license4DocPath': newFiles.containsKey(KybDoc.license4) || keepLicense4 ? kybDocPath(uid, KybDoc.license4) : null,
+      'claimEstablishmentId': claimEstablishmentId,
       'kybStatus': KybStatus.pending.wire,
       'submittedAt': FieldValue.serverTimestamp(),
     };

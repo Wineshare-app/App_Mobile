@@ -20,6 +20,9 @@ const USERS = {
   rej: { type: "pro", kyb: "REJECTED" },
   review: { type: "pro", kyb: "PENDING" },
   new: { type: "pro" },
+  claimer: { type: "pro" },
+  claimer2: { type: "pro" },
+  claimer3: { type: "pro" },
   client: { type: "client" },
 };
 const ADMIN = { admin: true };
@@ -52,6 +55,9 @@ before(async () => {
       for (const id of [`promo-${who}`, `promo-del-${who}`]) await setDoc(doc(db, "promotions", id), { title: "Promo", establishmentId: est });
       for (const folder of ["establishments", "events", "promotions", "wines"]) await uploadBytes(ref(st, `${folder}/${est}/existing.jpg`), image(), jpeg);
     }
+    // Fiches pour « Récupérer mon établissement » : une sans propriétaire (champ absent), une dont `ownerUid` est nul.
+    await setDoc(doc(db, "establishments", "est-free"), { name: "Fiche libre", rating: 0, reviewsCount: 0, createdAt: new Date(), updatedAt: new Date() });
+    await setDoc(doc(db, "establishments", "est-null"), { name: "Fiche nulle", ownerUid: null, rating: 0, reviewsCount: 0, createdAt: new Date(), updatedAt: new Date() });
     await setDoc(doc(db, "wines/wine"), { name: "Vin du catalogue", establishmentIds: [], searchCount: 0, createdAt: new Date() });
     await setDoc(doc(db, "events/evt-join"), { title: "Ouvert", establishmentId: "est-ok", free: true, vipCost: 0, registeredCount: 0, capacity: 10, createdAt: new Date() });
     await uploadBytes(ref(st, "kyb/pending/identity"), new TextEncoder().encode("%PDF-1.4 factice"), { contentType: "application/pdf" });
@@ -98,6 +104,32 @@ describe("dossier KYB : création par le titulaire", () => {
   });
   test("création PENDING valide (licence absente)", async () => {
     await assertSucceeds(setDoc(kybOf("new"), submission("new")));
+  });
+  for (const [label, claim] of [
+    ["fiche déjà rattachée à un autre compte", "est-ok"],
+    ["fiche inexistante", "est-fantome"],
+    ["identifiant avec un « / »", "establishments/est-free"],
+    ["identifiant vide", ""],
+    ["identifiant qui n'est pas une chaîne", 42],
+    ["identifiant de plus de 128 caractères", "x".repeat(129)],
+  ]) {
+    test(`création avec une demande de récupération (${label}) : refusé`, async () => {
+      await assertFails(setDoc(kybOf("claimer"), submission("claimer", { claimEstablishmentId: claim })));
+    });
+  }
+  test("création avec un résultat de rattachement écrit par le pro : refusé", async () => {
+    await assertFails(setDoc(kybOf("claimer"), submission("claimer", { claimEstablishmentId: "est-free", claimResult: "OK" })));
+  });
+  test("création avec une demande de récupération d'une fiche sans propriétaire (champ absent ou nul)", async () => {
+    await assertSucceeds(setDoc(kybOf("claimer"), submission("claimer", { claimEstablishmentId: "est-free" })));
+    await assertSucceeds(setDoc(kybOf("claimer2"), submission("claimer2", { claimEstablishmentId: "est-null" })));
+  });
+  test("la demande de récupération ne rattache rien : la fiche reste sans propriétaire", async () => {
+    const d = (await assertSucceeds(getDoc(doc(fs("claimer"), "establishments", "est-free")))).data();
+    if (d.ownerUid != null) throw new Error("fiche rattachée sans validation");
+  });
+  test("une demande de récupération null ou absente reste valide", async () => {
+    await assertSucceeds(setDoc(kybOf("claimer3"), submission("claimer3", { claimEstablishmentId: null })));
   });
   test("PENDING : ni nouvelle soumission, ni validation, ni suppression par le titulaire", async () => {
     await assertFails(updateDoc(kybOf("new"), submission("new", { companyName: "Autre" })));

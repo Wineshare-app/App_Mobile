@@ -23,3 +23,9 @@ final kybDossierProvider = StreamProvider.autoDispose<KybDossier?>((ref) async* 
   }
   yield* ref.watch(kybRepositoryProvider).watch(uid);
 });
+
+/// Fiches sans propriétaire, lues une fois pour la recherche « Récupérer mon établissement » (le filtre par saisie est local).
+final claimableEstablishmentsProvider = FutureProvider.autoDispose<List<EstablishmentModel>>((ref) => ref.watch(kybRepositoryProvider).claimable());
+
+/// Nom de la fiche qu'un dossier demande à récupérer ; `null` si elle est introuvable.
+final claimedEstablishmentNameProvider = FutureProvider.autoDispose.family<String?, String>((ref, id) => ref.watch(kybRepositoryProvider).establishmentName(id));
