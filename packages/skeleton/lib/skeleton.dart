@@ -38,6 +38,7 @@ export 'package:skeleton/view/page/profile/security/change_password_page.dart';
 
 /// Legal information
 export 'package:skeleton/view/page/legal-information/legal_information_page.dart';
+export 'package:skeleton/view/widget/legal_text.dart';
 
 // Parent
 export 'package:skeleton/view/page/logged_user_parent.dart';

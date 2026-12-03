@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:kosmos_auth/controller/auth.dart';
 import 'package:skeleton/controller/tiers_auth_controller.dart';
 import 'package:skeleton/controller/user_controller.dart';
@@ -17,6 +16,7 @@ import 'package:skeleton/view/widget/parent/auth_parent.dart';
 import 'package:ui_kosmos_v4/alert/theme/alert_theme.dart';
 import 'package:ui_kosmos_v4/checkbox/checkbox.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:skeleton/view/widget/legal_text.dart';
 
 class LoginPage extends StatefulHookConsumerWidget {
   final void Function(BuildContext)? onLoginSuccess;
@@ -832,7 +832,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       BuildContext context,
       AuthTemplateThemeData themeData,
       KosmosButtonThemeData buttonThemeData) async {
-    final ScrollController scrollController = ScrollController();
     final future = AppMetadataController.getMetadataConfig();
 
     final rep = await showModalBottomSheet<bool>(
@@ -873,27 +872,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 ),
                 sh(19),
-                SizedBox(
-                  height: formatHeight(430),
-                  child: FutureBuilder<AppMetadataConfig?>(
-                    future: future,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final cgvu = snapshot.data?.cgvu;
-                      return Scrollbar(
-                        controller: scrollController,
-                        child: SingleChildScrollView(
-                          controller: scrollController,
-                          physics: const ClampingScrollPhysics(),
-                          child: HtmlWidget(
-                            cgvu ?? "",
-                            textStyle: themeData.htmlTextStyle,
-                          ),
-                        ),
-                      );
-                    },
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: formatHeight(430)),
+                    child: FutureBuilder<AppMetadataConfig?>(
+                      future: future,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        }
+                        final cgvu = snapshot.data?.cgvu;
+                        return LegalText(cgvu ?? "",
+                            textStyle: themeData.htmlTextStyle);
+                      },
+                    ),
                   ),
                 ),
                 sh(16),

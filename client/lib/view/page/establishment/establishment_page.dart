@@ -13,6 +13,7 @@ import 'package:wineshare/consts/app_consts.dart';
 import 'package:wineshare/controller/ws_tchat_controller.dart';
 import 'package:wineshare/provider/establishment_provider.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
+import 'package:wineshare/util/maps_links.dart';
 import 'package:wineshare/util/require_login.dart';
 import 'package:wineshare/util/stats_recorder.dart';
 import 'package:wineshare/view/page/report/report_page.dart';
@@ -317,7 +318,7 @@ class _Detail extends HookConsumerWidget {
     final destination = _hasPosition ? '${e.lat},${e.lng}' : [e.name, e.address, e.city].where((p) => p.isNotEmpty).join(', ');
     if (destination.isEmpty) return;
     try {
-      final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(destination)}');
+      final uri = directionsUri(destination);
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         stats.record(StatMetric.directions, e.id);
       } else {

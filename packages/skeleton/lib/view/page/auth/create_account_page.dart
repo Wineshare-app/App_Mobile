@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:kosmos_auth/controller/auth.dart';
 import 'package:kosmos_auth/utils/error_handler.dart';
 import 'package:ui_kosmos_v4/alert/theme/alert_theme.dart';
@@ -19,6 +18,7 @@ import 'package:skeleton/controller/tiers_auth_controller.dart';
 import 'package:skeleton/controller/user_controller.dart';
 import 'package:skeleton/skeleton.dart';
 import 'package:skeleton/view/widget/parent/auth_parent.dart';
+import 'package:skeleton/view/widget/legal_text.dart';
 
 class CreateAccountPage extends StatefulHookConsumerWidget {
   const CreateAccountPage({super.key});
@@ -1070,7 +1070,6 @@ class _CreateAccountPageState extends ConsumerState<CreateAccountPage> {
     BuildContext context,
     AuthTemplateThemeData themeData,
   ) async {
-    final ScrollController scrollController = ScrollController();
     final future = AppMetadataController.getMetadataConfig();
     bool cgvuAccepted = false;
 
@@ -1130,64 +1129,54 @@ class _CreateAccountPageState extends ConsumerState<CreateAccountPage> {
                               child: CircularProgressIndicator());
                         }
                         final cgvu = snapshot.data?.cgvu;
-                        return Scrollbar(
-                          controller: scrollController,
-                          child: SingleChildScrollView(
-                            controller: scrollController,
-                            physics: const ClampingScrollPhysics(),
-                            child: Column(
-                              children: [
-                                HtmlWidget(
-                                  cgvu ?? "",
-                                  textStyle: themeData.htmlTextStyle,
-                                ),
-                                if (config?.cgvuAllScrolable ?? false) ...[
-                                  Selector(
-                                    type: CheckboxType.square,
-                                    sideText:
-                                        "utils.accept-cgvu-and-confidentiality"
-                                            .tr(),
-                                    onChanged: (val) {
-                                      newState(
-                                          () => cgvuAccepted = !cgvuAccepted);
-                                    },
-                                    isChecked: cgvuAccepted,
-                                  ),
-                                  sh(33),
-                                  Center(
-                                    child: config?.authentificationConfig
-                                            .cgvuButtonCustom
-                                            ?.call(
-                                          context,
-                                          ref,
-                                          () {
-                                            Navigator.pop(context, true);
-                                          },
-                                        ) ??
-                                        Button(
-                                          text: config?.authentificationConfig
-                                                      .cgvuButtonTitleBuilder ==
-                                                  null
-                                              ? "utils.continue".tr()
-                                              : null,
-                                          height: buttonThemeData.height,
-                                          width: formatWidth(config
-                                                  ?.authentificationConfig
-                                                  .cgvuButtonWidth ??
-                                              170),
-                                          enabled: cgvuAccepted,
-                                          onTap: () {
-                                            Navigator.pop(context, true);
-                                          },
-                                          child: config?.authentificationConfig
-                                              .cgvuButtonTitleBuilder
-                                              ?.call(context, ref),
-                                        ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
+                        return LegalText(
+                          cgvu ?? "",
+                          textStyle: themeData.htmlTextStyle,
+                          footer: [
+                            if (config?.cgvuAllScrolable ?? false) ...[
+                              Selector(
+                                type: CheckboxType.square,
+                                sideText:
+                                    "utils.accept-cgvu-and-confidentiality"
+                                        .tr(),
+                                onChanged: (val) {
+                                  newState(() => cgvuAccepted = !cgvuAccepted);
+                                },
+                                isChecked: cgvuAccepted,
+                              ),
+                              sh(33),
+                              Center(
+                                child: config?.authentificationConfig
+                                        .cgvuButtonCustom
+                                        ?.call(
+                                      context,
+                                      ref,
+                                      () {
+                                        Navigator.pop(context, true);
+                                      },
+                                    ) ??
+                                    Button(
+                                      text: config?.authentificationConfig
+                                                  .cgvuButtonTitleBuilder ==
+                                              null
+                                          ? "utils.continue".tr()
+                                          : null,
+                                      height: buttonThemeData.height,
+                                      width: formatWidth(config
+                                              ?.authentificationConfig
+                                              .cgvuButtonWidth ??
+                                          170),
+                                      enabled: cgvuAccepted,
+                                      onTap: () {
+                                        Navigator.pop(context, true);
+                                      },
+                                      child: config?.authentificationConfig
+                                          .cgvuButtonTitleBuilder
+                                          ?.call(context, ref),
+                                    ),
+                              ),
+                            ],
+                          ],
                         );
                       },
                     ),

@@ -7,9 +7,6 @@ final premiumGatewayProvider = Provider<PremiumGateway>((_) => RevenueCatGateway
 /// Abonnement vu par le SDK, en temps réel. Sans valeur tant que le SDK n'a rien émis (ou n'est pas configuré).
 final premiumInfoProvider = StreamProvider<PremiumInfo>((ref) => ref.watch(premiumGatewayProvider).info);
 
-/// Formules (Fondateur, mensuel, annuel) que le store propose, avec ses prix. Vide = rien à vendre : la page garde
-/// son placeholder « Bientôt disponible ».
+/// Formules (Fondateur, mensuel, annuel) que le store propose, avec ses prix. Vide = rien à vendre : la page l'annonce
+/// et propose de réessayer.
 final premiumPlansProvider = FutureProvider.autoDispose<List<PremiumPlan>>((ref) => ref.watch(premiumGatewayProvider).plans());
-
-/// Cause de l'absence de formule (voir [PremiumGateway.diagnose]), lue seulement quand la page n'a rien à vendre.
-final premiumDiagnosticProvider = FutureProvider.autoDispose<String?>((ref) => ref.watch(premiumGatewayProvider).diagnose());

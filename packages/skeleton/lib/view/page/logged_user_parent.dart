@@ -1,11 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:skeleton/controller/user_controller.dart';
 import 'package:skeleton/skeleton.dart';
 import 'package:ui_kosmos_v4/checkbox/checkbox.dart';
+import 'package:skeleton/view/widget/legal_text.dart';
 
 class LoggedUserAppCorePage extends StatefulHookConsumerWidget {
   const LoggedUserAppCorePage({super.key});
@@ -155,7 +155,6 @@ class _LoggedUserAppCorePageState extends ConsumerState<LoggedUserAppCorePage>
 
   Future<void> _showCguDialog(BuildContext context,
       [AuthTemplateThemeData? theme]) async {
-    final ScrollController scrollController = ScrollController();
     final future = AppMetadataController.getMetadataConfig();
     final themeData = loadThemeData<AuthTemplateThemeData>(
       theme,
@@ -203,27 +202,21 @@ class _LoggedUserAppCorePageState extends ConsumerState<LoggedUserAppCorePage>
                   ),
                 ),
                 sh(19),
-                SizedBox(
-                  height: formatHeight(430),
-                  child: FutureBuilder<AppMetadataConfig?>(
-                    future: future,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final cgvu = snapshot.data?.cgvu;
-                      return Scrollbar(
-                        controller: scrollController,
-                        child: SingleChildScrollView(
-                          controller: scrollController,
-                          physics: const ClampingScrollPhysics(),
-                          child: HtmlWidget(
-                            cgvu ?? "",
-                            textStyle: themeData.htmlTextStyle,
-                          ),
-                        ),
-                      );
-                    },
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: formatHeight(430)),
+                    child: FutureBuilder<AppMetadataConfig?>(
+                      future: future,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        }
+                        final cgvu = snapshot.data?.cgvu;
+                        return LegalText(cgvu ?? "",
+                            textStyle: themeData.htmlTextStyle);
+                      },
+                    ),
                   ),
                 ),
                 sh(16),
