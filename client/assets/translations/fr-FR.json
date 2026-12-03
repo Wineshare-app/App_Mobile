@@ -1103,7 +1103,7 @@
         "legal": "Légal"
       },
       "account-security": "Sécurité du compte",
-      "social-hint": "Si vous êtes connecté avec un compte externe, e-mail et mot de passe se gèrent depuis ce compte.",
+      "social-hint": "Si vous êtes connecté via Google ou Apple, e-mail et mot de passe se gèrent depuis ce compte.",
       "referral": "Parrainage",
       "help": "Centre d'aide et support",
       "share": "Partager l'application",

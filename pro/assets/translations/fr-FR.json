@@ -688,7 +688,7 @@
       "kyb": "Vérification KYB",
       "kyb-approved": "Validé",
       "account-security": "Sécurité du compte",
-      "social-hint": "Si vous êtes connecté avec un compte externe, e-mail et mot de passe se gèrent depuis ce compte.",
+      "social-hint": "Si vous êtes connecté via Google ou Apple, e-mail et mot de passe se gèrent depuis ce compte.",
       "help": "Centre d'aide et support",
       "share": "Partager l'application",
       "share-default": "Découvrez WineShare, le réseau social des passionnés de vin !",

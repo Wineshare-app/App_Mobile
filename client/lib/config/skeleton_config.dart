@@ -25,7 +25,7 @@ SkeletonAppConfig initSkeletonAppConfig() {
     mainRouteInfo: const MaybeLoggedUserAppCoreRoute(),
     authentificationConfig: SkeletonAuthentificationConfig(
       userType: "client",
-      authTiers: Platform.isIOS ? const [AuthTiers.apple] : const [AuthTiers.google],
+      authTiers: Platform.isIOS ? const [AuthTiers.apple, AuthTiers.google] : const [AuthTiers.google],
       canLoginWithPhone: true,
       enableLocalAuth: false,
       registerFirst: true, // affiche « Vous avez déjà un compte ? Connexion » en haut de l'inscription (p. inscription)
