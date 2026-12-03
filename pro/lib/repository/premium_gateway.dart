@@ -99,10 +99,6 @@ abstract class PremiumGateway {
   Future<bool> purchase(PremiumPlan plan);
 
   Future<PremiumInfo> restore();
-
-  /// Pourquoi aucune formule n'est proposée (clé absente, erreur du SDK, offre « Current » absente, packages aux
-  /// mauvais identifiants), en une phrase ; `null` si des formules existent. Affiché sous « Souscrire » pour dépanner.
-  Future<String?> diagnose();
 }
 
 /// Aligne l'identité RevenueCat sur le compte Firebase : `logIn(uid)` à la connexion (y compris quand la session
@@ -177,28 +173,6 @@ class RevenueCatGateway implements PremiumGateway {
   Future<List<PremiumPlan>> plans() async {
     if (!_configured) return const [];
     return premiumPlansOf((await Purchases.getOfferings()).current);
-  }
-
-  @override
-  Future<String?> diagnose() async {
-    if (!_configured) return 'RevenueCat : clé absente de ce build (RC_API_KEY_${Platform.isIOS ? 'IOS' : 'ANDROID'}).';
-    try {
-      final offerings = await Purchases.getOfferings();
-      final current = offerings.current;
-      if (current == null) {
-        final all = offerings.all.keys.join(', ');
-        return 'RevenueCat : aucune offre « Current ».${all.isEmpty ? ' Aucune offre renvoyée par le store.' : ' Offres reçues : $all.'}';
-      }
-      if (current.availablePackages.isEmpty) return "RevenueCat : l'offre « ${current.identifier} » ne contient aucun produit disponible dans le store.";
-      if (premiumPlansOf(current).isNotEmpty) return null;
-      final found = current.availablePackages.map((p) => p.identifier).join(', ');
-      final expected = PremiumPlanKind.values.map((k) => k.packageId).join(', ');
-      return 'RevenueCat : packages reçus ($found) différents de ceux attendus ($expected).';
-    } on PlatformException catch (e) {
-      return 'RevenueCat : ${e.message ?? e.code} (code ${e.code}${e.details == null ? '' : ', ${e.details}'}).';
-    } catch (e) {
-      return 'RevenueCat : $e';
-    }
   }
 
   @override

@@ -143,7 +143,7 @@ void main() {
       'Présence sur la carte et dans la recherche',
       'Les publications des amateurs chez vous affichées sur votre profil',
       'Statistiques complètes : vues du profil, clics vers l’itinéraire et le téléphone, publications des amateurs chez vous',
-      'Souscrire',
+      'Abonnement indisponible pour le moment.',
       'Restaurer un abonnement',
       'Mentions légales',
       'Politique de confidentialité',
@@ -151,52 +151,60 @@ void main() {
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
-    expect(find.textContaining('débités de votre carte de crédit via votre compte store'), findsOneWidget);
+    expect(find.textContaining('débités sur votre compte store'), findsOneWidget);
     // Aucune limite n'existe sur les modifications de profil : la ligne a disparu.
     expect(find.text('Modifications de profil illimitées'), findsNothing);
-    // Sans formule du store, aucun prix n'est inventé (plus de repli « 49 € » en dur).
-    for (final price in ['49 €', '/ mois sans engagement', '39 € HT', '390 € HT']) {
-      expect(find.text(price), findsNothing, reason: price);
-    }
+    // Sans formule du store : aucun prix, aucun bouton d'achat.
+    expect(find.textContaining('€'), findsNothing);
+    expect(find.text('Souscrire'), findsNothing);
+    expect(find.text('Bientôt disponible'), findsNothing);
   });
 
-  for (final button in ['Souscrire', 'Restaurer un abonnement']) {
-    testWidgets('sans clé RevenueCat, « $button » : toast « Bientôt disponible », la page reste ouverte', (tester) async {
-      await _openPremium(tester);
-      await tester.ensureVisible(find.text(button));
-      await tester.tap(find.text(button));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+  testWidgets('sur iOS, la mention nomme le compte Apple', (tester) async {
+    await _openPremium(tester);
 
-      expect(find.text('Bientôt disponible'), findsOneWidget);
-      expect(find.byType(PremiumPage), findsOneWidget);
-      await _flushToast(tester);
-    });
-  }
+    expect(find.textContaining('débités sur votre compte Apple'), findsOneWidget);
+    expect(find.textContaining('compte store'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('sans clé RevenueCat, « Restaurer » annonce l’indisponibilité, la page reste ouverte', (tester) async {
+    await _openPremium(tester);
+    await tester.ensureVisible(find.text('Restaurer un abonnement'));
+    await tester.tap(find.text('Restaurer un abonnement'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Abonnement indisponible pour le moment.'), findsNWidgets(2)); // la page et le toast
+    expect(find.text('Réessayer'), findsNothing);
+    expect(find.byType(PremiumPage), findsOneWidget);
+    await _flushToast(tester);
+  });
 
   group('avec RevenueCat configuré', () {
-    testWidgets('le prix TTC de la ligne mensuelle est celui du store, les prix HT sont fixes', (tester) async {
+    testWidgets('le prix affiché est celui du store, jamais un montant écrit dans l’app', (tester) async {
       await _openPremium(tester, gateway: FakePremiumGateway(storePlans: const [PremiumPlan(PremiumPlanKind.monthly, '47,99 €')]));
 
-      expect(find.text('Soit 47,99 € TTC · sans engagement'), findsOneWidget);
-      expect(find.text('39 € HT'), findsOneWidget);
+      expect(find.text('47,99 €'), findsOneWidget);
       expect(find.text('/ mois'), findsOneWidget);
-      expect(find.text('49 €'), findsNothing);
+      expect(find.text('Sans engagement'), findsOneWidget);
+      // Le HT de la grille reste en petit, sous le montant débité.
+      expect(find.text('39 € HT / mois'), findsOneWidget);
+      expect(tester.widget<Text>(find.text('39 € HT / mois')).style!.fontSize, lessThan(tester.widget<Text>(find.text('47,99 €')).style!.fontSize!));
     });
 
-    testWidgets('le store ne propose rien : « Bientôt disponible », sans prix en dur', (tester) async {
-      await _openPremium(tester, gateway: FakePremiumGateway(storePlans: const []));
+    testWidgets('le store ne propose rien : « Réessayer » relit les formules', (tester) async {
+      final gateway = FakePremiumGateway(storePlans: const []);
+      await _openPremium(tester, gateway: gateway);
 
-      expect(find.text('49 €'), findsNothing);
-      expect(find.text('39 € HT'), findsNothing);
-      expect(find.text('Profil établissement complet : photos, horaires, carte des vins'), findsOneWidget);
-      await tester.ensureVisible(find.text('Souscrire'));
-      await tester.tap(find.text('Souscrire'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Abonnement indisponible pour le moment.'), findsOneWidget);
+      expect(find.textContaining('€'), findsNothing);
+      gateway.storePlans = const [PremiumPlan(PremiumPlanKind.monthly, '46,80 €')];
+      await tester.ensureVisible(find.text('Réessayer'));
+      await tester.tap(find.text('Réessayer'));
+      await tester.pumpAndSettle();
 
-      expect(find.text('Bientôt disponible'), findsOneWidget);
-      await _flushToast(tester);
+      expect(find.text('46,80 €'), findsOneWidget);
+      expect(find.text('Souscrire'), findsOneWidget);
     });
 
     testWidgets('« Souscrire » lance l’achat puis la page passe à « Vous êtes abonné Premium »', (tester) async {
@@ -331,40 +339,35 @@ void main() {
         'Places limitées',
         'Fondateur',
         'Pour les 50 premiers établissements, jusqu’au 31 décembre 2026',
-        '29 € HT',
-        'tarif garanti pendant 12 mois payés',
+        '34,80 €',
+        '29 € HT / mois',
+        'Tarif garanti pendant 12 mois payés',
         'Badge « Établissement fondateur » à vie sur votre profil',
         'Mise en avant au lancement de l’application',
         'Prix garanti 12 mois payés, sans engagement',
         'Devenir fondateur',
         'Tout WineShare, mois par mois',
-        'Soit 46,80 € TTC · sans engagement',
+        '46,80 €',
+        'Sans engagement',
         'Tout WineShare, au meilleur prix',
         '2 mois offerts',
-        '390 € HT',
+        '468,00 €',
         '/ an',
-        'Soit 32,50 € HT par mois',
+        '390 € HT / an, soit 32,50 € HT par mois',
+        '39 € HT / mois',
         '2 mois offerts, un seul paiement par an',
         'Choisir l’annuel',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      // Communs au Fondateur et au Premium : « 29 € HT / mois », « 39 € HT » (barré chez le Fondateur), la mention Premium.
+      // Commun au Fondateur et au Premium mensuel.
       expect(find.text('/ mois'), findsNWidgets(2));
-      expect(find.text('39 € HT'), findsNWidgets(2));
       expect(find.text('Toute l’offre Standard, en illimité'), findsNWidgets(2));
       // Les six avantages de la grille décrivent l'offre Premium : ils sont dans la carte mensuelle.
       expect(find.text('Présence sur la carte et dans la recherche'), findsOneWidget);
 
       final ys = [for (final t in ['Fondateur', 'Tout WineShare, mois par mois', 'Tout WineShare, au meilleur prix']) tester.getTopLeft(find.text(t)).dy];
       expect(ys, orderedEquals([...ys]..sort()));
-    });
-
-    testWidgets('« 39 € HT » du Fondateur est barré, celui du Premium non', (tester) async {
-      await open(tester, all);
-
-      final decorations = [for (final w in tester.widgetList<Text>(find.text('39 € HT'))) w.style?.decoration];
-      expect(decorations, unorderedEquals([TextDecoration.lineThrough, null]));
     });
 
     testWidgets('une formule absente de l’offre n’a pas de carte', (tester) async {
@@ -583,8 +586,7 @@ void main() {
       expect(find.text('Vous êtes abonné Premium'), findsOneWidget);
       expect(find.text('PREMIUM'), findsOneWidget);
       expect(find.text('Profil établissement complet : photos, horaires, carte des vins'), findsOneWidget);
-      expect(find.text('Soit 46,80 € TTC · sans engagement'), findsNothing);
-      expect(find.text('39 € HT'), findsNothing);
+      expect(find.textContaining('€'), findsNothing);
       expect(find.text('Souscrire'), findsNothing);
       expect(find.text('Restaurer un abonnement'), findsOneWidget, reason: 'p-097 : « Restaurer » aussi quand le compte est abonné');
     });

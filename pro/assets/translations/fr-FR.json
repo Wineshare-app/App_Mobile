@@ -688,7 +688,7 @@
       "kyb": "Vérification KYB",
       "kyb-approved": "Validé",
       "account-security": "Sécurité du compte",
-      "social-hint": "Si vous êtes connecté via Google ou Apple, e-mail et mot de passe se gèrent depuis ce compte.",
+      "social-hint": "Si vous êtes connecté avec un compte externe, e-mail et mot de passe se gèrent depuis ce compte.",
       "help": "Centre d'aide et support",
       "share": "Partager l'application",
       "share-default": "Découvrez WineShare, le réseau social des passionnés de vin !",
@@ -818,10 +818,9 @@
           "badge": "Places limitées",
           "title": "Fondateur",
           "subtitle": "Pour les 50 premiers établissements, jusqu’au 31 décembre 2026",
-          "price": "29 € HT",
           "period": "/ mois",
-          "regular-price": "39 € HT",
-          "regular-note": "tarif garanti pendant 12 mois payés",
+          "note": "Tarif garanti pendant 12 mois payés",
+          "ht": "29 € HT / mois",
           "perks": {
             "standard": "Toute l’offre Standard, en illimité",
             "badge": "Badge « Établissement fondateur » à vie sur votre profil",
@@ -832,17 +831,16 @@
         },
         "monthly": {
           "tagline": "Tout WineShare, mois par mois",
-          "price": "39 € HT",
           "period": "/ mois",
-          "ttc": "Soit {} TTC · sans engagement",
+          "note": "Sans engagement",
+          "ht": "39 € HT / mois",
           "cta-trial": "Commencer l’essai"
         },
         "annual": {
           "tagline": "Tout WineShare, au meilleur prix",
           "offer": "2 mois offerts",
-          "price": "390 € HT",
+          "ht": "390 € HT / an, soit 32,50 € HT par mois",
           "period": "/ an",
-          "per-month": "Soit 32,50 € HT par mois",
           "perks": {
             "standard": "Toute l’offre Standard, en illimité",
             "months": "2 mois offerts, un seul paiement par an"
@@ -866,9 +864,11 @@
       "subscribe": "Souscrire",
       "restore": "Restaurer un abonnement",
       "restore-none": "Aucun abonnement à restaurer",
+      "unavailable": "Abonnement indisponible pour le moment.",
+      "retry": "Réessayer",
       "active": "Vous êtes abonné Premium",
       "manage": "Gérer mon abonnement",
-      "legal": "Les abonnements seront débités de votre carte de crédit via votre compte store. Les abonnements seront automatiquement renouvelés sauf annulation dans les 24 heures avant la fin de la période en cours. Vous pouvez annuler à tout moment avec les paramètres de votre compte store. Vous ne pourrez pas annuler l’abonnement en cours pendant la période d’abonnement active.",
+      "legal": "Les abonnements sont débités sur votre compte {}. Ils sont renouvelés automatiquement sauf annulation au moins 24 heures avant la fin de la période en cours. Vous pouvez les gérer et les annuler à tout moment dans les réglages de votre compte {}. Vous ne pourrez pas annuler l’abonnement en cours pendant la période d’abonnement active.",
       "cgvu": "CGVU"
     },
     "stats": {

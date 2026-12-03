@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:ui_kosmos_v4/ui_kosmos_v4.dart';
@@ -20,7 +21,10 @@ void openPremium(BuildContext context) => context.router.root.push(const Premium
 /// - compte abonné (entitlement ou fiche) : « Vous êtes abonné Premium » et le lien de gestion du store ;
 /// - sinon, RevenueCat configuré : une carte par formule de l'offre du store (Fondateur tant qu'elle est ouverte, Premium
 ///   mensuel, Premium annuel), son bouton d'achat, et « Restaurer » ;
-/// - sinon (build sans clé, ou store sans formule) : « Souscrire » et « Restaurer » annoncent seulement « Bientôt disponible ».
+/// - sinon (build sans clé, ou store sans formule) : les avantages, « indisponible pour le moment » et « Réessayer ».
+///
+/// Le montant mis en avant est toujours celui du store (App Store 3.1.2 : le prix débité est le plus visible) ; le HT de la
+/// grille n'est rappelé qu'en petit, dessous, et doit suivre les prix réglés dans les stores.
 class PremiumPage extends ConsumerStatefulWidget {
   const PremiumPage({super.key});
 
@@ -34,8 +38,8 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
   /// Une opération du store est en cours : tous les boutons sont verrouillés.
   bool _busy = false;
 
-  // Build sans clé RevenueCat : aucun achat possible.
-  static void _soon() => EasyLoading.showToast('app.placeholder.title'.tr());
+  // Build sans clé RevenueCat : aucun achat ni restauration possible.
+  static void _unavailable() => EasyLoading.showToast('app.premium.unavailable'.tr());
 
   /// Un achat annulé par l'utilisateur ne lève rien (la passerelle répond `false`) : aucun message. Sinon la
   /// page passe seule à « Vous êtes abonné Premium » (flux du SDK).
@@ -113,25 +117,20 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
                   if (offer?.isLoading ?? false)
                     Padding(padding: EdgeInsets.symmetric(vertical: formatHeight(24)), child: const CircularProgressIndicator(color: WsColor.primary))
                   else if (shown.isEmpty) ...[
-                    // Aucune formule à vendre (build sans clé, ou store vide) : pas de prix, l'achat annonce « Bientôt disponible ».
+                    // Aucune formule à vendre (build sans clé, ou store injoignable ou vide) : ni prix, ni bouton d'achat.
                     _OfferCard(badge: 'app.premium.badge'.tr(), children: _perkRows(_standardPerks)),
                     sh(16),
-                    _primaryButton('app.premium.subscribe'.tr(), _soon),
+                    Text('app.premium.unavailable'.tr(), style: _note, textAlign: TextAlign.center),
                     sh(10),
-                    // Cause réelle de l'absence de formule (clé, erreur RevenueCat, offre ou packages mal nommés).
-                    if (ref.watch(premiumDiagnosticProvider).valueOrNull case final why?)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: formatHeight(10)),
-                        child: SelectableText(why, style: _legal, textAlign: TextAlign.center),
-                      ),
+                    if (live) ...[_primaryButton('app.premium.retry'.tr(), () => ref.invalidate(premiumPlansProvider)), sh(10)],
                   ] else
                     for (final plan in shown) ...[_planCard(plan), sh(16)],
                 ],
                 // Aussi pour un compte abonné (p-097), sous « Gérer » quand il existe.
                 if (premium && manageUrl != null) sh(10),
-                _secondaryButton('app.premium.restore'.tr(), live ? _restore : _soon),
+                _secondaryButton('app.premium.restore'.tr(), live ? _restore : _unavailable),
                 sh(20),
-                Text('app.premium.legal'.tr(), style: _legal, textAlign: TextAlign.center),
+                Text('app.premium.legal'.tr(args: [_account, _account]), style: _legal, textAlign: TextAlign.center),
                 sh(14),
                 Wrap(alignment: WrapAlignment.center, children: [
                   _link(context, 'package.settings.node.link.legal-notice', 'legal-notice'),
@@ -148,6 +147,9 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       ),
     );
   }
+
+  /// Compte débité, nommé « Apple » sur iOS (mention attendue par l'App Store).
+  static String get _account => defaultTargetPlatform == TargetPlatform.iOS ? 'Apple' : 'store';
 
   Widget _primaryButton(String text, FutureOr<void> Function() onTap) => Button(
         text: text,
@@ -181,13 +183,10 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       Text('app.premium.plan.founder.subtitle'.tr(), style: _note),
       sh(12),
       if (trial != null) ...[Text('app.premium.then'.tr(args: [_freeLabel(trial)]), style: WsText.regular(14, color: WsColor.navy)), sh(4)],
-      _priceRow('app.premium.plan.founder.price'.tr(), 'app.premium.plan.founder.period'.tr()),
+      _priceRow(plan.priceString, 'app.premium.plan.founder.period'.tr()),
       sh(4),
-      Row(children: [
-        Text('app.premium.plan.founder.regular-price'.tr(), style: _note.copyWith(decoration: TextDecoration.lineThrough)),
-        sw(8),
-        Flexible(child: Text('app.premium.plan.founder.regular-note'.tr(), style: _note)),
-      ]),
+      Text('app.premium.plan.founder.ht'.tr(), style: _legal),
+      Text('app.premium.plan.founder.note'.tr(), style: _note),
       sh(12),
       ..._perkRows([for (final k in ['standard', 'badge', 'launch', 'price']) 'app.premium.plan.founder.perks.$k'.tr()]),
       _primaryButton('app.premium.plan.founder.cta'.tr(), () => _subscribe(plan)),
@@ -201,9 +200,10 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       Text('app.premium.plan.monthly.tagline'.tr(), style: WsText.bold(18, color: WsColor.navy)),
       sh(12),
       if (trial != null) ...[Text('app.premium.then'.tr(args: [_trialLabel(trial)]), style: WsText.regular(14, color: WsColor.navy)), sh(4)],
-      _priceRow('app.premium.plan.monthly.price'.tr(), 'app.premium.plan.monthly.period'.tr()),
+      _priceRow(plan.priceString, 'app.premium.plan.monthly.period'.tr()),
       sh(4),
-      Text('app.premium.plan.monthly.ttc'.tr(args: [plan.priceString]), style: _note),
+      Text('app.premium.plan.monthly.ht'.tr(), style: _legal),
+      Text('app.premium.plan.monthly.note'.tr(), style: _note),
       sh(12),
       ..._perkRows(_standardPerks),
       _primaryButton(trial != null ? 'app.premium.plan.monthly.cta-trial'.tr() : 'app.premium.subscribe'.tr(), () => _subscribe(plan)),
@@ -217,9 +217,9 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       sh(6),
       Text('app.premium.plan.annual.offer'.tr(), style: WsText.semiBold(13, color: WsColor.badgeGold)),
       sh(12),
-      _priceRow('app.premium.plan.annual.price'.tr(), 'app.premium.plan.annual.period'.tr()),
+      _priceRow(plan.priceString, 'app.premium.plan.annual.period'.tr()),
       sh(4),
-      Text('app.premium.plan.annual.per-month'.tr(), style: _note),
+      Text('app.premium.plan.annual.ht'.tr(), style: _legal),
       sh(12),
       ..._perkRows([
         'app.premium.plan.annual.perks.standard'.tr(),
@@ -263,7 +263,7 @@ TextStyle get _note => WsText.regular(13, color: WsColor.postDescription);
 /// Les six avantages de l'offre Premium (clés `app.premium.perks.*`), dans l'ordre de la grille.
 List<String> get _standardPerks => [for (final k in PremiumPage._perks) 'app.premium.perks.$k'.tr()];
 
-/// Prix HT de la grille (texte fixe fr-FR) et sa période.
+/// Prix du store ([PremiumPlan.priceString]) et sa période.
 Widget _priceRow(String price, String period) => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
       Text(price, style: WsText.bold(36, color: WsColor.navy)),
       sw(6),

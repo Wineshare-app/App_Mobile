@@ -12,6 +12,7 @@ import 'package:wineshare/provider/establishment_provider.dart';
 import 'package:wineshare/provider/events_provider.dart';
 import 'package:wineshare/util/event_dates.dart';
 import 'package:wineshare/util/event_labels.dart';
+import 'package:wineshare/util/maps_links.dart';
 import 'package:wineshare/util/require_login.dart';
 import 'package:wineshare/util/stats_recorder.dart';
 import 'package:wineshare/util/wine_price.dart';
@@ -326,7 +327,7 @@ class _Detail extends HookConsumerWidget {
     if (place.isEmpty) return;
     try {
       if (await launchUrl(
-        Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(place)}'),
+        placeSearchUri(place),
         mode: LaunchMode.externalApplication,
       )) {
         stats.record(StatMetric.directions, event.establishmentId);

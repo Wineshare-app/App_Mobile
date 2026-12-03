@@ -32,8 +32,7 @@ SkeletonAppConfig initSkeletonAppConfig() {
     authentificationConfig: SkeletonAuthentificationConfig(
       userType: "pro",
       authTiers:
-          Platform.isIOS
-              ? const [AuthTiers.apple, AuthTiers.google]
+          Platform.isIOS ? const [AuthTiers.apple]
               : const [AuthTiers.google],
 
       /// `canLoginWithPhone` n'est volontairement PAS déclaré : le défaut `true`

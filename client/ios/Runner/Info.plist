@@ -86,7 +86,6 @@
 		<string>tel</string>
 		<string>mailto</string>
 		<string>sms</string>
-		<string>comgooglemaps</string>
 		<string>baidumap</string>
 		<string>iosamap</string>
 		<string>waze</string>

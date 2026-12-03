@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 import 'dart:math';
 
@@ -274,6 +275,8 @@ abstract class KosmosAuth {
         return Left("package.kosmos-auth.error-internet".tr());
       }
 
+      await _revokeAppleToken();
+
       final res = await FirebaseFunctions.instanceFor(region: region)
           .httpsCallable("deleteAccount")
           .call({"uid": uid});
@@ -285,6 +288,22 @@ abstract class KosmosAuth {
     } catch (e) {
       printExcept(e);
       return Left("package.kosmos-auth.error-default".tr());
+    }
+  }
+
+  /// Compte créé avec « Se connecter avec Apple » : l'App Store demande de révoquer le jeton à la suppression. Apple
+  /// redemande l'identification pour fournir un code d'autorisation neuf. Un refus ou un échec n'empêche pas la
+  /// suppression demandée.
+  static Future<void> _revokeAppleToken() async {
+    if (!Platform.isIOS) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || !user.providerData.any((p) => p.providerId == 'apple.com')) return;
+    try {
+      final credential = await getAppleCredential();
+      if (credential == null) return;
+      await FirebaseAuth.instance.revokeTokenWithAuthorizationCode(credential.authorizationCode);
+    } catch (e) {
+      printExcept(e);
     }
   }
 

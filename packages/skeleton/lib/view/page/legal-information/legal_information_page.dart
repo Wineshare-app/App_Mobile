@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:skeleton/skeleton.dart';
+import 'package:skeleton/view/widget/legal_text.dart';
 
 class LegalInformationPage extends ConsumerStatefulWidget {
   final String info;
@@ -97,17 +97,11 @@ class _LegalInformationPageState extends ConsumerState<LegalInformationPage> {
                         if (content == null) {
                           return Center(child: Text("utils.loading".tr()));
                         }
-                        return SingleChildScrollView(
-                            padding: EdgeInsets.symmetric(
-                                    horizontal: formatWidth(29))
-                                .copyWith(bottom: formatHeight(20)),
-                            physics: const BouncingScrollPhysics(),
-                            primary: true,
-                            child: HtmlWidget(
-                              content,
-                              textStyle: themeAuth.htmlTextStyle,
-                            ),
-                          );
+                        return LegalText(
+                          content,
+                          textStyle: themeAuth.htmlTextStyle,
+                          padding: EdgeInsets.symmetric(horizontal: formatWidth(29)).copyWith(bottom: formatHeight(20) + MediaQuery.paddingOf(context).bottom),
+                        );
                       },
                     ),
                   ),
