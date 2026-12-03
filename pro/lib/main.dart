@@ -8,8 +8,6 @@ import 'package:wineshare_pro/config/settings.config.dart';
 import 'package:wineshare_pro/config/skeleton_config.dart';
 import 'package:wineshare_pro/config/tchat.config.dart';
 import 'package:skeleton/skeleton.dart';
-// `PhoneIsSetGuard` n'est pas exporté par `skeleton.dart` (cf. app_router.dart).
-import 'package:skeleton/guard/phone_is_set_guard.dart';
 
 // import 'package:flutter/foundation.dart'; // App Check : kDebugMode
 import 'package:flutter/material.dart';
@@ -36,7 +34,6 @@ Future<void> main(List<String> args) async {
   final appRouter = AppRouter(
     isNotConnectedGuard: IsNotConnectedGuard(),
     isConnectedGuard: IsConnectedGuard(),
-    phoneIsSetGuard: PhoneIsSetGuard(),
     permissionGuard: PermissionGuard(),
     kybGuard: KybGuard(),
   );

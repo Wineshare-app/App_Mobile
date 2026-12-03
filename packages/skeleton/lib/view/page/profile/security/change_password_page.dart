@@ -108,7 +108,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
             ),
           Positioned.fill(
             child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               primary: true,
               child: Form(
                 key: _formKey,

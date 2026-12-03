@@ -96,7 +96,7 @@ class _ChangePhonePageState extends ConsumerState<ChangePhonePage> {
           Positioned.fill(
             child: SingleChildScrollView(
               primary: true,
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

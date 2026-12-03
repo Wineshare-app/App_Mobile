@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wineshare_pro/main.dart' show initModel;
 import 'package:permissionrequest/guard/permission_guard.dart';
-import 'package:skeleton/guard/phone_is_set_guard.dart';
 import 'package:skeleton/skeleton.dart';
 import 'package:wineshare_pro/controller/establishment_form_controller.dart';
 import 'package:wineshare_pro/provider/auth_session_provider.dart';
@@ -32,12 +31,11 @@ void _loadFr() => Localization.load(
   ),
 );
 
-/// Gardes de l'app : `IsConnectedGuard` et `PermissionGuard` répondent aussitôt, `PhoneIsSetGuard` et `KybGuard`
-/// lisent Firestore (réponse différée, comme sur l'appareil).
+/// Gardes de l'app : `IsConnectedGuard` et `PermissionGuard` répondent aussitôt, `KybGuard` lit Firestore
+/// (réponse différée, comme sur l'appareil).
 class _Pass
     implements
         IsConnectedGuard,
-        PhoneIsSetGuard,
         PermissionGuard,
         KybGuard,
         IsNotConnectedGuard {
@@ -58,7 +56,6 @@ class _TestAppRouter extends AppRouter {
   _TestAppRouter(_Pass fast, _Pass slow)
     : super(
         isConnectedGuard: fast,
-        phoneIsSetGuard: slow,
         permissionGuard: fast,
         kybGuard: slow,
         isNotConnectedGuard: fast,

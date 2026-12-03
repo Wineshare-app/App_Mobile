@@ -21,18 +21,12 @@ import 'package:wineshare_pro/view/page/pro_success_page.dart';
 import 'package:wineshare_pro/view/page/report/report_page.dart';
 import 'package:wineshare_pro/view/page/settings/blocked_users_page.dart';
 import 'package:wineshare_pro/view/page/settings/my_account_page.dart';
+import 'package:wineshare_pro/view/page/settings/phone_number_page.dart';
 import 'package:wineshare_pro/view/page/settings/safe_settings_pages.dart';
 import 'package:wineshare_pro/view/page/wine_list/wine_form_page.dart';
 import 'package:wineshare_pro/view/page/wine_list/wine_import_page.dart';
 import 'package:wineshare_pro/view/page/wine_list/wine_list_tab_page.dart';
 import 'package:wineshare_pro/view/shell/pro_shell_page.dart';
-
-/// Ni `PhoneIsSetGuard` ni `SetPhonePage` ne sont exportés par `skeleton.dart`
-/// (v7.5 / 69bf697a) : imports de chemin direct, à revérifier à chaque montée
-/// de version du package. Le nom de route "set-phone-social" est lui aussi une
-/// chaîne en dur du guard (`phone_is_set_guard.dart:26`).
-import 'package:skeleton/guard/phone_is_set_guard.dart';
-import 'package:skeleton/view/page/auth/set_phone_page.dart';
 
 @MaterialAutoRouter(
   replaceInRouteName: 'Page,Route',
@@ -44,12 +38,13 @@ import 'package:skeleton/view/page/auth/set_phone_page.dart';
 
       /// Ordre significatif, chaque guard redirige sans résoudre le suivant :
       /// 1. connecté (sinon login) ;
-      /// 2. téléphone renseigné — les comptes Google/Apple sont créés avec
-      ///    `phone: null` (`tiers_auth_controller.dart:89`), le Figma le veut
-      ///    obligatoire → `set-phone-social` ;
-      /// 3. permissions déjà demandées, sinon `permission` ;
-      /// 4. dossier KYB `APPROVED`, sinon `kyb` (absent, en attente, refusé ou illisible).
-      guards: [IsConnectedGuard, PhoneIsSetGuard, PermissionGuard, KybGuard],
+      /// 2. permissions déjà demandées, sinon `permission` ;
+      /// 3. dossier KYB `APPROVED`, sinon `kyb` (absent, en attente, refusé ou illisible).
+      /// Le téléphone n'est PAS obligatoire ici (plus de `PhoneIsSetGuard`/`set-phone-social`) : un pro et un
+      /// particulier doivent pouvoir utiliser le même numéro, et Firebase Auth refuse de le lier à deux comptes
+      /// (`linkWithCredential`/`updatePhoneNumber`, contrainte globale au projet, partagé avec l'app `client`).
+      /// Le numéro reste modifiable plus tard, en facultatif, depuis Profil > Paramètres > Sécurité (`ChangePhonePage`).
+      guards: [IsConnectedGuard, PermissionGuard, KybGuard],
       children: [
         /// Chemin NON VIDE obligatoire : avec `path: ""` le shell préfixe-matche
         /// les `replaceNamed` en dur du skeleton (`"profil-completion"`,
@@ -95,7 +90,9 @@ import 'package:skeleton/view/page/auth/set_phone_page.dart';
             /// Security update route
             AutoRoute(path: "security/email", page: ChangeEmailPage),
             AutoRoute(path: "security/password", page: ChangePasswordPage),
-            AutoRoute(path: "security/phone-number", page: ChangePhonePage),
+            /// Pas `ChangePhonePage` du skeleton (OTP + lien Firebase Auth, partagée avec l'app `client`) :
+            /// `PhoneNumberPage`, propre au pro, en facultatif et jamais vérifié (voir le commentaire du guard plus haut).
+            AutoRoute(path: "security/phone-number", page: PhoneNumberPage),
 
             AutoRoute(path: "blocked-users", page: BlockedUsersPage),
           ],
@@ -131,7 +128,6 @@ import 'package:skeleton/view/page/auth/set_phone_page.dart';
     /// et sans guard (chacun des deux guards ci-dessus n'agit que connecté,
     /// un `IsConnectedGuard` ici créerait une boucle).
     AutoRoute(path: "permission", page: PermissionsPage),
-    AutoRoute(path: "set-phone-social", page: SetPhonePage),
 
     /// Vérification KYB : cible de `KybGuard`, racine et SANS garde (comme `permission`) — elle est précisément
     /// l'endroit où l'on attend d'être `APPROVED`, un garde ici bouclerait.

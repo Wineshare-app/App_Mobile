@@ -66,7 +66,7 @@ class _SetPhonePageState extends ConsumerState<SetPhonePage> {
           Positioned.fill(
             child: SingleChildScrollView(
               primary: true,
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -82,7 +82,7 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
             ),
           Positioned.fill(
             child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               primary: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
