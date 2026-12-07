@@ -263,7 +263,13 @@ service cloud.firestore {
       // Plafond de 20000 unités UTF-16 ici ; l'app borne le champ à 2000 graphèmes.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['authorId', 'establishmentId', 'author', 'establishment', 'wineId', 'wineName', 'rating',
-                                                 'description', 'media', 'createdAt', 'likeCount', 'replyCount', 'shareCount', 'status'])
+                                                 'description', 'media', 'createdAt', 'likeCount', 'replyCount', 'shareCount', 'status', 'salonId'])
+        // Salon identifié à la place d'un établissement : il doit exister, et ni note ni statistique d'établissement n'en découlent.
+        && (request.resource.data.get('salonId', null) == null
+            || (request.resource.data.salonId is string
+                && request.resource.data.establishmentId == ''
+                && request.resource.data.establishment.id == request.resource.data.salonId
+                && exists(/databases/$(database)/documents/salons/$(request.resource.data.salonId))))
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.author.id == request.auth.uid
         && request.resource.data.status == 'published'
@@ -593,6 +599,12 @@ service cloud.firestore {
     function promoFields() {
       return ['title', 'description', 'image', 'startAt', 'validUntil', 'discountType', 'discountValue', 'minPurchase',
               'badge', 'validityLabel'];
+    }
+
+    // Salons : tenus par le back-office seul. Les apps ne lisent que les fiches publiées (la requête porte le filtre `visible`).
+    match /salons/{salonId} {
+      allow read: if resource.data.visible == true || isAdmin();
+      allow write: if isAdmin();
     }
 
     match /events/{eventId} {

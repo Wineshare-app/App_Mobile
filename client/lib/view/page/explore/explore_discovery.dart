@@ -2,6 +2,7 @@ import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:wineshare/view/widget/salon_widgets.dart';
 import 'package:wineshare/provider/explore_provider.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 import 'package:wineshare/util/explore_labels.dart';
@@ -63,7 +64,7 @@ class ExploreDiscoveryView extends HookConsumerWidget {
                 for (final p in tastings)
                   ExploreTastingCard(
                     post: p,
-                    onTap: p.establishmentId.isEmpty ? null : () => context.router.root.push(EstablishmentRoute(id: p.establishmentId)),
+                    onTap: p.salonId != null ? () => openSalon(context, ref, p.salonId!) : p.establishmentId.isEmpty ? null : () => context.router.root.push(EstablishmentRoute(id: p.establishmentId)),
                   ),
               ],
             ),

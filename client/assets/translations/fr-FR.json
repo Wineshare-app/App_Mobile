@@ -595,6 +595,21 @@
     "none-zoom": "Sans zoom"
   },
   "app": {
+    "salons": {
+      "tag": "Salon",
+      "status": {
+        "upcoming": "Prochainement",
+        "ongoing": "En cours",
+        "past": "Terminé"
+      },
+      "free": "Entrée gratuite",
+      "price": "Entrée : {price} €",
+      "exhibitors": "Exposants",
+      "tickets": "Billetterie",
+      "unavailable": "Ce salon n’est plus disponible.",
+      "pick": "Je suis à un salon",
+      "pick-title": "Choisir un salon"
+    },
     "auth": {
       "create-account": {
         "title-1": "Créez",

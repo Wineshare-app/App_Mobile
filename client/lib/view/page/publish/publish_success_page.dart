@@ -29,6 +29,27 @@ class PublishSuccessPage extends HookConsumerWidget {
       }
     }
 
+    // La note d'expérience porte sur un établissement : rien à noter pour un salon.
+    if (post.salonId != null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) backToShell(context);
+        },
+        child: Scaffold(
+          backgroundColor: WsColor.feedBackground,
+          body: SafeArea(
+            child: WsEmptyState(
+              icon: WsGlyphs.calendar,
+              title: 'app.publish.success.title'.tr(),
+              message: 'app.publish.success.message'.tr(),
+              actionLabel: 'app.publish.success.later'.tr(),
+              onAction: () => backToShell(context),
+            ),
+          ),
+        ),
+      );
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

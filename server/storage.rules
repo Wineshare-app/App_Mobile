@@ -101,6 +101,12 @@ service firebase.storage {
     // ───────────────────────── Back-office : articles du blog ─────────────────────────
 
     // articles/{fichier} et articles/authors/{fichier} : images des articles, envoyées depuis le back-office par un administrateur.
+    // Photos des salons : back-office seul (les apps les lisent par leur URL de téléchargement).
+    match /salons/{file=**} {
+      allow get, delete: if isAdmin();
+      allow create, update: if isAdmin() && isImage();
+    }
+
     match /articles/{file=**} {
       allow get, delete: if isAdmin();
       allow create, update: if isAdmin() && isImage();

@@ -3,6 +3,7 @@ import 'package:core_kosmos/core_kosmos.dart';
 import 'package:flutter/foundation.dart';
 import 'package:wineshare/provider/establishment_provider.dart';
 import 'package:wineshare/provider/feed_provider.dart';
+import 'package:wineshare/provider/salon_provider.dart';
 
 final eventRepositoryProvider = Provider((_) => EventRepository());
 
@@ -142,6 +143,22 @@ final filteredEventsProvider = Provider.autoDispose<List<EventModel>>((ref) {
       });
   }
   return list;
+});
+
+/// Salons affichés dans l'onglet « Tous » : chip « Salon » ou aucune, recherche et jour. Un filtre propre aux évènements
+/// (partenaires, places) les écarte.
+final filteredSalonsProvider = Provider.autoDispose<List<SalonModel>>((ref) {
+  final all = ref.watch(salonsProvider).valueOrNull ?? const <SalonModel>[];
+  final f = ref.watch(eventFiltersProvider);
+  if ((f.category != null && f.category != EventCategory.salon) || f.partnersOnly || f.withSeatsOnly) return const [];
+  final words = normalize(f.query.trim()).split(' ').where((w) => w.isNotEmpty);
+  DateTime date(DateTime d) => DateTime(d.year, d.month, d.day);
+  return all.where((s) {
+    if (f.freeOnly && s.price != 0) return false;
+    if (f.day != null && (date(f.day!).isBefore(date(s.startAt)) || date(f.day!).isAfter(date(s.endAt)))) return false;
+    final haystack = normalize('${s.name} ${s.city} ${s.address} salon');
+    return words.every(haystack.contains);
+  }).toList();
 });
 
 /// Onglet « Mes réservations », scindé en « À venir » / « Passés ».
