@@ -117,7 +117,7 @@ test("l'analyse trouve toutes les fonctions et les lectures connues (garde non v
   const all = endpoints();
   assert.ok(all.length >= 40, `seulement ${all.length} fonctions trouvées`);
   const byName = new Map(all.map((e) => [e.name, e]));
-  assert.ok(byName.get("revenueCatWebhook")?.read.has("REVENUECAT_WEBHOOK_AUTH"));
+  assert.ok(byName.get("stripeWebhook")?.read.has("STRIPE_WEBHOOK_SECRET"));
   assert.ok(byName.get("muxWebhook")?.read.has("MUX_WEBHOOK_SECRET"));
   assert.ok(byName.get("onWriteWineSearch")?.read.has("ALGOLIA_ADMIN_KEY"));
   assert.ok(byName.get("onCreatePostVideo")?.read.has("MUX_TOKEN_ID"));

@@ -2,7 +2,6 @@ import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kosmos_v4/ui_kosmos_v4.dart';
-import 'package:wineshare_pro/view/page/premium_page.dart';
 
 /// Modales des évènements et des promotions (p-084, p-085, p-091, p-092, p-106, p-107), textes
 /// COMPLETS : le serveur notifie et recrédite (spec cycle de vie §1), la promesse est tenue.
@@ -45,13 +44,13 @@ Future<bool> confirmLeaveForm(BuildContext context) => showWsConfirmDialog(
       destructive: true,
     );
 
-/// « Abonnement requis » (p-091 / p-092) : couronne dorée, offre en gras doré, boutons empilés.
-/// « Voir l'offre Premium » ouvre p-097.
+/// « Compte Premium requis » (p-091 / p-092) : couronne dorée, offre en gras doré, un seul bouton « Fermer ». Aucun lien
+/// vers un achat : l'abonnement se souscrit sur le site.
 /// [messageKey], une clé de traduction, remplace le motif évènements / promotions (galerie, réponse aux avis) : [events]
-/// est alors ignoré. Le message finit par « passer à l'abonnement » ; le nom de l'offre est ajouté en gras.
+/// est alors ignoré. Le message finit par « réservé aux comptes » ; le nom de l'offre est ajouté en gras.
 Future<void> showPremiumRequired(BuildContext context, {bool events = true, String? messageKey}) async {
   final message = (messageKey ?? (events ? 'app.events.premium.events' : 'app.events.premium.promotions')).tr();
-  final seeOffer = await showDialog<bool>(
+  await showDialog<void>(
     context: context,
     barrierColor: WsColor.overlay,
     builder: (ctx) => Dialog(
@@ -80,17 +79,9 @@ Future<void> showPremiumRequired(BuildContext context, {bool events = true, Stri
           ),
           sh(24),
           Button(
-            text: 'app.events.premium.see-offer'.tr(),
+            text: 'utils.close'.tr(),
             themeName: UiThemeKeys.buttonPrimary,
-            onTap: () => Navigator.of(ctx).pop(true),
-            height: formatHeight(48),
-            width: double.infinity,
-          ),
-          sh(12),
-          Button(
-            text: 'utils.cancel'.tr(),
-            themeName: UiThemeKeys.buttonSecondary,
-            onTap: () => Navigator.of(ctx).pop(false),
+            onTap: () => Navigator.of(ctx).pop(),
             height: formatHeight(48),
             width: double.infinity,
           ),
@@ -98,5 +89,4 @@ Future<void> showPremiumRequired(BuildContext context, {bool events = true, Stri
       ),
     ),
   );
-  if (seeOffer == true && context.mounted) openPremium(context);
 }

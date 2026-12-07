@@ -105,7 +105,7 @@ test("cas réel : { uid, code } et les identifiants utiles au débogage sortent 
     `[muxWebhook] video.asset.ready 3f0c8a5e-1b2d-4c6f-9a7b-0d1e2f3a4b5c : post ${DOC_ID} mis à jour`,
     `[Error] muxWebhook evt : asset 01itgOBvgjAbES7Inwvu4kEBtsQ44HFL4AbCdEfGhIjK du post ${DOC_ID} en échec : input`,
     `[quota] posts/${DOC_ID} supprimé : fiche ${DOC_ID} non Premium au-delà de la limite gratuite`,
-    "[revenueCatWebhook] refusé : en-tête Authorization incorrect ou secret non configuré",
+    "[stripeWebhook] refusé : signature incorrecte ou secret non configuré",
     "[Error] onWriteUserSearch : wineshare_users/u1 : ApiError 403: Invalid Application-ID or API key",
     "Can't send notification because all user assign don't have a token",
     "    at /workspace/node_modules/@google-cloud/firestore/build/src/reference.js:12:3",

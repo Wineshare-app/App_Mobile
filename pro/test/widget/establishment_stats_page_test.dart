@@ -15,7 +15,6 @@ import 'package:wineshare_pro/provider/establishment_provider.dart';
 import 'package:wineshare_pro/provider/reviews_provider.dart';
 import 'package:wineshare_pro/provider/stats_provider.dart';
 import 'package:wineshare_pro/repository/stats_repository.dart';
-import 'package:wineshare_pro/routes/app_router.gr.dart';
 import 'package:wineshare_pro/view/page/establishment/establishment_stats_page.dart';
 import 'package:wineshare_pro/view/widget/quota_banner.dart';
 import 'package:wineshare_pro/view/widget/stats_cards.dart';
@@ -175,15 +174,12 @@ void main() {
       expect(find.text('MER'), findsNothing);
     });
 
-    testWidgets('un seul bloc verrouillé « Statistiques complètes » ouvre la page d\'abonnement', (tester) async {
+    testWidgets('un seul bloc verrouillé « Statistiques complètes »', (tester) async {
       final spy = SpyRouter();
       await _pump(tester, await _host(docs: _week, premium: false, router: spy));
       expect(find.byType(QuotaBanner), findsOneWidget);
       expect(find.textContaining('Statistiques complètes', findRichText: true), findsOneWidget);
-      expect(find.textContaining('Passez à l’offre Premium', findRichText: true), findsOneWidget);
-
-      await tester.tap(find.byType(QuotaBanner));
-      expect(spy.pushed, [isA<PremiumRoute>()]);
+      expect(find.textContaining('compte Premium', findRichText: true), findsOneWidget);
     });
 
     testWidgets('la période reste sélectionnable', (tester) async {

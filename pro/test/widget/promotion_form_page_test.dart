@@ -123,7 +123,7 @@ void main() {
     await _pump(tester, await _host());
 
     expect(find.text('Créer une promotion'), findsOneWidget);
-    expect(find.text('Abonnement requis'), findsNothing);
+    expect(find.text('Compte Premium requis'), findsNothing);
     for (final chip in ['Pourcentage', 'Montant fixe', '2 + 1 offert']) {
       expect(find.widgetWithText(WsChip, chip), findsOneWidget);
     }
@@ -162,20 +162,20 @@ void main() {
     expect(_footerEnabled(tester, 'Publier la promotion'), isFalse);
   });
 
-  testWidgets('quota atteint : « Abonnement requis » posée sur la création, « Annuler » la ferme', (tester) async {
+  testWidgets('quota atteint : « Compte Premium requis » posée sur la création, « Fermer » la ferme', (tester) async {
     final router = _TestRouter();
     await _pump(tester, await _host(promotions: 3, router: router));
     router.push(PromotionFormRoute());
     await tester.pumpAndSettle();
 
     expect(find.byType(PromotionFormPage), findsOneWidget);
-    expect(find.text('Abonnement requis'), findsOneWidget);
-    expect(find.text('Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, vous devez passer à l’abonnement Premium.', findRichText: true),
+    expect(find.text('Compte Premium requis'), findsOneWidget);
+    expect(find.text('Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, il faut un compte Premium.', findRichText: true),
         findsOneWidget);
 
-    await tester.tap(find.text('Annuler'));
+    await tester.tap(find.text('Fermer'));
     await tester.pumpAndSettle();
-    expect(find.text('Abonnement requis'), findsNothing);
+    expect(find.text('Compte Premium requis'), findsNothing);
     expect(find.byType(PromotionFormPage), findsNothing);
   });
 
@@ -186,14 +186,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PromotionFormPage), findsOneWidget);
-    expect(find.text('Abonnement requis'), findsNothing);
+    expect(find.text('Compte Premium requis'), findsNothing);
   });
 
   testWidgets('quota illisible : le formulaire reste ouvert, sans erreur', (tester) async {
     await _pump(tester, await _host(repo: _OfflineRepo()));
 
     expect(find.text('Créer une promotion'), findsOneWidget);
-    expect(find.text('Abonnement requis'), findsNothing);
+    expect(find.text('Compte Premium requis'), findsNothing);
   });
 
   testWidgets('modification : préremplie, jamais de modale de quota', (tester) async {
@@ -207,7 +207,7 @@ void main() {
     // Dates affichées AVEC l'année : `DateTimeField` relit le texte, sans année la date tombait en 1970.
     expect(find.text('01/06/30'), findsOneWidget);
     expect(find.text('15/07/30'), findsOneWidget);
-    expect(find.text('Abonnement requis'), findsNothing);
+    expect(find.text('Compte Premium requis'), findsNothing);
     expect(_footerEnabled(tester, 'Modifier la promotion'), isTrue);
   });
 

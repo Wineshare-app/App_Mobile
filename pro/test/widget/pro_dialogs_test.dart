@@ -20,7 +20,7 @@ void _loadFr() => Localization.load(
     );
 
 /// Un bouton « ouvrir » qui lance [open] et range son résultat dans [result].
-/// `Button` (ui_kosmos) exige un ProviderScope ; le toast de « Voir l'offre » exige l'overlay EasyLoading.
+/// `Button` (ui_kosmos) exige un ProviderScope .
 Widget _host(Future<Object?> Function(BuildContext) open, List<Object?> result) => ProviderScope(
       child: MaterialApp(
         builder: EasyLoading.init(),
@@ -79,44 +79,41 @@ void main() {
     expect(find.textContaining('seront recrédités si nécessaire'), findsOneWidget);
   });
 
-  testWidgets('abonnement requis, évènements', (tester) async {
+  testWidgets('compte Premium requis, évènements', (tester) async {
     final result = <Object?>[];
     await _open(tester, (ctx) => showPremiumRequired(ctx, events: true), result);
-    expect(find.text('Abonnement requis'), findsOneWidget);
-    expect(find.text('Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, vous devez passer à l’abonnement Premium.', findRichText: true),
+    expect(find.text('Compte Premium requis'), findsOneWidget);
+    expect(find.text('Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, il faut un compte Premium.', findRichText: true),
         findsOneWidget);
-    expect(find.text('Voir l’offre Premium'), findsOneWidget);
-    // Boutons empilés (p-091) : « Voir l'offre » au-dessus d'« Annuler », même largeur.
-    final see = tester.getRect(find.ancestor(of: find.text('Voir l’offre Premium'), matching: find.byType(Button)));
-    final cancel = tester.getRect(find.ancestor(of: find.text('Annuler'), matching: find.byType(Button)));
-    expect(see.bottom, lessThan(cancel.top));
-    expect(see.width, cancel.width);
+    // Aucun lien vers un achat : l'abonnement se souscrit sur le site. Un seul bouton, « Fermer ».
+    expect(find.text('Voir l’offre Premium'), findsNothing);
+    expect(find.byType(Button), findsOneWidget);
 
-    await tester.tap(find.text('Annuler'));
+    await tester.tap(find.text('Fermer'));
     await tester.pumpAndSettle();
-    expect(find.text('Abonnement requis'), findsNothing);
+    expect(find.text('Compte Premium requis'), findsNothing);
     expect(result, hasLength(1));
   });
 
-  testWidgets('abonnement requis, promotions', (tester) async {
+  testWidgets('compte Premium requis, promotions', (tester) async {
     await _open(tester, (ctx) => showPremiumRequired(ctx, events: false), []);
-    expect(find.text('Abonnement requis'), findsOneWidget);
-    expect(find.text('Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, vous devez passer à l’abonnement Premium.', findRichText: true),
+    expect(find.text('Compte Premium requis'), findsOneWidget);
+    expect(find.text('Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, il faut un compte Premium.', findRichText: true),
         findsOneWidget);
   });
 
-  testWidgets('abonnement requis, photos de la galerie', (tester) async {
+  testWidgets('compte Premium requis, photos de la galerie', (tester) async {
     await _open(tester, (ctx) => showPremiumRequired(ctx, messageKey: 'app.events.premium.photos'), []);
-    expect(find.text('Abonnement requis'), findsOneWidget);
-    expect(find.text('Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, vous devez passer à l’abonnement Premium.', findRichText: true),
+    expect(find.text('Compte Premium requis'), findsOneWidget);
+    expect(find.text('Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, il faut un compte Premium.', findRichText: true),
         findsOneWidget);
-    expect(find.text('Voir l’offre Premium'), findsOneWidget);
+    expect(find.text('Voir l’offre Premium'), findsNothing);
   });
 
-  testWidgets('abonnement requis, réponse aux avis', (tester) async {
+  testWidgets('compte Premium requis, réponse aux avis', (tester) async {
     await _open(tester, (ctx) => showPremiumRequired(ctx, messageKey: 'app.events.premium.reviews'), []);
-    expect(find.text('Abonnement requis'), findsOneWidget);
-    expect(find.text('Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, vous devez passer à l’abonnement Premium.', findRichText: true),
+    expect(find.text('Compte Premium requis'), findsOneWidget);
+    expect(find.text('Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, il faut un compte Premium.', findRichText: true),
         findsOneWidget);
   });
 }

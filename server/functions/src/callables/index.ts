@@ -1,5 +1,5 @@
 import { onCall } from "firebase-functions/v2/https";
-import { MAILER_SECRET_PARAMS } from "../config/secrets";
+import { MAILER_SECRET_PARAMS, STRIPE_SECRET_PARAMS } from "../config/secrets";
 import { callableAdapter } from "../runtime/v2";
 import { denyAll, isAdminCaller, ownerCallableAdapter, ownsEmailAccount, ownsUid } from "../runtime/owner_guard";
 import { limitCallable } from "../runtime/rate_limit";
@@ -53,3 +53,7 @@ export const leaveEvent = onCall(limitCallable("leaveEvent", callableAdapter("ca
 /// Back-office : créer le compte d'un professionnel pour sa fiche, ou lui renvoyer son invitation (réservé aux administrateurs, claim `admin` strictement `true`) ///
 // Envoie l'e-mail d'accès (adresse + lien pour choisir son mot de passe) : elle monte donc les secrets du mailer.
 export const createProAccount = onCall({ secrets: MAILER_SECRET_PARAMS }, limitCallable("createProAccount", ownerCallableAdapter("callables/admin/create_pro_account", isAdminCaller, "Action réservée aux administrateurs.")));
+
+/// Abonnement Premium, souscrit sur le site (réponse { url }) ///
+export const createCheckoutSession = onCall({ secrets: STRIPE_SECRET_PARAMS }, limitCallable("createCheckoutSession", callableAdapter("callables/billing/create_checkout_session")));
+export const createPortalSession = onCall({ secrets: STRIPE_SECRET_PARAMS }, limitCallable("createPortalSession", callableAdapter("callables/billing/create_portal_session")));

@@ -3,8 +3,8 @@ import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:wineshare_pro/provider/founder_provider.dart' show founderStatusProvider;
-import 'package:wineshare_pro/provider/premium_provider.dart';
+import 'package:wineshare_pro/provider/founder_provider.dart' show founderRepositoryProvider, founderStatusProvider;
+import 'package:wineshare_pro/provider/notification_provider.dart' show myUidProvider;
 import 'package:wineshare_pro/provider/wine_list_provider.dart' show wineListRepositoryProvider;
 import 'package:wineshare_pro/repository/address_locator.dart';
 import 'package:wineshare_pro/repository/address_suggester.dart';
@@ -25,12 +25,17 @@ final myEstablishmentProvider = FutureProvider.autoDispose<EstablishmentModel?>(
   return ref.watch(establishmentRepositoryProvider).byOwner(uid);
 });
 
-/// Le compte est Premium si le SDK le dit (entitlement `premium` actif, temps réel) OU si sa fiche le dit
-/// (`premium`, écrit par le serveur) : le OU évite un faux « non Premium » pendant le délai du webhook.
-/// `autoDispose` comme la fiche : elle ne doit pas survivre au compte qui l'a lue.
-final isPremiumProvider = Provider.autoDispose<bool>((ref) {
-  final sdk = ref.watch(premiumInfoProvider).valueOrNull?.active ?? false;
-  return sdk || (ref.watch(myEstablishmentProvider).valueOrNull?.premium ?? false);
+/// Le compte est Premium si sa fiche le dit (`premium`, écrit par le serveur). L'abonnement se souscrit sur le site, hors
+/// de l'app : il est rattaché à l'adresse e-mail du compte, et l'app ne fait que lire cet état.
+/// Lu EN DIRECT ([premiumStatusProvider]) : un paiement sur le site prend effet sans relancer l'app. Tant que le flux n'a
+/// rien dit (chargement, hors connexion), la fiche déjà lue fait foi.
+final isPremiumProvider = Provider.autoDispose<bool>(
+    (ref) => ref.watch(premiumStatusProvider).valueOrNull ?? ref.watch(myEstablishmentProvider).valueOrNull?.premium ?? false);
+
+final premiumStatusProvider = StreamProvider.autoDispose<bool>((ref) {
+  final uid = ref.watch(myUidProvider);
+  if (uid == null) return const Stream.empty();
+  return ref.watch(founderRepositoryProvider).watchIsPremium(uid);
 });
 
 /// La fiche du compte est une fiche fondateur (`founder`, écrit par le serveur), EN DIRECT : [founderStatusProvider], pas

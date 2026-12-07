@@ -152,11 +152,9 @@ void main() {
       await tester.pumpWidget(_host(Column(children: [QuotaBanner.events(), QuotaBanner.promotions()])));
       // La coquille de p-083 (« autant de promotion » dans le bandeau des ÉVÈNEMENTS) n'est pas
       // reprise : chacun annonce ce qu'il limite.
-      expect(find.textContaining("autant d’évènements"), findsOneWidget);
-      expect(find.textContaining('autant de promotions'), findsOneWidget);
       expect(find.textContaining("Création d'évènement limitée à 3."), findsOneWidget);
       expect(find.textContaining('Création de promotion limitée à 3.'), findsOneWidget);
-      expect(find.textContaining('Passez à l’offre Premium'), findsNWidgets(2));
+      expect(find.textContaining('compte Premium'), findsNWidgets(2));
     });
   });
 }

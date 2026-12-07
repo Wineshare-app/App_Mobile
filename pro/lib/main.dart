@@ -1,6 +1,5 @@
 import 'package:commun/commun.dart';
 // import 'package:firebase_app_check/firebase_app_check.dart'; // App Check : voir excuteAfterFirebaseInitialized
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:kosmos_chat/kosmos_chat.dart';
 import 'package:wineshare_pro/config/notifications.config.dart';
 import 'package:wineshare_pro/config/permission_config.dart';
@@ -16,7 +15,6 @@ import 'package:permissionrequest/permissons_package.dart';
 
 import 'config/maintenance_gate.dart';
 import 'config/theme.dart';
-import 'repository/premium_gateway.dart';
 import 'routes/app_router.gr.dart';
 import 'routes/kyb_guard.dart';
 
@@ -46,11 +44,6 @@ Future<void> main(List<String> args) async {
       // Charge app_config/metadata : CGVU de la feuille d'acceptation et
       // checklist de robustesse du mot de passe. Sans lui l'inscription bloque.
       await AppMetadataController.stockMetadataForApp();
-      // RevenueCat : éteint sans clé (`--dart-define=RC_API_KEY_ANDROID` / `RC_API_KEY_IOS`). L'identité suit le
-      // compte Firebase (connexion, session restaurée, déconnexion, suppression) : un seul abonnement au flux.
-      final auth = FirebaseAuth.instance;
-      await RevenueCatGateway.instance.configure(uid: auth.currentUser?.uid);
-      syncPremiumIdentity(auth.authStateChanges().map((u) => u?.uid), RevenueCatGateway.instance);
       MaintenanceGate.start(appRouter);
     },
   );

@@ -14,7 +14,6 @@ import 'package:wineshare_pro/provider/establishment_provider.dart';
 import 'package:wineshare_pro/provider/kyb_provider.dart';
 import 'package:wineshare_pro/util/account_actions.dart';
 import 'package:wineshare_pro/util/push_switch.dart';
-import 'package:wineshare_pro/view/page/premium_page.dart';
 
 // =============================================================================
 // SIGN-IN TYPE DETECTION
@@ -147,10 +146,6 @@ class SettingsBillingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final subscription = _cell(tag: "subscription", title: 'app.settings.subscription'.tr(), icon: WsGlyphs.crown, type: CelluleType.none, onTap: (ctx, _) {
-      openPremium(ctx);
-      return null;
-    });
     // Sans action : le dossier se suit sur la page `kyb`, que la garde ouvre tant qu'il n'est pas `APPROVED`. Dossier en
     // cours de lecture (`isLoading`, y compris le rechargement qui garde la valeur d'un autre compte) : pas de pastille.
     final dossier = ref.watch(kybDossierProvider);
@@ -159,11 +154,6 @@ class SettingsBillingSection extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('app.settings.section.billing'.tr(), style: WsText.sectionTitle),
       sh(9),
-      // Pastille « Premium » seulement pour un compte Premium (entitlement ou fiche).
-      ref.watch(isPremiumProvider)
-          ? _withPill(subscription, 'app.settings.premium'.tr(), background: WsColor.primaryLight, color: WsColor.badgeGreen)
-          : SettingsCellule(model: subscription),
-      sh(8),
       kybApproved ? _withPill(kyb, 'app.settings.kyb-approved'.tr(), background: WsColor.primaryLight, color: WsColor.badgeGreen) : SettingsCellule(model: kyb),
     ]);
   }
