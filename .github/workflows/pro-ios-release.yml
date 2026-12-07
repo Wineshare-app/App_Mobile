@@ -138,11 +138,9 @@ jobs:
         run: flutter test
 
       - name: Build IPA
-        # Clés RevenueCat : secrets du dépôt RC_API_KEY_ANDROID / RC_API_KEY_IOS (sans elles, aucune formule d'abonnement dans l'app).
         run: |
           flutter build ipa --release \
             --build-number=$BUILD_NUMBER \
-            --dart-define=RC_API_KEY_IOS="${{ secrets.RC_API_KEY_IOS }}" \
             --dart-define=ANALYTICS_ENABLED="${{ vars.ANALYTICS_ENABLED }}" \
             --export-options-plist="$RUNNER_TEMP/export_options.plist"
 

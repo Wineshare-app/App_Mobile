@@ -14,37 +14,31 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wineshare_pro/config/settings.config.dart';
 import 'package:wineshare_pro/model/kyb_dossier.dart';
-import 'package:wineshare_pro/provider/establishment_provider.dart' show isPremiumProvider;
 import 'package:wineshare_pro/provider/kyb_provider.dart';
-import 'package:wineshare_pro/routes/app_router.gr.dart';
-import 'package:wineshare_pro/view/page/premium_page.dart';
 
 void _loadFr() => Localization.load(
       const Locale('fr', 'FR'),
       translations: Translations(jsonDecode(File('assets/translations/fr-FR.json').readAsStringSync()) as Map<String, dynamic>),
     );
 
-/// Routeur minimal (sans les guards de l'app) : la section à la racine, p-097 au-dessus.
+/// Routeur minimal (sans les guards de l'app) : la section à la racine.
 class _TestRouter extends RootStackRouter {
   @override
   final Map<String, PageFactory> pagesMap = {
     'Home': (data) => MaterialPageX<dynamic>(routeData: data, child: const Scaffold(body: SettingsBillingSection())),
-    PremiumRoute.name: (data) => MaterialPageX<dynamic>(routeData: data, child: const PremiumPage()),
   };
 
   @override
   List<RouteConfig> get routes => [
         RouteConfig('Home', path: '/'),
-        RouteConfig(PremiumRoute.name, path: 'premium'),
       ];
 }
 
 /// [kyb] : le dossier KYB du compte ; `null` = aucun dossier. [loading] : le dossier n'est pas encore lu.
-Future<void> _pumpBilling(WidgetTester tester, {bool premium = false, KybStatus? kyb, bool loading = false}) async {
+Future<void> _pumpBilling(WidgetTester tester, {KybStatus? kyb, bool loading = false}) async {
   final router = _TestRouter();
   await tester.pumpWidget(ProviderScope(
     overrides: [
-      isPremiumProvider.overrideWithValue(premium),
       kybDossierProvider.overrideWith((_) => loading ? StreamController<KybDossier?>().stream : Stream.value(kyb == null ? null : KybDossier(status: kyb))),
     ],
     child: MaterialApp.router(routerDelegate: router.delegate(), routeInformationParser: router.defaultRouteParser(), builder: EasyLoading.init()),
@@ -55,13 +49,13 @@ Future<void> _pumpBilling(WidgetTester tester, {bool premium = false, KybStatus?
 void main() {
   setUpAll(_loadFr);
 
-  testWidgets('« Abonnement & Paiement » : Abonnement puis Vérification KYB (p-098), pastille « Premium » seulement pour un compte Premium', (tester) async {
-    await _pumpBilling(tester, premium: true);
+  testWidgets('section « Vérification » : seulement la Vérification KYB, plus de cellule « Abonnement »', (tester) async {
+    await _pumpBilling(tester);
 
-    expect(find.text('Abonnement & Paiement'), findsOneWidget);
-    expect(find.text('Premium'), findsOneWidget);
-    final ys = ['Abonnement', 'Vérification KYB'].map((t) => tester.getCenter(find.text(t)).dy).toList();
-    expect(ys, orderedEquals([...ys]..sort()));
+    expect(find.text('Vérification'), findsOneWidget);
+    expect(find.text('Vérification KYB'), findsOneWidget);
+    expect(find.text('Abonnement'), findsNothing);
+    expect(find.text('Premium'), findsNothing);
   });
 
   testWidgets('« Moyens de paiement », « KYB / IBAN » et la pastille « En validation » ont disparu', (tester) async {
@@ -70,13 +64,6 @@ void main() {
     expect(find.text('Moyens de paiement'), findsNothing);
     expect(find.text('KYB / IBAN'), findsNothing);
     expect(find.text('En validation'), findsNothing);
-  });
-
-  testWidgets('compte gratuit : « Abonnement » sans pastille « Premium »', (tester) async {
-    await _pumpBilling(tester);
-
-    expect(find.text('Abonnement'), findsOneWidget);
-    expect(find.text('Premium'), findsNothing);
   });
 
   testWidgets('dossier APPROVED : « Vérification KYB » porte la pastille « Validé »', (tester) async {
@@ -106,15 +93,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsBillingSection), findsOneWidget);
-    expect(find.byType(PremiumPage), findsNothing);
-  });
-
-  testWidgets('« Abonnement » ouvre p-097', (tester) async {
-    await _pumpBilling(tester);
-    await tester.tap(find.text('Abonnement'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(PremiumPage), findsOneWidget);
   });
 
   // La config appelle FirebaseAuth à la construction (isSocialLogin) : pas de mock disponible, on garde la source.

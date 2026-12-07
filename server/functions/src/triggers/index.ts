@@ -2,7 +2,7 @@ import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onBudgetAlertHandler } from "./billing/on_budget_alert";
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
-import { ALGOLIA_SECRET_PARAMS, MAILER_SECRET_PARAMS, MUX_SECRET_PARAMS } from "../config/secrets";
+import { ALGOLIA_SECRET_PARAMS, MAILER_SECRET_PARAMS, MUX_SECRET_PARAMS, STRIPE_SECRET_PARAMS } from "../config/secrets";
 import { documentCreatedAdapter, documentDeletedAdapter, documentUpdatedAdapter, documentWrittenAdapter, scheduleAdapter } from "../runtime/v2";
 
 /** Start Skeleton Part */
@@ -20,6 +20,9 @@ export const onCreateUser = onDocumentCreated({ document: "users/{userId}", secr
 // `secrets: []` explicite : sans lui, le CLI Firebase ne retire pas les anciennes liaisons (STRIPE_*) d'une fonction redéployée sans secret.
 export const onDeleteUser = onDocumentDeleted({ document: "users/{userId}", secrets: [] }, documentDeletedAdapter("triggers/user/on_delete_user"));
 /** End Skeleton Part */
+
+/** Abonnement Premium : un compte supprimé est résilié chez Stripe (retry : un débit ne doit pas survivre à une panne passagère). */
+export const onDeleteUserBilling = onDocumentDeleted({ document: "users/{userId}", secrets: STRIPE_SECRET_PARAMS, retry: true }, documentDeletedAdapter("triggers/billing/on_delete_user_billing"));
 
 /** Skeleton : Budget — coupe-circuit facturation (retour Spark si dépassement) */
 export const onBudgetAlert = onMessagePublished("budget-alerts", onBudgetAlertHandler);

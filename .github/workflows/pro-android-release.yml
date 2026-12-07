@@ -64,11 +64,9 @@ jobs:
           PROPS
 
       - name: Build AAB
-        # Clés RevenueCat : secrets du dépôt RC_API_KEY_ANDROID / RC_API_KEY_IOS (sans elles, aucune formule d'abonnement dans l'app).
         run: |
           flutter build appbundle --release \
             --build-number=$BUILD_NUMBER \
-            --dart-define=RC_API_KEY_ANDROID="${{ secrets.RC_API_KEY_ANDROID }}" \
             --dart-define=ANALYTICS_ENABLED="${{ vars.ANALYTICS_ENABLED }}"
 
       - uses: actions/upload-artifact@v4

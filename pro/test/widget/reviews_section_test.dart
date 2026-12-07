@@ -14,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wineshare_pro/provider/establishment_provider.dart';
 import 'package:wineshare_pro/provider/reviews_provider.dart';
 import 'package:wineshare_pro/repository/review_reply_repository.dart';
-import 'package:wineshare_pro/routes/app_router.gr.dart';
 import 'package:wineshare_pro/view/widget/reviews_section.dart';
 
 import '../support/spy_router.dart';
@@ -143,7 +142,7 @@ void main() {
   });
 
   group('compte non abonné', () {
-    testWidgets('« Répondre » ouvre « Abonnement requis » au lieu de la feuille de réponse, et rien n\'est publié', (tester) async {
+    testWidgets('« Répondre » ouvre « Compte Premium requis » au lieu de la feuille de réponse, et rien n\'est publié', (tester) async {
       final db = FakeFirebaseFirestore();
       await db.collection('posts').doc('p1').set({'replyCount': 0});
       await _pump(tester, posts: [_post('p1', 'Anna', 'Super cave')], db: db, premium: false);
@@ -151,23 +150,11 @@ void main() {
       await tester.tap(find.text('Répondre'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Abonnement requis'), findsOneWidget);
-      expect(find.text('Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, vous devez passer à l’abonnement Premium.', findRichText: true),
+      expect(find.text('Compte Premium requis'), findsOneWidget);
+      expect(find.text('Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, il faut un compte Premium.', findRichText: true),
           findsOneWidget);
       expect(find.text('Répondre à Anna'), findsNothing, reason: 'la feuille de réponse ne s\'ouvre pas');
       expect((await db.collection('posts').doc('p1').collection('commentary').get()).docs, isEmpty);
-    });
-
-    testWidgets('« Voir l\'offre Premium » ouvre la page d\'abonnement', (tester) async {
-      final spy = SpyRouter();
-      await _pump(tester, posts: [_post('p1', 'Anna', 'Super cave')], premium: false, router: spy);
-
-      await tester.tap(find.text('Répondre'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Voir l’offre Premium'));
-      await tester.pumpAndSettle();
-
-      expect(spy.pushed, [isA<PremiumRoute>()]);
     });
 
     testWidgets('les réponses déjà publiées restent visibles, « Signaler » aussi', (tester) async {

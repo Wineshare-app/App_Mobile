@@ -3,7 +3,7 @@
 Application Flutter, iOS et Android, destinée aux établissements présents sur WineShare (bars à
 vin, cavistes). Après vérification de son dossier, le professionnel gère sa fiche, sa carte des
 vins, ses évènements et ses promotions, répond aux avis, suit ses statistiques d'audience, échange
-avec les clients par messagerie et peut souscrire l'offre Premium. Les particuliers utilisent
+avec les clients par messagerie. Les particuliers utilisent
 l'app client (dépôt `client`).
 
 ## Dépôts du projet
@@ -32,7 +32,6 @@ dossier.
 | Modèles | `freezed` et `json_serializable`, dans `commun` |
 | Traductions | `easy_localization`, `assets/translations/fr-FR.json` |
 | Backend | Firebase : Authentication, Firestore, Storage, Cloud Functions (`europe-west9`), Cloud Messaging, Crashlytics, Analytics |
-| Abonnement | RevenueCat (`purchases_flutter`) |
 | Adresses | API Adresse de la Géoplateforme (IGN) pour les suggestions, géocodeur de la plateforme |
 | Messagerie | paquet `kosmos_chat` |
 
@@ -48,28 +47,28 @@ identifient le projet et sont publics par nature.
 
 ```
 lib/
-├── main.dart          lancement : modèle de l'app, RevenueCat, monitoring, routeur, thème
+├── main.dart          lancement : modèle de l'app, monitoring, routeur, thème
 ├── config/            configuration des paquets (coquille, paramètres, permissions, notifications,
 │                      messagerie), thème, mode maintenance
 ├── controller/        brouillons et envois : fiche, photo de couverture, évènements, promotions,
 │                      vins, import de la carte, messagerie
 ├── model/             dossier de vérification, promotions, vins de la carte, conversations
-├── provider/          état : fiche, évènements, carte, avis, statistiques, vérification, Premium,
-│                      offre Fondateur, notifications, messages
+├── provider/          état : fiche, évènements, carte, avis, statistiques, vérification,
+│                      statut Fondateur, notifications, messages
 ├── repository/        vérification, évènements, promotions, carte, réponses aux avis,
-│                      statistiques, Premium (RevenueCat), adresses
+│                      statistiques, adresses
 ├── routes/            routes auto_route (app_router.dart ; généré : app_router.gr.dart), KybGuard
 ├── util/              plafonds de l'offre gratuite, import CSV, horaires, périodes de
 │                      statistiques, routes des notifications
 └── view/
     ├── shell/         barre du bas : Établissement, Évènements & promos, Carte, Messages, Paramètres
     ├── page/          pages par domaine : establishment, events, wine_list, messages, kyb,
-    │                  onboarding, premium, notifications, profile, settings, report…
+    │                  onboarding, notifications, profile, settings, report…
     └── widget/        composants propres au pro
 assets/                polices, images, icônes, traductions, modèle CSV de la carte des vins
 test/unit/             tests unitaires
 test/widget/           tests de widgets
-test/support/          doublures partagées par les tests (passerelle Premium, adresses, routeur…)
+test/support/          doublures partagées par les tests (adresses, routeur…)
 ```
 
 Le thème, les widgets partagés, les modèles et les repositories Firestore viennent de `commun`
@@ -79,7 +78,7 @@ Le thème, les widgets partagés, les modèles et les repositories Firestore vie
 
 **Démarrage.** `Application.launch`, dans le paquet `core_kosmos`, initialise Firebase puis lance
 l'app avec le modèle de `initModel()` (`lib/main.dart`). Au lancement, l'app charge
-`app_config/metadata` (conditions générales, règles de mot de passe), configure RevenueCat, puis
+`app_config/metadata` (conditions générales, règles de mot de passe), puis
 démarre `MaintenanceGate` : quand le champ `maintenance` de `app_config/metadata` passe à vrai,
 l'app affiche l'écran de maintenance. Juste après l'initialisation de Firebase, `initMonitoring` de
 `commun` met en place Crashlytics et Analytics.
@@ -120,7 +119,7 @@ mesures envoyées par l'app client.
 
 **Offre gratuite et Premium.** Les plafonds de l'offre gratuite (évènements, promotions, vins
 affichés côté client, photos de la galerie) sont dans `lib/util/quota.dart`. Un établissement est
-Premium quand l'entitlement RevenueCat `premium` est actif ou quand sa fiche porte `premium` ; il
+Premium quand sa fiche porte `premium` ; il
 n'a alors aucun plafond.
 
 **Notifications.** Cloud Messaging pour les pushs, et fil de notifications internes
@@ -134,29 +133,12 @@ en lecture depuis une conversation.
 rattrapées, en profile et en release. Analytics est coupé dans les manifestes natifs
 (`AndroidManifest.xml`, `Info.plist`) et ne s'active qu'avec `ANALYTICS_ENABLED`.
 
-## Abonnement Premium (RevenueCat)
+## Abonnement Premium
 
-`lib/repository/premium_gateway.dart` est le seul fichier qui appelle le SDK RevenueCat. L'identité
-RevenueCat suit le compte Firebase : `logIn(uid)` à la connexion et à la reprise de session,
-`logOut()` à la déconnexion.
-
-L'offre courante du projet RevenueCat porte trois packages, tous sur l'entitlement `premium` :
-`$rc_monthly` (mensuel), `$rc_annual` (annuel) et `$rc_custom_founder` (Fondateur). L'écran
-Premium affiche une carte par formule présente dans l'offre ; une période d'essai éventuelle vient
-du store. La formule Fondateur n'est proposée qu'avant la date `kFounderOfferEnd` et tant que le nombre de
-fiches fondatrices reste sous `kFounderSeats` (`lib/provider/founder_provider.dart`) ; le serveur
-pose `founder` sur la fiche après l'achat, et le badge « Établissement fondateur » reste acquis.
-
-Les clés publiques du SDK passent par `--dart-define` : `RC_API_KEY_ANDROID` (clé Google Play) et
-`RC_API_KEY_IOS` (clé App Store). Une clé du Test Store RevenueCat (préfixe `test_`) sert aux
-essais en debug, avec des achats simulés ; elle n'est pas prise en compte dans une build release.
-
-Sans clé, le SDK n'est pas configuré et aucun appel RevenueCat n'est fait : l'écran Premium
-présente les avantages de l'offre, et « Souscrire » comme « Restaurer un abonnement » affichent
-« Bientôt disponible ». Une fiche déjà `premium` reste reconnue comme Premium.
-
-Les tests n'utilisent jamais le SDK : `premiumGatewayProvider` y est remplacé par
-`test/support/fake_premium_gateway.dart`.
+L'abonnement se souscrit et se gère sur le site, hors de l'application : l'app ne contient ni achat intégré, ni prix, ni
+lien vers le paiement. Il est rattaché à l'adresse e-mail du compte. Le serveur doit poser `premium` sur la fiche de
+l'établissement, et l'app ne fait que lire ce champ (`isPremiumProvider`). Le badge « Établissement fondateur » vient de
+même du champ `founder`.
 
 ## Valeurs injectées à la build
 
@@ -164,8 +146,6 @@ Passées par `--dart-define`, jamais écrites dans le dépôt.
 
 | Nom | Lu dans | Rôle |
 |---|---|---|
-| `RC_API_KEY_ANDROID` | `lib/repository/premium_gateway.dart` | Clé publique RevenueCat pour Android |
-| `RC_API_KEY_IOS` | `lib/repository/premium_gateway.dart` | Clé publique RevenueCat pour iOS |
 | `ANALYTICS_ENABLED` | `lib/main.dart` | `true` active Firebase Analytics |
 
 Sans `ANALYTICS_ENABLED=true`, Analytics reste coupé ; son activation suppose Google Analytics
@@ -173,8 +153,6 @@ activé dans le projet Firebase, et les fichiers de configuration téléchargés
 
 ```bash
 fvm flutter run \
-  --dart-define=RC_API_KEY_ANDROID=<clé Google Play> \
-  --dart-define=RC_API_KEY_IOS=<clé App Store> \
   --dart-define=ANALYTICS_ENABLED=true
 ```
 

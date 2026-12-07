@@ -2,7 +2,8 @@ import { defineSecret, defineString, SecretParam } from "firebase-functions/para
 import { ALGOLIA_APP_ID_DEFAULT } from "../search/records";
 
 export const MAILER_API_KEY = defineSecret("MAILER_API_KEY");
-export const REVENUECAT_WEBHOOK_AUTH = defineSecret("REVENUECAT_WEBHOOK_AUTH");
+export const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
+export const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 export const ALGOLIA_ADMIN_KEY = defineSecret("ALGOLIA_ADMIN_KEY");
 export const MUX_TOKEN_ID = defineSecret("MUX_TOKEN_ID");
 export const MUX_TOKEN_SECRET = defineSecret("MUX_TOKEN_SECRET");
@@ -12,9 +13,18 @@ export const RECAPTCHA_SECRET = defineSecret("RECAPTCHA_SECRET");
 // défaut n'est injectée dans l'environnement de la fonction que pour un paramètre connu du déploiement.
 export const ALGOLIA_APP_ID = defineString("ALGOLIA_APP_ID", { default: ALGOLIA_APP_ID_DEFAULT });
 
+// Identifiants Stripe non secrets, propres à chaque mode (test, réel) : dans functions/.env.<projet>.
+export const STRIPE_PRICE_FOUNDER = defineString("STRIPE_PRICE_FOUNDER", { default: "" });
+export const STRIPE_PRICE_MONTHLY = defineString("STRIPE_PRICE_MONTHLY", { default: "" });
+export const STRIPE_PRICE_ANNUAL = defineString("STRIPE_PRICE_ANNUAL", { default: "" });
+export const STRIPE_TAX_RATE = defineString("STRIPE_TAX_RATE", { default: "" });
+export const SITE_URL = defineString("SITE_URL", { default: "https://www.wineshare.fr" });
+
 export const MAILER_SECRET_PARAMS: SecretParam[] = [MAILER_API_KEY];
 
-export const REVENUECAT_WEBHOOK_SECRET_PARAMS: SecretParam[] = [REVENUECAT_WEBHOOK_AUTH];
+export const STRIPE_SECRET_PARAMS: SecretParam[] = [STRIPE_SECRET_KEY];
+
+export const STRIPE_WEBHOOK_SECRET_PARAMS: SecretParam[] = [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET];
 
 export const ALGOLIA_SECRET_PARAMS: SecretParam[] = [ALGOLIA_ADMIN_KEY];
 
