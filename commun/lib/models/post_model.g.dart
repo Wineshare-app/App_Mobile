@@ -30,9 +30,12 @@ _PostAuthor _$PostAuthorFromJson(Map<String, dynamic> json) => _PostAuthor(
   id: json['id'] as String,
   firstname: json['firstname'] as String? ?? '',
   lastname: json['lastname'] as String? ?? '',
-  userProfileImage: json['userProfileImage'] == null
-      ? null
-      : SizedImage.fromJson(json['userProfileImage'] as Map<String, dynamic>),
+  userProfileImage:
+      json['userProfileImage'] == null
+          ? null
+          : SizedImage.fromJson(
+            json['userProfileImage'] as Map<String, dynamic>,
+          ),
   badge: json['badge'] as String?,
 );
 
@@ -71,6 +74,7 @@ _PostModel _$PostModelFromJson(Map<String, dynamic> json) => _PostModel(
   establishment: PostEstablishment.fromJson(
     json['establishment'] as Map<String, dynamic>,
   ),
+  salonId: json['salonId'] as String?,
   wineId: json['wineId'] as String?,
   wineName: json['wineName'] as String?,
   rating: (json['rating'] as num?)?.toDouble() ?? 0,
@@ -95,6 +99,7 @@ Map<String, dynamic> _$PostModelToJson(_PostModel instance) =>
       'establishmentId': instance.establishmentId,
       'author': instance.author.toJson(),
       'establishment': instance.establishment.toJson(),
+      'salonId': instance.salonId,
       'wineId': instance.wineId,
       'wineName': instance.wineName,
       'rating': instance.rating,

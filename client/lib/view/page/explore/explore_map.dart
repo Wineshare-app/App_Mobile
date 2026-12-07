@@ -5,6 +5,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:wineshare/provider/explore_provider.dart';
+import 'package:wineshare/provider/salon_provider.dart';
+import 'package:wineshare/view/widget/salon_widgets.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 import 'package:wineshare/util/explore_labels.dart';
 import 'package:wineshare/util/explore_search.dart';
@@ -27,6 +29,10 @@ class ExploreMapView extends HookConsumerWidget {
     final r = ref.watch(exploreResultsProvider);
     final pos = ref.watch(explorePositionProvider).value;
     final pins = mapPlaces(r.places);
+    // Un salon terminé quitte la carte.
+    final salons = (ref.watch(salonsProvider).valueOrNull ?? const <SalonModel>[])
+        .where((s) => s.lat != null && s.lng != null && s.status(DateTime.now()) != SalonStatus.past)
+        .toList();
     final focus = mapFocus(query: ref.watch(exploreFiltersProvider.select((f) => f.query)), pos: pos);
     final selectedId = useState<String?>(null);
     final selected = pins.where((p) => p.e.id == selectedId.value).firstOrNull ?? pins.firstOrNull;
@@ -57,6 +63,14 @@ class ExploreMapView extends HookConsumerWidget {
         initialCameraPosition: CameraPosition(target: _start(pins, pos, focus), zoom: 12),
         padding: mapPadding,
         markers: {
+          for (final s in salons)
+            Marker(
+              markerId: MarkerId('salon-${s.id}'),
+              position: LatLng(s.lat!, s.lng!),
+              zIndexInt: 3,
+              icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet),
+              onTap: () => showSalonSheet(context, s),
+            ),
           for (final p in pins)
             Marker(
               markerId: MarkerId(p.e.id),

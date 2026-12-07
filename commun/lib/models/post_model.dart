@@ -73,6 +73,9 @@ abstract class PostModel with _$PostModel {
     @Default('') String establishmentId,
     required PostAuthor author,
     required PostEstablishment establishment,
+
+    /// Salon identifié à la place d'un établissement : `establishmentId` est alors vide et `establishment` porte le salon.
+    String? salonId,
     String? wineId,
     String? wineName,
     @Default(0) double rating,

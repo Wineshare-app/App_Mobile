@@ -13,6 +13,8 @@ import 'package:video_player/video_player.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:wineshare/controller/publish_controller.dart';
 import 'package:wineshare/provider/publish_provider.dart';
+import 'package:wineshare/provider/salon_provider.dart';
+import 'package:wineshare/view/widget/salon_widgets.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 
 /// U5.3 (p.26/p.27).
@@ -36,6 +38,7 @@ class PublishFormPage extends HookConsumerWidget {
     final controller = ref.read(publishControllerProvider.notifier);
     final wine = useTextEditingController(text: state.wineName);
     final description = useTextEditingController(text: state.description);
+    final salons = ref.watch(salonsProvider).valueOrNull ?? const <SalonModel>[];
     useEffect(() {
       Future.microtask(() async {
         await controller.load();
@@ -105,6 +108,17 @@ class PublishFormPage extends HookConsumerWidget {
                   Text('app.publish.form.establishment'.tr(), style: WsText.formLabel),
                   sh(8),
                   WsEstablishmentCard(establishment: state.establishment, distanceMeters: state.detectedDistance, labels: labels, onTap: pick),
+                  if (salons.isNotEmpty)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(WsGlyphs.calendar, color: WsColor.primaryFeed),
+                      title: Text(state.salon?.name ?? 'app.salons.pick'.tr(), style: WsText.formValue),
+                      trailing: state.salon == null ? null : SalonStatusTag(salon: state.salon!),
+                      onTap: () async {
+                        final s = await showSalonPicker(context, salons);
+                        if (s != null) controller.selectSalon(s);
+                      },
+                    ),
                   sh(16),
                   Text.rich(TextSpan(text: 'app.publish.form.wine'.tr(), style: WsText.formLabel, children: [TextSpan(text: 'app.publish.form.wine-optional'.tr(), style: WsText.formLabelHint)])),
                   sh(8),

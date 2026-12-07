@@ -6,6 +6,8 @@ export 'models/establishment_model.dart';
 export 'models/wine_model.dart';
 export 'models/promotion_model.dart';
 export 'models/event_model.dart';
+export 'models/salon_model.dart';
+export 'repository/salon_repository.dart';
 export 'utils/age_validator.dart';
 export 'utils/referral_code.dart';
 export 'utils/geo.dart';

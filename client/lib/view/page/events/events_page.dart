@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:wineshare/provider/events_provider.dart';
+import 'package:wineshare/view/widget/salon_widgets.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 import 'package:wineshare/util/event_dates.dart';
 import 'package:wineshare/util/event_labels.dart';
@@ -144,6 +145,14 @@ class _AllTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(eventsProvider);
     final events = ref.watch(filteredEventsProvider);
+    final salons = ref.watch(filteredSalonsProvider);
+    // Salons en cours et à venir avant les évènements, salons terminés après.
+    final now = DateTime.now();
+    final items = <Object>[
+      ...salons.where((s) => s.status(now) != SalonStatus.past),
+      ...events,
+      ...salons.where((s) => s.status(now) == SalonStatus.past),
+    ];
     final hPad = EdgeInsets.symmetric(horizontal: formatWidth(WsDimens.hPadding));
 
     return Column(children: [
@@ -159,14 +168,16 @@ class _AllTab extends ConsumerWidget {
             actionLabel: 'app.feed.retry'.tr(),
             onAction: () => ref.invalidate(eventsProvider),
           ),
-          data: (_) => events.isEmpty
+          data: (_) => items.isEmpty
               ? WsEmptyState(icon: WsGlyphs.emojiSad, title: 'app.events.empty-title'.tr(), message: 'app.events.empty-message'.tr())
               : ListView.separated(
                   padding: hPad.copyWith(bottom: formatHeight(WsDimens.tabBarHeight)),
-                  itemCount: events.length,
+                  itemCount: items.length,
                   separatorBuilder: (_, _) => sh(WsDimens.eventCardGap),
                   itemBuilder: (context, i) {
-                    final e = events[i];
+                    final item = items[i];
+                    if (item is SalonModel) return SalonCard(salon: item);
+                    final e = item as EventModel;
                     return WsEventCard(
                       event: e,
                       labels: EventLabels.card(e),

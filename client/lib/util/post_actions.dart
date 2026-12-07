@@ -73,7 +73,7 @@ abstract class PostActions {
     final maps = await MapLauncher.installedMaps;
     if (maps.isEmpty) return;
     await maps.first.showDirections(destination: Coords(e.lat!, e.lng!), destinationTitle: e.name);
-    stats.record(StatMetric.directions, post.establishmentId);
+    if (post.establishmentId.isNotEmpty) stats.record(StatMetric.directions, post.establishmentId);
   }
 
   /// « ⋯ » d'un post (p.14). Sur son propre post : Modifier / Supprimer. Renvoie `true` si le post a été supprimé.

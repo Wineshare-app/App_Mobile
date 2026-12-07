@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:wineshare/view/widget/salon_widgets.dart';
 import 'package:wineshare/provider/feed_provider.dart';
 import 'package:wineshare/provider/post_provider.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
@@ -81,7 +82,7 @@ class PostPage extends HookConsumerWidget {
       },
       onMediaTap: () => context.router.root.push(MediaViewerRoute(post: post)),
       onAuthorTap: () => context.router.root.push(UserProfileRoute(uid: post.authorId, author: post.author)),
-      onEstablishmentTap: post.establishmentId.isEmpty ? null : () => context.router.root.push(EstablishmentRoute(id: post.establishmentId)),
+      onEstablishmentTap: post.salonId != null ? () => openSalon(context, ref, post.salonId!) : post.establishmentId.isEmpty ? null : () => context.router.root.push(EstablishmentRoute(id: post.establishmentId)),
     );
   }
 }
