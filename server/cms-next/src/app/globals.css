@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * Tokens repris du design system de l'app mobile (commun/lib/ui/theme/ws_color.dart, ws_text.dart, ws_dimens.dart).
+ * `primary-feed` (#476525) est le vert réellement utilisé pour les boutons/onglets actifs côté pro — c'est celui-là
+ * qui porte l'identité du back-office, pas `primary` (#4F6B2B, plus clair, utilisé pour les accents fins).
+ */
+@theme {
+  --color-primary: #476525;
+  --color-primary-dark: #37491e;
+  --color-primary-light: #e1ead4;
+  --color-navy: #02132b;
+  --color-background: #fbf7ec;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f1ea;
+  --color-text: #1c2438;
+  --color-text-secondary: #6e7380;
+  --color-text-muted: #aeb2bb;
+  --color-border: #e3e1dc;
+  --color-vip: #e3b23c;
+  --color-vip-light: #fbefcb;
+  --color-danger: #e0584a;
+  --color-danger-light: #fbdfdc;
+  --color-destructive: #ff383c;
+  --color-info: #3e7bfa;
+  --color-info-light: #dce9fe;
+  --color-link: #248aff;
+  --color-badge-gold: #d9a406;
+  --color-badge-green: #4bc55f;
+  --color-badge-red: #c54b4c;
+
+  --radius-chip: 9999px;
+  --radius-button: 30px;
+  --radius-card: 16px;
+  --radius-form: 18px;
+  --radius-sheet: 24px;
+  --radius-field: 16px;
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-merriweather), ui-serif, serif;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
