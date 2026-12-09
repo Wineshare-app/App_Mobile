@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "446721771280-88un8g43drb732opkvnl5jjbbs45j5uc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wineshare.client",
+            "certificate_hash": "822f5e3fb1b3c58511ee419ee4f2b297f4af2216"
+          }
+        },
+        {
           "client_id": "446721771280-fatji3jm47evt5eb4r7ufqkrj911kehe.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

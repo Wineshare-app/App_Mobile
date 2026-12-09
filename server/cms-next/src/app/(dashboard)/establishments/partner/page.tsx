@@ -5,7 +5,8 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { normalizeName } from "@/lib/normalize";
 import { usePaginatedCollection } from "@/lib/firebase/pagination";
-import { bulkDelete, bulkUpdate } from "@/lib/firebase/bulk";
+import { bulkUpdate } from "@/lib/firebase/bulk";
+import { deleteEstablishment } from "@/lib/admin_delete";
 import { useSelection } from "@/lib/useSelection";
 import type { Establishment } from "@/lib/establishments";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -70,10 +71,10 @@ export default function PartnerEstablishmentsPage() {
       <Pager pageIndex={pageIndex} hasNextPage={hasNextPage} hasPrevPage={hasPrevPage} onPrev={prevPage} onNext={nextPage} />
 
       <Dialog open={confirmingDelete} onClose={() => setConfirmingDelete(false)} busy={busy} title={`Supprimer ${selection.count} établissement(s) ?`}>
-        <p className="text-sm text-text-secondary">Cette action est définitive. Les fiches, leurs cartes des vins et leurs photos ne seront plus accessibles.</p>
+        <p className="text-sm text-text-secondary">Cette action est définitive. Les fiches, leurs cartes des vins, avis, évènements, promotions et photos seront supprimés. Les comptes des professionnels sont conservés.</p>
         <DialogActions>
           <Button variant="secondary" disabled={busy} onClick={() => setConfirmingDelete(false)}>Annuler</Button>
-          <Button variant="destructive" loading={busy} onClick={() => runBulk(() => bulkDelete("establishments", selection.ids))}>Supprimer</Button>
+          <Button variant="destructive" loading={busy} onClick={() => runBulk(async () => { for (const id of selection.ids) await deleteEstablishment(id); })}>Supprimer</Button>
         </DialogActions>
       </Dialog>
     </div>

@@ -5,5 +5,5 @@ import { EstablishmentDetailPage } from "@/components/establishments/Establishme
 
 export default function PremiumEstablishmentDetailPage() {
   const { id } = useParams<{ id: string }>();
-  return <EstablishmentDetailPage id={id} basePath="/establishments/premium" partnerDefault={false} allowDelete={false} />;
+  return <EstablishmentDetailPage id={id} basePath="/establishments/premium" partnerDefault={false} allowDelete />;
 }

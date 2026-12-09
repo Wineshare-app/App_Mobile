@@ -468,6 +468,7 @@ service cloud.firestore {
       allow get: if isUser(uid) || isAdmin();
       allow list: if isAdmin();
       allow create, update: if isUser(uid) && waitlistOk();
+      allow delete: if isAdmin(); // back-office : retirer une pré-inscription
     }
 
     // ───────────────────────── établissements ─────────────────────────

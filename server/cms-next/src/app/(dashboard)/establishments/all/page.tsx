@@ -14,6 +14,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Pager } from "@/components/ui/Pager";
 import { ExportCsvButton } from "@/components/ui/ExportCsvButton";
 import { BulkActionsBar } from "@/components/ui/BulkActionsBar";
+import { DeleteEstablishmentsDialog } from "@/components/establishments/DeleteEstablishmentsDialog";
 
 const ESTABLISHMENT_COLUMNS = [
   { header: "Nom", value: (r: Establishment) => r.name },
@@ -25,7 +26,7 @@ const ESTABLISHMENT_COLUMNS = [
   { header: "Avis", value: (r: Establishment) => r.reviewsCount },
 ];
 
-/** Toutes les fiches, pour activer `partner` sur une fiche créée par un pro ou masquer une fiche. Pas de création ni de suppression ici. */
+/** Toutes les fiches, pour activer `partner` sur une fiche créée par un pro ou masquer une fiche. Pas de création ici ; la suppression passe par la fonction serveur (fiche, évènements, promotions, photos). */
 export default function AllEstablishmentsPage() {
   const [search, setSearch] = useState("");
   const { rows, loading, exportAll, pageIndex, hasNextPage, hasPrevPage, nextPage, prevPage } = usePaginatedCollection<Establishment>({
@@ -36,6 +37,7 @@ export default function AllEstablishmentsPage() {
   });
   const selection = useSelection(rows);
   const [busy, setBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const runBulk = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -61,8 +63,10 @@ export default function AllEstablishmentsPage() {
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => runBulk(() => bulkUpdate("establishments", selection.ids, { partner: true }))}>Rendre partenaire</Button>
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => runBulk(() => bulkUpdate("establishments", selection.ids, { visible: true }))}>Afficher</Button>
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => runBulk(() => bulkUpdate("establishments", selection.ids, { visible: false }))}>Masquer</Button>
+        <Button size="sm" variant="destructive" disabled={busy} onClick={() => setConfirmingDelete(true)}>Supprimer</Button>
       </BulkActionsBar>
       <EstablishmentList basePath="/establishments/all" rows={rows} loading={loading} selection={selection} />
+      <DeleteEstablishmentsDialog ids={selection.ids} open={confirmingDelete} onClose={() => setConfirmingDelete(false)} onDone={selection.clear} />
       <Pager pageIndex={pageIndex} hasNextPage={hasNextPage} hasPrevPage={hasPrevPage} onPrev={prevPage} onNext={nextPage} />
     </div>
   );

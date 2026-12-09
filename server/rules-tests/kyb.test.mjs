@@ -398,7 +398,9 @@ describe("proWaitlist : pré-inscription d'un pro hors zone ouverte", () => {
     await assertSucceeds(getDocs(collection(fs("admin"), "proWaitlist")));
     await assertFails(getDocs(collection(fs("new"), "proWaitlist")));
   });
-  test("aucune suppression par le titulaire", async () => {
+  test("suppression : l'administrateur seulement (back-office), ni le titulaire ni un autre compte", async () => {
     await assertFails(deleteDoc(waitRef("new")));
+    await assertFails(deleteDoc(waitRef("client", "new")));
+    await assertSucceeds(deleteDoc(waitRef("admin", "new")));
   });
 });

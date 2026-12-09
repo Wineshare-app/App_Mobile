@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { deleteDoc, doc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
+import { deleteEstablishment, deletionErrorMessage } from "@/lib/admin_delete";
 import { useDocumentData } from "@/lib/firebase/hooks";
 import { prepareEstablishmentSave, type Establishment } from "@/lib/establishments";
 import { EstablishmentForm, type EstablishmentDraft } from "@/components/establishments/EstablishmentForm";
@@ -45,11 +46,11 @@ export function EstablishmentDetailPage({ id, basePath, partnerDefault, allowDel
   const remove = async () => {
     setDeleting(true);
     try {
-      await deleteDoc(ref);
+      await deleteEstablishment(id);
       toast.success("Établissement supprimé.");
       router.push(basePath);
-    } catch {
-      toast.error("La suppression a échoué.");
+    } catch (e) {
+      toast.error(deletionErrorMessage(e));
       setDeleting(false);
     }
   };
@@ -65,7 +66,7 @@ export function EstablishmentDetailPage({ id, basePath, partnerDefault, allowDel
       <ProAccessPanel establishmentId={id} hasOwner={Boolean(establishment.ownerUid)} />
 
       <Dialog open={confirmingDelete} onClose={() => setConfirmingDelete(false)} busy={deleting} title="Supprimer cet établissement ?">
-        <p className="text-sm text-text-secondary">Cette action est définitive. La fiche, sa carte des vins et ses photos ne seront plus accessibles.</p>
+        <p className="text-sm text-text-secondary">Cette action est définitive. La fiche, sa carte des vins, ses avis, ses évènements, ses promotions et ses photos seront supprimés. Le compte du professionnel, s&apos;il y en a un, est conservé.</p>
         <DialogActions>
           <Button variant="secondary" disabled={deleting} onClick={() => setConfirmingDelete(false)}>Annuler</Button>
           <Button variant="destructive" loading={deleting} onClick={remove}>Supprimer</Button>

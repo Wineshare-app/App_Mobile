@@ -54,6 +54,10 @@ export const leaveEvent = onCall(limitCallable("leaveEvent", callableAdapter("ca
 // Envoie l'e-mail d'accès (adresse + lien pour choisir son mot de passe) : elle monte donc les secrets du mailer.
 export const createProAccount = onCall({ secrets: MAILER_SECRET_PARAMS }, limitCallable("createProAccount", ownerCallableAdapter("callables/admin/create_pro_account", isAdminCaller, "Action réservée aux administrateurs.")));
 
+/// Back-office : supprimer un compte ou un établissement avec leurs données (administrateurs seulement) ///
+export const adminDeleteAccount = onCall({ timeoutSeconds: 300 }, limitCallable("adminDeleteAccount", ownerCallableAdapter("callables/admin/delete_account_admin", isAdminCaller, "Action réservée aux administrateurs.")));
+export const adminDeleteEstablishment = onCall({ timeoutSeconds: 300 }, limitCallable("adminDeleteEstablishment", ownerCallableAdapter("callables/admin/delete_establishment_admin", isAdminCaller, "Action réservée aux administrateurs.")));
+
 /// Abonnement Premium, souscrit sur le site (réponse { url }) ///
 export const createCheckoutSession = onCall({ secrets: STRIPE_SECRET_PARAMS }, limitCallable("createCheckoutSession", callableAdapter("callables/billing/create_checkout_session")));
 export const createPortalSession = onCall({ secrets: STRIPE_SECRET_PARAMS }, limitCallable("createPortalSession", callableAdapter("callables/billing/create_portal_session")));

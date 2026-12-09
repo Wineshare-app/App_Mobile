@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { doc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { useDocumentData } from "@/lib/firebase/hooks";
@@ -9,6 +9,8 @@ import type { UserAccount } from "@/lib/users";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Spinner, Alert } from "@/components/ui/Feedback";
+import { Button } from "@/components/ui/Button";
+import { DeleteAccountDialog } from "@/components/users/DeleteAccountDialog";
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -21,6 +23,8 @@ function Field({ label, value }: { label: string; value: string }) {
 
 export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const ref = useMemo(() => doc(db(), "users", id), [id]);
   const { data: user, error } = useDocumentData<UserAccount>(ref);
 
@@ -32,7 +36,7 @@ export default function UserDetailPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader title={name} />
+      <PageHeader title={name} actions={<Button variant="destructive" onClick={() => setConfirmingDelete(true)}>Supprimer le compte</Button>} />
       <Card>
         <CardHeader><h2 className="font-display text-base font-bold">Identité</h2></CardHeader>
         <CardBody className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -57,6 +61,8 @@ export default function UserDetailPage() {
           <Field label="Abonnements" value={String(user.userData?.followingCount ?? 0)} />
         </CardBody>
       </Card>
+      <DeleteAccountDialog uids={[id]} open={confirmingDelete} onClose={() => setConfirmingDelete(false)} onDone={() => router.push("/users")} />
+      <DeleteAccountDialog uids={[id]} open={confirmingDelete} onClose={() => setConfirmingDelete(false)} onDone={() => router.push("/users")} />
     </div>
   );
 }
