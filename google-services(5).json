@@ -1,0 +1,107 @@
+{
+  "project_info": {
+    "project_number": "446721771280",
+    "firebase_url": "https://wineshare-448aa-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "wineshare-448aa",
+    "storage_bucket": "wineshare-448aa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446721771280:android:78554274da7eb487f14795",
+        "android_client_info": {
+          "package_name": "com.wineshare.client"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "446721771280-88un8g43drb732opkvnl5jjbbs45j5uc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wineshare.client",
+            "certificate_hash": "822f5e3fb1b3c58511ee419ee4f2b297f4af2216"
+          }
+        },
+        {
+          "client_id": "446721771280-fatji3jm47evt5eb4r7ufqkrj911kehe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wineshare.client",
+            "certificate_hash": "f712cab773acd1c8d29671a33c0b240c5e13cd52"
+          }
+        },
+        {
+          "client_id": "446721771280-62k11b7a17253m9a2ainn1hvbftnjr6e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwC2pC93wbMTv_ei_NXQKIhtC8i9WV_a4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "446721771280-62k11b7a17253m9a2ainn1hvbftnjr6e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "446721771280-3tk4bv63n5g87gfpeu05k3aq7ha1t0gv.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.wineshare.pro"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446721771280:android:35d7c306a19eacecf14795",
+        "android_client_info": {
+          "package_name": "com.wineshare.pro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "446721771280-d1ieahop3d77mdi6p7g6fh1hqe8clqn8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wineshare.pro",
+            "certificate_hash": "f712cab773acd1c8d29671a33c0b240c5e13cd52"
+          }
+        },
+        {
+          "client_id": "446721771280-62k11b7a17253m9a2ainn1hvbftnjr6e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwC2pC93wbMTv_ei_NXQKIhtC8i9WV_a4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "446721771280-62k11b7a17253m9a2ainn1hvbftnjr6e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "446721771280-3tk4bv63n5g87gfpeu05k3aq7ha1t0gv.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.wineshare.pro"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

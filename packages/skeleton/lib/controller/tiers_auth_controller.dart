@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -11,6 +12,39 @@ import 'package:ui_kosmos_v4/checkbox/checkbox.dart';
 import 'package:skeleton/view/widget/legal_text.dart';
 
 abstract class TiersAuthController {
+  /// Connexion réussie via Google sur un compte existant : crée le document
+  /// `users/{uid}` s'il manque (après acceptation des CGU).
+  static Future<bool> _ensureUserDocument(BuildContext context, WidgetRef ref,
+      String email, SkeletonAppConfig? config) async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return false;
+      final doc =
+          await FirebaseFirestore.instance.collection("users").doc(uid).get();
+      if (doc.exists && doc.data()?["createdAt"] != null) return true;
+      final accepted = await _showCguBottomSheet(context, ref);
+      if (accepted != true) {
+        await FirebaseAuth.instance.signOut();
+        return false;
+      }
+      await UserController.createNewUserDocument(
+        uid,
+        email,
+        null,
+        null,
+        "users",
+        config?.authentificationConfig.getUserType != null
+            ? (await config!.authentificationConfig.getUserType!(context))
+            : config!.authentificationConfig.userType,
+      );
+      return true;
+    } catch (e) {
+      PopupAlert.toast(context, FToast().init(context),
+          title: "utils.error".tr(), subtitle: e.toString());
+      return false;
+    }
+  }
+
   static Future<bool> signInWithTiers(
       BuildContext context, WidgetRef ref, AuthTiers authTiers) async {
     try {
@@ -58,7 +92,12 @@ abstract class TiersAuthController {
           if (r) {
             final googleRep = await KosmosAuth.signInWithGoogle(googleUser);
             final googleOk = googleRep.fold((_) => false, (_) => true);
-            if (googleOk) return true;
+            if (googleOk) {
+              // Compte présent dans Firebase Auth mais sans document `users`
+              // (inscription interrompue) : sans lui l'app renvoie à la connexion.
+              return await _ensureUserDocument(
+                  context, ref, googleUser.email, config);
+            }
 
             final password = await _getPassword(context, ref);
             if (password == null) return false;
@@ -86,17 +125,30 @@ abstract class TiersAuthController {
                   subtitle: "package.kosmos-auth.error-default".tr());
               return false;
             }, (r) async {
-              await UserController.createNewUserDocument(
-                FirebaseAuth.instance.currentUser!.uid,
-                googleUser.email,
-                null,
-                null,
-                "users",
-                config?.authentificationConfig.getUserType != null
-                    ? (await config!
-                        .authentificationConfig.getUserType!(context))
-                    : config!.authentificationConfig.userType,
-              );
+              try {
+                await UserController.createNewUserDocument(
+                  FirebaseAuth.instance.currentUser!.uid,
+                  googleUser.email,
+                  null,
+                  null,
+                  "users",
+                  config?.authentificationConfig.getUserType != null
+                      ? (await config!
+                          .authentificationConfig.getUserType!(context))
+                      : config!.authentificationConfig.userType,
+                );
+              } catch (e) {
+                // Le compte Auth existe déjà : on le retire pour ne pas laisser
+                // d'orphelin, et on affiche la vraie cause.
+                try {
+                  await FirebaseAuth.instance.currentUser?.delete();
+                } catch (_) {
+                  await FirebaseAuth.instance.signOut();
+                }
+                PopupAlert.toast(context, FToast().init(context),
+                    title: "utils.error".tr(), subtitle: e.toString());
+                return false;
+              }
               // KosmosAuth.sendEmailVerification(
               //     FirebaseAuth.instance.currentUser!.uid);
               // await PopupAlert.dialogBox(
