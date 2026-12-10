@@ -8,7 +8,7 @@ export const isPlan = (v: unknown): v is Plan => (PLANS as readonly unknown[]).i
 const DAY_MS = 86_400_000;
 /** Offre Fondateur ouverte jusqu'au 31 décembre 2026 inclus, heure de Paris. */
 export const FOUNDER_DEADLINE_MS = Date.parse("2026-12-31T23:59:59+01:00");
-export const FOUNDER_PLACES = 50;
+export const FOUNDER_PLACES = 30;
 export const FOUNDER_PAID_MONTHS = 12;
 /** CGV article 5.3 : délai de régularisation après un paiement en échec. */
 const GRACE_MS = 7 * DAY_MS;

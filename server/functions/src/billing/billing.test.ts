@@ -56,9 +56,9 @@ test("refus de paiement : KYB non validé, abonnement en cours, offre Fondateur 
   assert.equal(checkoutRefusal({ ...ok, plan: "monthly", statuses: ["canceled"] }), null);
 });
 
-test("places Fondateur : 50 au plus, les réservations échues se libèrent, les confirmées restent", () => {
+test("places Fondateur : 30 au plus, les réservations échues se libèrent, les confirmées restent", () => {
   const full: Record<string, number> = {};
-  for (let i = 0; i < 50; i++) full[`u${i}`] = 0;
+  for (let i = 0; i < 30; i++) full[`u${i}`] = 0;
   assert.equal(reserveFounder(full, "new", NOW), null);
   assert.equal(reserveFounder(full, "u1", NOW)!.u1, 0, "une place confirmée ne redevient pas temporaire");
   const next = reserveFounder({ ...full, u0: NOW - 1 }, "new", NOW)!;

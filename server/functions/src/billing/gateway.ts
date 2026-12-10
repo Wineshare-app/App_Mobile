@@ -57,7 +57,7 @@ export async function kybStatusOf(uid: string): Promise<unknown> {
 
 const foundersRef = () => firestore().collection("billing").doc("founders");
 
-/** Réserve une place Fondateur ; false si les 50 sont prises. */
+/** Réserve une place Fondateur ; false si les 30 sont prises. */
 export async function takeFounderPlace(uid: string, nowMs: number): Promise<boolean> {
   return firestore().runTransaction(async (tx) => {
     const holders = (await tx.get(foundersRef())).get("holders") ?? {};

@@ -21,7 +21,7 @@ export default async (data: { plan?: unknown } | null, request: CallableRequest)
   for (const session of open.data) await stripe.checkout.sessions.expire(session.id);
 
   if (plan === "founder" && !(await takeFounderPlace(uid, nowMs))) {
-    throw new HttpsError("resource-exhausted", "Les 50 places Fondateur sont prises.");
+    throw new HttpsError("resource-exhausted", "Les 30 places Fondateur sont prises.");
   }
 
   const trial = trialDaysFor(plan, statuses.some((s) => s !== "incomplete_expired"));
