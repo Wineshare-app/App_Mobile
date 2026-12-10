@@ -48,6 +48,7 @@ dependencies:
   connectivity_plus:
   flutter_easyloading:
   pin_code_fields:
+  purchases_flutter: ^10.16.0 # RevenueCat (abonnement Premium)
 
   flutter_native_splash:
   flutter_launcher_icons:

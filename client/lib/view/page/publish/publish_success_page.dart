@@ -29,8 +29,15 @@ class PublishSuccessPage extends HookConsumerWidget {
       }
     }
 
-    // La note d'expérience porte sur un établissement : rien à noter pour un salon.
-    if (post.salonId != null) {
+    // Texte selon le lieu : référencé, sans lieu, à la maison (avec ou sans caviste). Rien à noter hors d'un établissement.
+    final placeName = post.establishment.name;
+    final bought = post.boughtAt?.name ?? '';
+    final message = post.isAtHome
+        ? (bought.isEmpty ? 'app.publish.success.message-home'.tr() : 'app.publish.success.message-home-bought'.tr(namedArgs: {'place': bought}))
+        : post.salonId != null || post.establishmentId.isEmpty
+            ? (post.salonId != null ? 'app.publish.success.message-place'.tr(namedArgs: {'place': placeName}) : 'app.publish.success.message-no-place'.tr())
+            : 'app.publish.success.message-place'.tr(namedArgs: {'place': placeName});
+    if (post.salonId != null || post.establishmentId.isEmpty) {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -41,8 +48,8 @@ class PublishSuccessPage extends HookConsumerWidget {
           body: SafeArea(
             child: WsEmptyState(
               icon: WsGlyphs.calendar,
-              title: 'app.publish.success.title'.tr(),
-              message: 'app.publish.success.message'.tr(),
+              title: 'app.publish.success.title-online'.tr(),
+              message: message,
               actionLabel: 'app.publish.success.later'.tr(),
               onAction: () => backToShell(context),
             ),
@@ -59,7 +66,7 @@ class PublishSuccessPage extends HookConsumerWidget {
         backgroundColor: WsColor.feedBackground,
         body: SafeArea(
           child: WsPublishSuccess(
-            title: 'app.publish.success.title'.tr(), message: 'app.publish.success.message'.tr(),
+            title: 'app.publish.success.title-online'.tr(), message: message,
             ratePrefix: 'app.publish.success.rate-prefix'.tr(), placeName: post.establishment.name,
             rating: rating.value, onRating: (v) => rating.value = v,
             submitLabel: 'app.publish.success.rate-submit'.tr(), laterLabel: 'app.publish.success.later'.tr(),

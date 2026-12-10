@@ -8,10 +8,19 @@ import '../theme/ws_text.dart';
 class WsStatCard extends StatelessWidget {
   final String value;
   final String label;
-  const WsStatCard({super.key, required this.value, required this.label});
+
+  /// Touche la carte (liste des amis, des abonnés…) ; null = carte inerte.
+  final VoidCallback? onTap;
+  const WsStatCard({super.key, required this.value, required this.label, this.onTap});
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: _card(),
+      );
+
+  Widget _card() => Container(
         padding: EdgeInsets.all(formatWidth(WsDimens.statPadding)),
         decoration: BoxDecoration(border: Border.all(color: WsColor.formCardBorder), borderRadius: BorderRadius.circular(r(WsDimens.profileRadius))),
         child: Column(mainAxisSize: MainAxisSize.min, children: [

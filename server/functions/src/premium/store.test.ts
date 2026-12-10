@@ -62,5 +62,5 @@ test("l'abonnement est écrit en fusion et tous ses autres champs sont réécrit
   s.write(expired);
   const [set] = s.writes;
   assert.equal(set.merge, true);
-  assert.deepEqual(Object.keys(set.data).sort(), ["environment", "lastEventId", "lastEventMs", "plan", "premium", "premiumUntil", "store", "willRenew"]);
+  assert.deepEqual(Object.keys(set.data).sort(), ["environment", "lastEventId", "lastEventMs", "premium", "premiumUntil", "store", "willRenew"]);
 });

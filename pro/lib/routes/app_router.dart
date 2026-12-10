@@ -15,6 +15,7 @@ import 'package:wineshare_pro/view/page/events/events_tab_page.dart';
 import 'package:wineshare_pro/view/page/events/promotion_form_page.dart';
 import 'package:wineshare_pro/view/page/messages/messages_tab_page.dart';
 import 'package:wineshare_pro/view/page/notifications/notifications_page.dart';
+import 'package:wineshare_pro/view/page/premium_page.dart';
 import 'package:wineshare_pro/view/page/profile/user_profile_page.dart';
 import 'package:wineshare_pro/view/page/pro_success_page.dart';
 import 'package:wineshare_pro/view/page/report/report_page.dart';
@@ -162,6 +163,10 @@ import 'package:wineshare_pro/view/shell/pro_shell_page.dart';
 
     /// Import CSV de la carte : plein écran, ouvert de l'en-tête de l'onglet « Carte ».
     AutoRoute(path: "wine-import", page: WineImportPage),
+
+    /// « Passez Premium » (p-097) : plein écran, ouvert des Paramètres, des bandeaux de quota et de
+    /// « Abonnement requis ».
+    AutoRoute(path: "premium", page: PremiumPage),
 
     /// Signalement d'un avis (package_signalement) : plein écran, sans barre d'onglets.
     AutoRoute(path: "report", page: ReportPage),

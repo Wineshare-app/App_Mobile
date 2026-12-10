@@ -10,13 +10,17 @@ import '../theme/ws_dimens.dart';
 import '../theme/ws_glyphs.dart';
 import '../theme/ws_text.dart';
 
-/// « Recadrer votre image » (Figma 477:9449) : carré 1:1, grille, Recadrer / Orientation (90°), fermer / valider.
+/// « Recadrer votre image » (Figma 477:9449) : ratio [aspectRatio] (carré 1:1 par défaut), grille, Recadrer / Orientation (90°), fermer / valider.
 class WsImageCropper extends StatefulWidget {
   final File source;
   final String title, cropLabel, rotateLabel;
   final void Function(File cropped) onDone;
   final VoidCallback onClose;
-  const WsImageCropper({super.key, required this.source, required this.title, required this.cropLabel, required this.rotateLabel, required this.onDone, required this.onClose});
+
+  /// Largeur / hauteur du cadre. Pour une publication : celui du fil d'actualité (voir [WsDimens.feedMediaAspect]), pour que le recadrage
+  /// montre exactement ce que les lecteurs verront.
+  final double aspectRatio;
+  const WsImageCropper({super.key, required this.source, required this.title, required this.cropLabel, required this.rotateLabel, required this.onDone, required this.onClose, this.aspectRatio = 1});
 
   @override
   State<WsImageCropper> createState() => _WsImageCropperState();
@@ -90,8 +94,8 @@ class _WsImageCropperState extends State<WsImageCropper> {
                   : Crop(
                       controller: _crop,
                       image: _bytes!,
-                      aspectRatio: 1,
-                      initialRectBuilder: InitialRectBuilder.withSizeAndRatio(size: .95, aspectRatio: 1),
+                      aspectRatio: widget.aspectRatio,
+                      initialRectBuilder: InitialRectBuilder.withSizeAndRatio(size: .95, aspectRatio: widget.aspectRatio),
                       baseColor: WsColor.black,
                       maskColor: WsColor.overlay,
                       radius: 0,
@@ -103,7 +107,7 @@ class _WsImageCropperState extends State<WsImageCropper> {
               height: formatHeight(WsDimens.cropperPanel),
               decoration: BoxDecoration(color: WsColor.cropperPanel, borderRadius: BorderRadius.vertical(top: Radius.circular(r(WsDimens.formRadius)))),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text('1:1', style: WsText.cropperRatio),
+                Text(widget.aspectRatio == 1 ? '1:1' : widget.aspectRatio.toStringAsFixed(2).replaceAll('.', ',') + ':1', style: WsText.cropperRatio),
                 sh(12),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                   _Tool(icon: WsGlyphs.crop, label: widget.cropLabel, active: true, onTap: null),

@@ -2,7 +2,7 @@ import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onBudgetAlertHandler } from "./billing/on_budget_alert";
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
-import { ALGOLIA_SECRET_PARAMS, MAILER_SECRET_PARAMS, MUX_SECRET_PARAMS, STRIPE_SECRET_PARAMS } from "../config/secrets";
+import { ALGOLIA_SECRET_PARAMS, MAILER_SECRET_PARAMS, MUX_SECRET_PARAMS } from "../config/secrets";
 import { documentCreatedAdapter, documentDeletedAdapter, documentUpdatedAdapter, documentWrittenAdapter, scheduleAdapter } from "../runtime/v2";
 
 /** Start Skeleton Part */
@@ -20,9 +20,6 @@ export const onCreateUser = onDocumentCreated({ document: "users/{userId}", secr
 // `secrets: []` explicite : sans lui, le CLI Firebase ne retire pas les anciennes liaisons (STRIPE_*) d'une fonction redéployée sans secret.
 export const onDeleteUser = onDocumentDeleted({ document: "users/{userId}", secrets: [] }, documentDeletedAdapter("triggers/user/on_delete_user"));
 /** End Skeleton Part */
-
-/** Abonnement Premium : un compte supprimé est résilié chez Stripe (retry : un débit ne doit pas survivre à une panne passagère). */
-export const onDeleteUserBilling = onDocumentDeleted({ document: "users/{userId}", secrets: STRIPE_SECRET_PARAMS, retry: true }, documentDeletedAdapter("triggers/billing/on_delete_user_billing"));
 
 /** Skeleton : Budget — coupe-circuit facturation (retour Spark si dépassement) */
 export const onBudgetAlert = onMessagePublished("budget-alerts", onBudgetAlertHandler);
@@ -52,6 +49,7 @@ export const onCreatePostNotification = onDocumentCreated("posts/{postId}", docu
 // Inscription à un évènement → notification du pro organisateur. Pas de retry, comme les autres notifications.
 export const onCreateReservationNotification = onDocumentCreated("users/{userId}/reservations/{eventId}", documentCreatedAdapter("triggers/notifications/on_create_reservation_notification"));
 export const onCreateShareNotification = onDocumentCreated("posts/{postId}/shares/{userId}", documentCreatedAdapter("triggers/notifications/on_create_share_notification"));
+export const onCreateFollowerNotification = onDocumentCreated("users/{userId}/followers/{followerUid}", documentCreatedAdapter("triggers/notifications/on_create_follower_notification"));
 export const onCreatePostFollowersNotification = onDocumentCreated("posts/{postId}", documentCreatedAdapter("triggers/notifications/on_create_post_followers_notification"));
 // Toutes les heures, en europe-west1 (Cloud Scheduler y est déjà actif). Fenêtre de 23 à 25 h, id idempotent : voir event_reminders.ts.
 export const eventReminders = onSchedule({ schedule: "every 60 minutes", region: "europe-west1" }, scheduleAdapter("triggers/events/event_reminders"));

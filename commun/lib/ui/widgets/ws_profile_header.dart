@@ -58,7 +58,10 @@ class WsProfileExpanded extends StatelessWidget {
   final int? bioMaxLines;
   /// Tap sur « Lire plus… » dans la bio (transmis à `WsExpandableText`).
   final VoidCallback? onBioExpand;
-  const WsProfileExpanded({super.key, required this.profile, required this.labels, required this.ctas, this.bioMaxLines = defaultBioMaxLines, this.onBioExpand});
+
+  /// Touches sur « Amis » et « Abonnés » (listes) ; null = carte inerte (profil d'un autre : ses listes ne sont pas lisibles).
+  final VoidCallback? onFriendsTap, onFollowersTap;
+  const WsProfileExpanded({super.key, required this.profile, required this.labels, required this.ctas, this.bioMaxLines = defaultBioMaxLines, this.onBioExpand, this.onFriendsTap, this.onFollowersTap});
 
   @override
   Widget build(BuildContext context) {
@@ -68,9 +71,9 @@ class WsProfileExpanded extends StatelessWidget {
       _Identity(profile: profile, showPseudo: true, subtitle: city.isEmpty ? null : Text(city, key: const ValueKey('profile-city'), style: WsText.profileCity, maxLines: 1, overflow: TextOverflow.ellipsis)),
       sh(WsDimens.profileInnerGap),
       Row(children: [
-        for (final (i, s) in [(profile.postCount, labels.posts), (profile.wineCount, labels.wines), (profile.friendCount, labels.friends), (profile.followerCount, labels.followers)].indexed) ...[
+        for (final (i, s) in [(profile.postCount, labels.posts, null), (profile.wineCount, labels.wines, null), (profile.friendCount, labels.friends, onFriendsTap), (profile.followerCount, labels.followers, onFollowersTap)].indexed) ...[
           if (i > 0) sw(WsDimens.statGap),
-          Expanded(child: WsStatCard(value: '${s.$1 < 0 ? 0 : s.$1}', label: s.$2)),
+          Expanded(child: WsStatCard(value: '${s.$1 < 0 ? 0 : s.$1}', label: s.$2, onTap: s.$3)),
         ],
       ]),
       if (bio.isNotEmpty) ...[

@@ -126,7 +126,7 @@ void main() {
     await _pump(tester, await _host());
 
     expect(find.text('Créer un évènement'), findsOneWidget);
-    expect(find.text('Compte Premium requis'), findsNothing);
+    expect(find.text('Abonnement requis'), findsNothing);
     expect(_footerEnabled(tester, 'Publier l’évènement'), isFalse);
 
     await tester.enterText(find.widgetWithText(TextField, 'Soirée dégustation Bordeaux'), 'Soirée Bordeaux');
@@ -153,20 +153,20 @@ void main() {
     expect(find.text('Soirée Bordeaux'), findsOneWidget);
   });
 
-  testWidgets('quota atteint : « Compte Premium requis » posée sur la création, « Fermer » la ferme', (tester) async {
+  testWidgets('quota atteint : « Abonnement requis » posée sur la création, « Annuler » la ferme', (tester) async {
     final router = _TestRouter();
     await _pump(tester, await _host(events: 3, router: router));
     router.push(EventFormRoute());
     await tester.pumpAndSettle();
 
     expect(find.byType(EventFormPage), findsOneWidget);
-    expect(find.text('Compte Premium requis'), findsOneWidget);
-    expect(find.text('Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, il faut un compte Premium.', findRichText: true),
+    expect(find.text('Abonnement requis'), findsOneWidget);
+    expect(find.text('Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, vous devez passer à l’abonnement Premium.', findRichText: true),
         findsOneWidget);
 
-    await tester.tap(find.text('Fermer'));
+    await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
-    expect(find.text('Compte Premium requis'), findsNothing);
+    expect(find.text('Abonnement requis'), findsNothing);
     expect(find.byType(EventFormPage), findsNothing);
   });
 
@@ -177,14 +177,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EventFormPage), findsOneWidget);
-    expect(find.text('Compte Premium requis'), findsNothing);
+    expect(find.text('Abonnement requis'), findsNothing);
   });
 
   testWidgets('quota illisible : le formulaire reste ouvert, sans erreur', (tester) async {
     await _pump(tester, await _host(repo: _OfflineRepo()));
 
     expect(find.text('Créer un évènement'), findsOneWidget);
-    expect(find.text('Compte Premium requis'), findsNothing);
+    expect(find.text('Abonnement requis'), findsNothing);
   });
 
   testWidgets('modification : préremplie, jamais de modale de quota', (tester) async {
@@ -195,7 +195,7 @@ void main() {
     expect(find.text('Atelier accords mets-vins'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('03/10/30 19h00'), findsOneWidget);
-    expect(find.text('Compte Premium requis'), findsNothing);
+    expect(find.text('Abonnement requis'), findsNothing);
     // Rien de modifié, mais tout est valide : l'enregistrement reste possible.
     expect(_footerEnabled(tester, 'Modifier l’évènement'), isTrue);
   });

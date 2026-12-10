@@ -10,10 +10,19 @@ import 'package:wineshare/util/require_login.dart';
 /// Ouvre la conversation avec un particulier (spec réseau §3.3) : ✎ « Nouveau message » et
 /// « Contacter » du profil (tm-profil). Tout particulier peut écrire à tout autre.
 abstract final class ChatActions {
+  /// Uid dont le profil est ouvert PAR-DESSUS leur conversation (touche sur l'en-tête du tchat). Tant qu'il l'est, « Contacter » ne
+  /// doit pas empiler une seconde conversation : chat → profil → chat → profil… sans fin ; il revient à la conversation déjà dessous.
+  static String? profileFromChat;
+
   static Future<void> open(BuildContext context, WidgetRef ref, String uid) async {
     if (!await requireLogin(context) || !context.mounted) return;
     final me = FirebaseAuth.instance.currentUser!.uid;
     if (me == uid) return;
+    if (profileFromChat == uid) {
+      profileFromChat = null;
+      context.router.root.pop();
+      return;
+    }
     // Les étapes d'`openOTOchat`, sauf la navigation : le package pousse `app/tchat/{id}` depuis le routeur
     // du `context`, introuvable depuis un onglet du shell (routeur imbriqué) ; on pousse depuis la racine.
     try {

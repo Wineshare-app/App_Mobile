@@ -88,8 +88,24 @@ class PostRepository {
 
   String newPostId() => _posts.doc().id;
 
+  /// Clé du vin dans `tastedWines` : l'id du catalogue, sinon (vin saisi à la main) le nom ramené à `nom-{minuscules sans accents, a-z0-9 et tirets}`.
+  /// Sans cette clé, un vin tapé à la main ne comptait jamais dans « Vins ». null si ni id ni nom exploitable.
+  static String? tastedWineKey(String? wineId, String? wineName) {
+    if (wineId != null && wineId.trim().isNotEmpty) return wineId.trim();
+    const from = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ';
+    const to = 'aaaaaaceeeeiiiinooooouuuuyyoa';
+    final lower = (wineName ?? '').trim().toLowerCase();
+    final b = StringBuffer();
+    for (final c in lower.split('')) {
+      final i = from.indexOf(c);
+      b.write(i >= 0 ? to[i] : c);
+    }
+    final slug = b.toString().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+    return slug.isEmpty ? null : 'nom-${slug.length > 80 ? slug.substring(0, 80) : slug}';
+  }
+
   /// posts/{draft.id} — createdAt serveur, compteurs et statut forcés (spec feed §2) + compteurs de l'auteur
-  /// (spec profil §2) : postCount +1 ; wineCount +1 si `wineId` inédit (users/{uid}/tastedWines/{wineId}).
+  /// (spec profil §2) : postCount +1 ; wineCount +1 si le vin est inédit (users/{uid}/tastedWines/{clé}, voir [tastedWineKey]).
   Future<void> create(PostModel draft) async {
     final user = _db.collection(FsCollections.users).doc(draft.authorId);
     final counters = <String, Object>{'postCount': FieldValue.increment(1)};
@@ -101,8 +117,8 @@ class PostRepository {
         'likeCount': 0, 'replyCount': 0, 'shareCount': 0,
         'status': 'published',
       });
-    final wineId = draft.wineId;
-    if (wineId != null && wineId.isNotEmpty) {
+    final wineId = tastedWineKey(draft.wineId, draft.wineName);
+    if (wineId != null) {
       final tasted = user.collection(FsCollections.tastedWines).doc(wineId);
       if (!(await tasted.get()).exists) {
         batch.set(tasted, {'createdAt': FieldValue.serverTimestamp()});

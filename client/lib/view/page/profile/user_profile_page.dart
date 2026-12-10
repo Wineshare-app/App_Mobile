@@ -11,6 +11,7 @@ import 'package:wineshare/routes/app_router.gr.dart';
 import 'package:wineshare/util/chat_actions.dart';
 import 'package:wineshare/util/profile_actions.dart';
 import 'package:wineshare/view/shell/app_shell_page.dart';
+import 'package:wineshare/view/widget/people_list_sheet.dart';
 
 /// Profil public (Figma 477:21082, p.4-9). Route racine `user/:uid`, lecture invitée.
 class UserProfilePage extends HookConsumerWidget {
@@ -73,7 +74,10 @@ class UserProfilePage extends HookConsumerWidget {
     // (pas de bandeau vide) ; au tap "Lire plus…" (onBioExpand), les deux basculent ensemble sur `null`
     // (bio entière) et la mesure suit alors la hauteur dépliée (plus de clipping).
     final bioMaxLines = bioExpanded.value ? null : WsProfileExpanded.defaultBioMaxLines;
-    final expanded = WsProfileExpanded(profile: p, labels: labels, ctas: ctas, bioMaxLines: bioMaxLines, onBioExpand: () => bioExpanded.value = true);
+    // Mes listes seulement : Firestore ne lit que MES amis et MES abonnés (règles), pas ceux d'un autre profil.
+    final onFriends = controller.isMe ? () => showPeopleSheet(context, PeopleKind.friends) : null;
+    final onFollowers = controller.isMe ? () => showPeopleSheet(context, PeopleKind.followers) : null;
+    final expanded = WsProfileExpanded(profile: p, labels: labels, ctas: ctas, bioMaxLines: bioMaxLines, onBioExpand: () => bioExpanded.value = true, onFriendsTap: onFriends, onFollowersTap: onFollowers);
     final measuredExpanded = WsProfileExpanded(profile: p, labels: labels, ctas: ctas, bioMaxLines: bioMaxLines);
     final menu = controller.isMe
         ? IconButton(padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 40, minHeight: 40), icon: const Icon(WsGlyphs.message, color: WsColor.navy),

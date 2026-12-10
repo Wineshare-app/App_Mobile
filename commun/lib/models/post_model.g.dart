@@ -90,6 +90,13 @@ _PostModel _$PostModelFromJson(Map<String, dynamic> json) => _PostModel(
   replyCount: json['replyCount'] == null ? 0 : asInt(json['replyCount']),
   shareCount: json['shareCount'] == null ? 0 : asInt(json['shareCount']),
   status: json['status'] as String? ?? 'published',
+  atHome: json['atHome'] as bool?,
+  boughtAt:
+      json['boughtAt'] == null
+          ? null
+          : PostEstablishment.fromJson(
+            json['boughtAt'] as Map<String, dynamic>,
+          ),
 );
 
 Map<String, dynamic> _$PostModelToJson(_PostModel instance) =>
@@ -111,4 +118,6 @@ Map<String, dynamic> _$PostModelToJson(_PostModel instance) =>
       'replyCount': instance.replyCount,
       'shareCount': instance.shareCount,
       'status': instance.status,
+      'atHome': instance.atHome,
+      'boughtAt': instance.boughtAt?.toJson(),
     };

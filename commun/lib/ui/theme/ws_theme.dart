@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:package_signalement/package_signalement.dart';
 import 'package:permissionrequest/permissons_package.dart';

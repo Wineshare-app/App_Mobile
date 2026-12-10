@@ -11,44 +11,45 @@
 // ignore_for_file: type=lint
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:auto_route/auto_route.dart' as _i27;
-import 'package:auto_route/empty_router_widgets.dart' as _i17;
-import 'package:commun/commun.dart' as _i31;
-import 'package:flutter/material.dart' as _i28;
-import 'package:kosmos_chat/kosmos_chat.dart' as _i16;
-import 'package:permissionrequest/permissons_package.dart' as _i29;
+import 'package:auto_route/auto_route.dart' as _i28;
+import 'package:auto_route/empty_router_widgets.dart' as _i18;
+import 'package:commun/commun.dart' as _i32;
+import 'package:flutter/material.dart' as _i29;
+import 'package:kosmos_chat/kosmos_chat.dart' as _i17;
+import 'package:permissionrequest/permissons_package.dart' as _i30;
 import 'package:skeleton/skeleton.dart' as _i1;
 
-import '../model/pro_promotion.dart' as _i32;
-import '../model/wine_entry.dart' as _i33;
+import '../model/pro_promotion.dart' as _i33;
+import '../model/wine_entry.dart' as _i34;
 import '../view/page/establishment/establishment_onboarding_page.dart' as _i4;
 import '../view/page/establishment/establishment_preview_page.dart' as _i5;
-import '../view/page/establishment/establishment_stats_page.dart' as _i22;
-import '../view/page/establishment/establishment_tab_page.dart' as _i21;
+import '../view/page/establishment/establishment_stats_page.dart' as _i23;
+import '../view/page/establishment/establishment_tab_page.dart' as _i22;
 import '../view/page/events/event_form_page.dart' as _i8;
-import '../view/page/events/events_tab_page.dart' as _i18;
+import '../view/page/events/events_tab_page.dart' as _i19;
 import '../view/page/events/promotion_form_page.dart' as _i9;
 import '../view/page/kyb/kyb_page.dart' as _i3;
-import '../view/page/maintenance_page.dart' as _i14;
-import '../view/page/messages/messages_tab_page.dart' as _i20;
+import '../view/page/maintenance_page.dart' as _i15;
+import '../view/page/messages/messages_tab_page.dart' as _i21;
 import '../view/page/notifications/notifications_page.dart' as _i7;
 import '../view/page/onboarding/permissions_page.dart' as _i2;
+import '../view/page/premium_page.dart' as _i13;
 import '../view/page/pro_success_page.dart' as _i10;
 import '../view/page/profile/user_profile_page.dart' as _i6;
-import '../view/page/report/report_page.dart' as _i13;
-import '../view/page/settings/blocked_users_page.dart' as _i26;
-import '../view/page/settings/my_account_page.dart' as _i24;
-import '../view/page/settings/phone_number_page.dart' as _i25;
-import '../view/page/settings/safe_settings_pages.dart' as _i23;
+import '../view/page/report/report_page.dart' as _i14;
+import '../view/page/settings/blocked_users_page.dart' as _i27;
+import '../view/page/settings/my_account_page.dart' as _i25;
+import '../view/page/settings/phone_number_page.dart' as _i26;
+import '../view/page/settings/safe_settings_pages.dart' as _i24;
 import '../view/page/wine_list/wine_form_page.dart' as _i11;
 import '../view/page/wine_list/wine_import_page.dart' as _i12;
-import '../view/page/wine_list/wine_list_tab_page.dart' as _i19;
-import '../view/shell/pro_shell_page.dart' as _i15;
-import 'kyb_guard.dart' as _i30;
+import '../view/page/wine_list/wine_list_tab_page.dart' as _i20;
+import '../view/shell/pro_shell_page.dart' as _i16;
+import 'kyb_guard.dart' as _i31;
 
-class AppRouter extends _i27.RootStackRouter {
+class AppRouter extends _i28.RootStackRouter {
   AppRouter({
-    _i28.GlobalKey<_i28.NavigatorState>? navigatorKey,
+    _i29.GlobalKey<_i29.NavigatorState>? navigatorKey,
     required this.isConnectedGuard,
     required this.permissionGuard,
     required this.kybGuard,
@@ -57,34 +58,34 @@ class AppRouter extends _i27.RootStackRouter {
 
   final _i1.IsConnectedGuard isConnectedGuard;
 
-  final _i29.PermissionGuard permissionGuard;
+  final _i30.PermissionGuard permissionGuard;
 
-  final _i30.KybGuard kybGuard;
+  final _i31.KybGuard kybGuard;
 
   final _i1.IsNotConnectedGuard isNotConnectedGuard;
 
   @override
-  final Map<String, _i27.PageFactory> pagesMap = {
+  final Map<String, _i28.PageFactory> pagesMap = {
     LoggedUserAppCoreRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.LoggedUserAppCorePage(),
       );
     },
     AuthParentRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.AuthParentPage(),
       );
     },
     PermissionsRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i2.PermissionsPage(),
       );
     },
     KybRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i3.KybPage(),
       );
@@ -92,7 +93,7 @@ class AppRouter extends _i27.RootStackRouter {
     EstablishmentOnboardingRoute.name: (routeData) {
       final args = routeData.argsAs<EstablishmentOnboardingRouteArgs>(
           orElse: () => const EstablishmentOnboardingRouteArgs());
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i4.EstablishmentOnboardingPage(
           key: args.key,
@@ -101,7 +102,7 @@ class AppRouter extends _i27.RootStackRouter {
       );
     },
     EstablishmentPreviewRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i5.EstablishmentPreviewPage(),
       );
@@ -110,7 +111,7 @@ class AppRouter extends _i27.RootStackRouter {
       final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<UserProfileRouteArgs>(
           orElse: () => UserProfileRouteArgs(uid: pathParams.getString('uid')));
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i6.UserProfilePage(
           key: args.key,
@@ -119,7 +120,7 @@ class AppRouter extends _i27.RootStackRouter {
       );
     },
     NotificationsRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i7.NotificationsPage(),
       );
@@ -127,7 +128,7 @@ class AppRouter extends _i27.RootStackRouter {
     EventFormRoute.name: (routeData) {
       final args = routeData.argsAs<EventFormRouteArgs>(
           orElse: () => const EventFormRouteArgs());
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i8.EventFormPage(
           key: args.key,
@@ -138,7 +139,7 @@ class AppRouter extends _i27.RootStackRouter {
     PromotionFormRoute.name: (routeData) {
       final args = routeData.argsAs<PromotionFormRouteArgs>(
           orElse: () => const PromotionFormRouteArgs());
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i9.PromotionFormPage(
           key: args.key,
@@ -148,7 +149,7 @@ class AppRouter extends _i27.RootStackRouter {
     },
     ProSuccessRoute.name: (routeData) {
       final args = routeData.argsAs<ProSuccessRouteArgs>();
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i10.ProSuccessPage(
           key: args.key,
@@ -160,7 +161,7 @@ class AppRouter extends _i27.RootStackRouter {
     WineFormRoute.name: (routeData) {
       final args = routeData.argsAs<WineFormRouteArgs>(
           orElse: () => const WineFormRouteArgs());
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i11.WineFormPage(
           key: args.key,
@@ -169,16 +170,22 @@ class AppRouter extends _i27.RootStackRouter {
       );
     },
     WineImportRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i12.WineImportPage(),
       );
     },
+    PremiumRoute.name: (routeData) {
+      return _i28.MaterialPageX<dynamic>(
+        routeData: routeData,
+        child: const _i13.PremiumPage(),
+      );
+    },
     ReportRoute.name: (routeData) {
       final args = routeData.argsAs<ReportRouteArgs>();
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: _i13.ReportPage(
+        child: _i14.ReportPage(
           key: args.key,
           postId: args.postId,
         ),
@@ -189,7 +196,7 @@ class AppRouter extends _i27.RootStackRouter {
       final args = routeData.argsAs<LegalInformationRouteArgs>(
           orElse: () =>
               LegalInformationRouteArgs(info: pathParams.getString('info')));
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i1.LegalInformationPage(
           key: args.key,
@@ -198,19 +205,19 @@ class AppRouter extends _i27.RootStackRouter {
       );
     },
     MaintenanceRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i14.MaintenancePage(),
+        child: const _i15.MaintenancePage(),
       );
     },
     ProShellRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i15.ProShellPage(),
+        child: const _i16.ProShellPage(),
       );
     },
     ProfileParentRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.ProfileParentPage(),
       );
@@ -220,9 +227,9 @@ class AppRouter extends _i27.RootStackRouter {
       final args = routeData.argsAs<TchatMessageRouteArgs>(
           orElse: () =>
               TchatMessageRouteArgs(tchatId: pathParams.getString('tchatId')));
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: _i16.TchatMessagePage(
+        child: _i17.TchatMessagePage(
           key: args.key,
           tchatId: args.tchatId,
           tchat: args.tchat,
@@ -234,54 +241,54 @@ class AppRouter extends _i27.RootStackRouter {
       final args = routeData.argsAs<MediaPreviewerSpecialRouteArgs>(
           orElse: () => MediaPreviewerSpecialRouteArgs(
               tchatId: pathParams.getString('tchatId')));
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: _i16.MediaPreviewerSpecialPage(
+        child: _i17.MediaPreviewerSpecialPage(
           key: args.key,
           tchatId: args.tchatId,
         ),
       );
     },
     EstablishmentTabRouter.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i17.EmptyRouterPage(),
+        child: const _i18.EmptyRouterPage(),
       );
     },
     EventsTabRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i18.EventsTabPage(),
+        child: const _i19.EventsTabPage(),
       );
     },
     WineListTabRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i19.WineListTabPage(),
+        child: const _i20.WineListTabPage(),
       );
     },
     MessagesTabRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i20.MessagesTabPage(),
+        child: const _i21.MessagesTabPage(),
       );
     },
     EstablishmentTabRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i21.EstablishmentTabPage(),
+        child: const _i22.EstablishmentTabPage(),
       );
     },
     EstablishmentStatsRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i22.EstablishmentStatsPage(),
+        child: const _i23.EstablishmentStatsPage(),
       );
     },
     SafeSettingsRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i23.SafeSettingsPage(),
+        child: const _i24.SafeSettingsPage(),
       );
     },
     SafeSubNodeRoute.name: (routeData) {
@@ -289,48 +296,48 @@ class AppRouter extends _i27.RootStackRouter {
       final args = routeData.argsAs<SafeSubNodeRouteArgs>(
           orElse: () => SafeSubNodeRouteArgs(
               parentCelluleTag: pathParams.getString('nodeTag')));
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: _i23.SafeSubNodePage(
+        child: _i24.SafeSubNodePage(
           key: args.key,
           parentCelluleTag: args.parentCelluleTag,
         ),
       );
     },
     MyAccountRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i24.MyAccountPage(),
+        child: const _i25.MyAccountPage(),
       );
     },
     ChangeEmailRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.ChangeEmailPage(),
       );
     },
     ChangePasswordRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.ChangePasswordPage(),
       );
     },
     PhoneNumberRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i25.PhoneNumberPage(),
+        child: const _i26.PhoneNumberPage(),
       );
     },
     BlockedUsersRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
-        child: const _i26.BlockedUsersPage(),
+        child: const _i27.BlockedUsersPage(),
       );
     },
     LoginRoute.name: (routeData) {
       final args = routeData.argsAs<LoginRouteArgs>(
           orElse: () => const LoginRouteArgs());
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: _i1.LoginPage(
           key: args.key,
@@ -339,19 +346,19 @@ class AppRouter extends _i27.RootStackRouter {
       );
     },
     PhoneLoginRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.PhoneLoginPage(),
       );
     },
     CreateAccountRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.CreateAccountPage(),
       );
     },
     ResetPasswordRoute.name: (routeData) {
-      return _i27.MaterialPageX<dynamic>(
+      return _i28.MaterialPageX<dynamic>(
         routeData: routeData,
         child: const _i1.ResetPasswordPage(),
       );
@@ -359,14 +366,14 @@ class AppRouter extends _i27.RootStackRouter {
   };
 
   @override
-  List<_i27.RouteConfig> get routes => [
-        _i27.RouteConfig(
+  List<_i28.RouteConfig> get routes => [
+        _i28.RouteConfig(
           '/#redirect',
           path: '/',
           redirectTo: 'app',
           fullMatch: true,
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           LoggedUserAppCoreRoute.name,
           path: 'app',
           guards: [
@@ -375,214 +382,218 @@ class AppRouter extends _i27.RootStackRouter {
             kybGuard,
           ],
           children: [
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               '#redirect',
               path: '',
               parent: LoggedUserAppCoreRoute.name,
               redirectTo: 'shell',
               fullMatch: true,
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               ProShellRoute.name,
               path: 'shell',
               parent: LoggedUserAppCoreRoute.name,
               children: [
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   '#redirect',
                   path: '',
                   parent: ProShellRoute.name,
                   redirectTo: 'establishment',
                   fullMatch: true,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   EstablishmentTabRouter.name,
                   path: 'establishment',
                   parent: ProShellRoute.name,
                   children: [
-                    _i27.RouteConfig(
+                    _i28.RouteConfig(
                       EstablishmentTabRoute.name,
                       path: '',
                       parent: EstablishmentTabRouter.name,
                     ),
-                    _i27.RouteConfig(
+                    _i28.RouteConfig(
                       EstablishmentStatsRoute.name,
                       path: 'stats',
                       parent: EstablishmentTabRouter.name,
                     ),
                   ],
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   EventsTabRoute.name,
                   path: 'events',
                   parent: ProShellRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   WineListTabRoute.name,
                   path: 'wine-list',
                   parent: ProShellRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   MessagesTabRoute.name,
                   path: 'messages',
                   parent: ProShellRoute.name,
                 ),
               ],
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               ProfileParentRoute.name,
               path: 'profile',
               parent: LoggedUserAppCoreRoute.name,
               guards: [isConnectedGuard],
               children: [
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   '#redirect',
                   path: '',
                   parent: ProfileParentRoute.name,
                   redirectTo: 'settings',
                   fullMatch: true,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   SafeSettingsRoute.name,
                   path: 'settings',
                   parent: ProfileParentRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   SafeSubNodeRoute.name,
                   path: 'settings/:nodeTag',
                   parent: ProfileParentRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   MyAccountRoute.name,
                   path: 'my-account',
                   parent: ProfileParentRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   ChangeEmailRoute.name,
                   path: 'security/email',
                   parent: ProfileParentRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   ChangePasswordRoute.name,
                   path: 'security/password',
                   parent: ProfileParentRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   PhoneNumberRoute.name,
                   path: 'security/phone-number',
                   parent: ProfileParentRoute.name,
                 ),
-                _i27.RouteConfig(
+                _i28.RouteConfig(
                   BlockedUsersRoute.name,
                   path: 'blocked-users',
                   parent: ProfileParentRoute.name,
                 ),
               ],
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               TchatMessageRoute.name,
               path: 'tchat/:tchatId',
               parent: LoggedUserAppCoreRoute.name,
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               MediaPreviewerSpecialRoute.name,
               path: 'tchat/:tchatId/picker',
               parent: LoggedUserAppCoreRoute.name,
             ),
           ],
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           AuthParentRoute.name,
           path: '/auth',
           guards: [isNotConnectedGuard],
           children: [
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               '#redirect',
               path: '',
               parent: AuthParentRoute.name,
               redirectTo: 'login',
               fullMatch: true,
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               LoginRoute.name,
               path: 'login',
               parent: AuthParentRoute.name,
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               PhoneLoginRoute.name,
               path: 'login-with-phone',
               parent: AuthParentRoute.name,
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               CreateAccountRoute.name,
               path: 'create-account',
               parent: AuthParentRoute.name,
             ),
-            _i27.RouteConfig(
+            _i28.RouteConfig(
               ResetPasswordRoute.name,
               path: 'reset-password',
               parent: AuthParentRoute.name,
             ),
           ],
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           PermissionsRoute.name,
           path: 'permission',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           KybRoute.name,
           path: 'kyb',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           EstablishmentOnboardingRoute.name,
           path: 'profil-completion',
           guards: [isConnectedGuard],
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           EstablishmentPreviewRoute.name,
           path: 'establishment-preview',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           UserProfileRoute.name,
           path: 'user/:uid',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           NotificationsRoute.name,
           path: 'notifications',
           guards: [isConnectedGuard],
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           EventFormRoute.name,
           path: 'event-form',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           PromotionFormRoute.name,
           path: 'promotion-form',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           ProSuccessRoute.name,
           path: 'pro-success',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           WineFormRoute.name,
           path: 'wine-form',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           WineImportRoute.name,
           path: 'wine-import',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
+          PremiumRoute.name,
+          path: 'premium',
+        ),
+        _i28.RouteConfig(
           ReportRoute.name,
           path: 'report',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           LegalInformationRoute.name,
           path: 'legal-information/:info',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           MaintenanceRoute.name,
           path: '/maintenance',
         ),
-        _i27.RouteConfig(
+        _i28.RouteConfig(
           '*#redirect',
           path: '*',
           redirectTo: '/',
@@ -593,8 +604,8 @@ class AppRouter extends _i27.RootStackRouter {
 
 /// generated route for
 /// [_i1.LoggedUserAppCorePage]
-class LoggedUserAppCoreRoute extends _i27.PageRouteInfo<void> {
-  const LoggedUserAppCoreRoute({List<_i27.PageRouteInfo>? children})
+class LoggedUserAppCoreRoute extends _i28.PageRouteInfo<void> {
+  const LoggedUserAppCoreRoute({List<_i28.PageRouteInfo>? children})
       : super(
           LoggedUserAppCoreRoute.name,
           path: 'app',
@@ -606,8 +617,8 @@ class LoggedUserAppCoreRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.AuthParentPage]
-class AuthParentRoute extends _i27.PageRouteInfo<void> {
-  const AuthParentRoute({List<_i27.PageRouteInfo>? children})
+class AuthParentRoute extends _i28.PageRouteInfo<void> {
+  const AuthParentRoute({List<_i28.PageRouteInfo>? children})
       : super(
           AuthParentRoute.name,
           path: '/auth',
@@ -619,7 +630,7 @@ class AuthParentRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i2.PermissionsPage]
-class PermissionsRoute extends _i27.PageRouteInfo<void> {
+class PermissionsRoute extends _i28.PageRouteInfo<void> {
   const PermissionsRoute()
       : super(
           PermissionsRoute.name,
@@ -631,7 +642,7 @@ class PermissionsRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i3.KybPage]
-class KybRoute extends _i27.PageRouteInfo<void> {
+class KybRoute extends _i28.PageRouteInfo<void> {
   const KybRoute()
       : super(
           KybRoute.name,
@@ -644,9 +655,9 @@ class KybRoute extends _i27.PageRouteInfo<void> {
 /// generated route for
 /// [_i4.EstablishmentOnboardingPage]
 class EstablishmentOnboardingRoute
-    extends _i27.PageRouteInfo<EstablishmentOnboardingRouteArgs> {
+    extends _i28.PageRouteInfo<EstablishmentOnboardingRouteArgs> {
   EstablishmentOnboardingRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     void Function()? onFinished,
   }) : super(
           EstablishmentOnboardingRoute.name,
@@ -666,7 +677,7 @@ class EstablishmentOnboardingRouteArgs {
     this.onFinished,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final void Function()? onFinished;
 
@@ -678,7 +689,7 @@ class EstablishmentOnboardingRouteArgs {
 
 /// generated route for
 /// [_i5.EstablishmentPreviewPage]
-class EstablishmentPreviewRoute extends _i27.PageRouteInfo<void> {
+class EstablishmentPreviewRoute extends _i28.PageRouteInfo<void> {
   const EstablishmentPreviewRoute()
       : super(
           EstablishmentPreviewRoute.name,
@@ -690,9 +701,9 @@ class EstablishmentPreviewRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i6.UserProfilePage]
-class UserProfileRoute extends _i27.PageRouteInfo<UserProfileRouteArgs> {
+class UserProfileRoute extends _i28.PageRouteInfo<UserProfileRouteArgs> {
   UserProfileRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String uid,
   }) : super(
           UserProfileRoute.name,
@@ -713,7 +724,7 @@ class UserProfileRouteArgs {
     required this.uid,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String uid;
 
@@ -725,7 +736,7 @@ class UserProfileRouteArgs {
 
 /// generated route for
 /// [_i7.NotificationsPage]
-class NotificationsRoute extends _i27.PageRouteInfo<void> {
+class NotificationsRoute extends _i28.PageRouteInfo<void> {
   const NotificationsRoute()
       : super(
           NotificationsRoute.name,
@@ -737,10 +748,10 @@ class NotificationsRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i8.EventFormPage]
-class EventFormRoute extends _i27.PageRouteInfo<EventFormRouteArgs> {
+class EventFormRoute extends _i28.PageRouteInfo<EventFormRouteArgs> {
   EventFormRoute({
-    _i28.Key? key,
-    _i31.EventModel? event,
+    _i29.Key? key,
+    _i32.EventModel? event,
   }) : super(
           EventFormRoute.name,
           path: 'event-form',
@@ -759,9 +770,9 @@ class EventFormRouteArgs {
     this.event,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
-  final _i31.EventModel? event;
+  final _i32.EventModel? event;
 
   @override
   String toString() {
@@ -771,10 +782,10 @@ class EventFormRouteArgs {
 
 /// generated route for
 /// [_i9.PromotionFormPage]
-class PromotionFormRoute extends _i27.PageRouteInfo<PromotionFormRouteArgs> {
+class PromotionFormRoute extends _i28.PageRouteInfo<PromotionFormRouteArgs> {
   PromotionFormRoute({
-    _i28.Key? key,
-    _i32.ProPromotion? promotion,
+    _i29.Key? key,
+    _i33.ProPromotion? promotion,
   }) : super(
           PromotionFormRoute.name,
           path: 'promotion-form',
@@ -793,9 +804,9 @@ class PromotionFormRouteArgs {
     this.promotion,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
-  final _i32.ProPromotion? promotion;
+  final _i33.ProPromotion? promotion;
 
   @override
   String toString() {
@@ -805,9 +816,9 @@ class PromotionFormRouteArgs {
 
 /// generated route for
 /// [_i10.ProSuccessPage]
-class ProSuccessRoute extends _i27.PageRouteInfo<ProSuccessRouteArgs> {
+class ProSuccessRoute extends _i28.PageRouteInfo<ProSuccessRouteArgs> {
   ProSuccessRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String title,
     required String message,
   }) : super(
@@ -830,7 +841,7 @@ class ProSuccessRouteArgs {
     required this.message,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String title;
 
@@ -844,10 +855,10 @@ class ProSuccessRouteArgs {
 
 /// generated route for
 /// [_i11.WineFormPage]
-class WineFormRoute extends _i27.PageRouteInfo<WineFormRouteArgs> {
+class WineFormRoute extends _i28.PageRouteInfo<WineFormRouteArgs> {
   WineFormRoute({
-    _i28.Key? key,
-    _i33.WineEntry? entry,
+    _i29.Key? key,
+    _i34.WineEntry? entry,
   }) : super(
           WineFormRoute.name,
           path: 'wine-form',
@@ -866,9 +877,9 @@ class WineFormRouteArgs {
     this.entry,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
-  final _i33.WineEntry? entry;
+  final _i34.WineEntry? entry;
 
   @override
   String toString() {
@@ -878,7 +889,7 @@ class WineFormRouteArgs {
 
 /// generated route for
 /// [_i12.WineImportPage]
-class WineImportRoute extends _i27.PageRouteInfo<void> {
+class WineImportRoute extends _i28.PageRouteInfo<void> {
   const WineImportRoute()
       : super(
           WineImportRoute.name,
@@ -889,10 +900,22 @@ class WineImportRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i13.ReportPage]
-class ReportRoute extends _i27.PageRouteInfo<ReportRouteArgs> {
+/// [_i13.PremiumPage]
+class PremiumRoute extends _i28.PageRouteInfo<void> {
+  const PremiumRoute()
+      : super(
+          PremiumRoute.name,
+          path: 'premium',
+        );
+
+  static const String name = 'PremiumRoute';
+}
+
+/// generated route for
+/// [_i14.ReportPage]
+class ReportRoute extends _i28.PageRouteInfo<ReportRouteArgs> {
   ReportRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String postId,
   }) : super(
           ReportRoute.name,
@@ -912,7 +935,7 @@ class ReportRouteArgs {
     required this.postId,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String postId;
 
@@ -925,9 +948,9 @@ class ReportRouteArgs {
 /// generated route for
 /// [_i1.LegalInformationPage]
 class LegalInformationRoute
-    extends _i27.PageRouteInfo<LegalInformationRouteArgs> {
+    extends _i28.PageRouteInfo<LegalInformationRouteArgs> {
   LegalInformationRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String info,
   }) : super(
           LegalInformationRoute.name,
@@ -948,7 +971,7 @@ class LegalInformationRouteArgs {
     required this.info,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String info;
 
@@ -959,8 +982,8 @@ class LegalInformationRouteArgs {
 }
 
 /// generated route for
-/// [_i14.MaintenancePage]
-class MaintenanceRoute extends _i27.PageRouteInfo<void> {
+/// [_i15.MaintenancePage]
+class MaintenanceRoute extends _i28.PageRouteInfo<void> {
   const MaintenanceRoute()
       : super(
           MaintenanceRoute.name,
@@ -971,9 +994,9 @@ class MaintenanceRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i15.ProShellPage]
-class ProShellRoute extends _i27.PageRouteInfo<void> {
-  const ProShellRoute({List<_i27.PageRouteInfo>? children})
+/// [_i16.ProShellPage]
+class ProShellRoute extends _i28.PageRouteInfo<void> {
+  const ProShellRoute({List<_i28.PageRouteInfo>? children})
       : super(
           ProShellRoute.name,
           path: 'shell',
@@ -985,8 +1008,8 @@ class ProShellRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.ProfileParentPage]
-class ProfileParentRoute extends _i27.PageRouteInfo<void> {
-  const ProfileParentRoute({List<_i27.PageRouteInfo>? children})
+class ProfileParentRoute extends _i28.PageRouteInfo<void> {
+  const ProfileParentRoute({List<_i28.PageRouteInfo>? children})
       : super(
           ProfileParentRoute.name,
           path: 'profile',
@@ -997,12 +1020,12 @@ class ProfileParentRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i16.TchatMessagePage]
-class TchatMessageRoute extends _i27.PageRouteInfo<TchatMessageRouteArgs> {
+/// [_i17.TchatMessagePage]
+class TchatMessageRoute extends _i28.PageRouteInfo<TchatMessageRouteArgs> {
   TchatMessageRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String tchatId,
-    _i16.TchatModel? tchat,
+    _i17.TchatModel? tchat,
   }) : super(
           TchatMessageRoute.name,
           path: 'tchat/:tchatId',
@@ -1024,11 +1047,11 @@ class TchatMessageRouteArgs {
     this.tchat,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String tchatId;
 
-  final _i16.TchatModel? tchat;
+  final _i17.TchatModel? tchat;
 
   @override
   String toString() {
@@ -1037,11 +1060,11 @@ class TchatMessageRouteArgs {
 }
 
 /// generated route for
-/// [_i16.MediaPreviewerSpecialPage]
+/// [_i17.MediaPreviewerSpecialPage]
 class MediaPreviewerSpecialRoute
-    extends _i27.PageRouteInfo<MediaPreviewerSpecialRouteArgs> {
+    extends _i28.PageRouteInfo<MediaPreviewerSpecialRouteArgs> {
   MediaPreviewerSpecialRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String tchatId,
   }) : super(
           MediaPreviewerSpecialRoute.name,
@@ -1062,7 +1085,7 @@ class MediaPreviewerSpecialRouteArgs {
     required this.tchatId,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String tchatId;
 
@@ -1073,9 +1096,9 @@ class MediaPreviewerSpecialRouteArgs {
 }
 
 /// generated route for
-/// [_i17.EmptyRouterPage]
-class EstablishmentTabRouter extends _i27.PageRouteInfo<void> {
-  const EstablishmentTabRouter({List<_i27.PageRouteInfo>? children})
+/// [_i18.EmptyRouterPage]
+class EstablishmentTabRouter extends _i28.PageRouteInfo<void> {
+  const EstablishmentTabRouter({List<_i28.PageRouteInfo>? children})
       : super(
           EstablishmentTabRouter.name,
           path: 'establishment',
@@ -1086,8 +1109,8 @@ class EstablishmentTabRouter extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i18.EventsTabPage]
-class EventsTabRoute extends _i27.PageRouteInfo<void> {
+/// [_i19.EventsTabPage]
+class EventsTabRoute extends _i28.PageRouteInfo<void> {
   const EventsTabRoute()
       : super(
           EventsTabRoute.name,
@@ -1098,8 +1121,8 @@ class EventsTabRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i19.WineListTabPage]
-class WineListTabRoute extends _i27.PageRouteInfo<void> {
+/// [_i20.WineListTabPage]
+class WineListTabRoute extends _i28.PageRouteInfo<void> {
   const WineListTabRoute()
       : super(
           WineListTabRoute.name,
@@ -1110,8 +1133,8 @@ class WineListTabRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i20.MessagesTabPage]
-class MessagesTabRoute extends _i27.PageRouteInfo<void> {
+/// [_i21.MessagesTabPage]
+class MessagesTabRoute extends _i28.PageRouteInfo<void> {
   const MessagesTabRoute()
       : super(
           MessagesTabRoute.name,
@@ -1122,8 +1145,8 @@ class MessagesTabRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i21.EstablishmentTabPage]
-class EstablishmentTabRoute extends _i27.PageRouteInfo<void> {
+/// [_i22.EstablishmentTabPage]
+class EstablishmentTabRoute extends _i28.PageRouteInfo<void> {
   const EstablishmentTabRoute()
       : super(
           EstablishmentTabRoute.name,
@@ -1134,8 +1157,8 @@ class EstablishmentTabRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i22.EstablishmentStatsPage]
-class EstablishmentStatsRoute extends _i27.PageRouteInfo<void> {
+/// [_i23.EstablishmentStatsPage]
+class EstablishmentStatsRoute extends _i28.PageRouteInfo<void> {
   const EstablishmentStatsRoute()
       : super(
           EstablishmentStatsRoute.name,
@@ -1146,8 +1169,8 @@ class EstablishmentStatsRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i23.SafeSettingsPage]
-class SafeSettingsRoute extends _i27.PageRouteInfo<void> {
+/// [_i24.SafeSettingsPage]
+class SafeSettingsRoute extends _i28.PageRouteInfo<void> {
   const SafeSettingsRoute()
       : super(
           SafeSettingsRoute.name,
@@ -1158,10 +1181,10 @@ class SafeSettingsRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i23.SafeSubNodePage]
-class SafeSubNodeRoute extends _i27.PageRouteInfo<SafeSubNodeRouteArgs> {
+/// [_i24.SafeSubNodePage]
+class SafeSubNodeRoute extends _i28.PageRouteInfo<SafeSubNodeRouteArgs> {
   SafeSubNodeRoute({
-    _i28.Key? key,
+    _i29.Key? key,
     required String parentCelluleTag,
   }) : super(
           SafeSubNodeRoute.name,
@@ -1182,7 +1205,7 @@ class SafeSubNodeRouteArgs {
     required this.parentCelluleTag,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
   final String parentCelluleTag;
 
@@ -1193,8 +1216,8 @@ class SafeSubNodeRouteArgs {
 }
 
 /// generated route for
-/// [_i24.MyAccountPage]
-class MyAccountRoute extends _i27.PageRouteInfo<void> {
+/// [_i25.MyAccountPage]
+class MyAccountRoute extends _i28.PageRouteInfo<void> {
   const MyAccountRoute()
       : super(
           MyAccountRoute.name,
@@ -1206,7 +1229,7 @@ class MyAccountRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.ChangeEmailPage]
-class ChangeEmailRoute extends _i27.PageRouteInfo<void> {
+class ChangeEmailRoute extends _i28.PageRouteInfo<void> {
   const ChangeEmailRoute()
       : super(
           ChangeEmailRoute.name,
@@ -1218,7 +1241,7 @@ class ChangeEmailRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.ChangePasswordPage]
-class ChangePasswordRoute extends _i27.PageRouteInfo<void> {
+class ChangePasswordRoute extends _i28.PageRouteInfo<void> {
   const ChangePasswordRoute()
       : super(
           ChangePasswordRoute.name,
@@ -1229,8 +1252,8 @@ class ChangePasswordRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i25.PhoneNumberPage]
-class PhoneNumberRoute extends _i27.PageRouteInfo<void> {
+/// [_i26.PhoneNumberPage]
+class PhoneNumberRoute extends _i28.PageRouteInfo<void> {
   const PhoneNumberRoute()
       : super(
           PhoneNumberRoute.name,
@@ -1241,8 +1264,8 @@ class PhoneNumberRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i26.BlockedUsersPage]
-class BlockedUsersRoute extends _i27.PageRouteInfo<void> {
+/// [_i27.BlockedUsersPage]
+class BlockedUsersRoute extends _i28.PageRouteInfo<void> {
   const BlockedUsersRoute()
       : super(
           BlockedUsersRoute.name,
@@ -1254,10 +1277,10 @@ class BlockedUsersRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.LoginPage]
-class LoginRoute extends _i27.PageRouteInfo<LoginRouteArgs> {
+class LoginRoute extends _i28.PageRouteInfo<LoginRouteArgs> {
   LoginRoute({
-    _i28.Key? key,
-    void Function(_i28.BuildContext)? onLoginSuccess,
+    _i29.Key? key,
+    void Function(_i29.BuildContext)? onLoginSuccess,
   }) : super(
           LoginRoute.name,
           path: 'login',
@@ -1276,9 +1299,9 @@ class LoginRouteArgs {
     this.onLoginSuccess,
   });
 
-  final _i28.Key? key;
+  final _i29.Key? key;
 
-  final void Function(_i28.BuildContext)? onLoginSuccess;
+  final void Function(_i29.BuildContext)? onLoginSuccess;
 
   @override
   String toString() {
@@ -1288,7 +1311,7 @@ class LoginRouteArgs {
 
 /// generated route for
 /// [_i1.PhoneLoginPage]
-class PhoneLoginRoute extends _i27.PageRouteInfo<void> {
+class PhoneLoginRoute extends _i28.PageRouteInfo<void> {
   const PhoneLoginRoute()
       : super(
           PhoneLoginRoute.name,
@@ -1300,7 +1323,7 @@ class PhoneLoginRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.CreateAccountPage]
-class CreateAccountRoute extends _i27.PageRouteInfo<void> {
+class CreateAccountRoute extends _i28.PageRouteInfo<void> {
   const CreateAccountRoute()
       : super(
           CreateAccountRoute.name,
@@ -1312,7 +1335,7 @@ class CreateAccountRoute extends _i27.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i1.ResetPasswordPage]
-class ResetPasswordRoute extends _i27.PageRouteInfo<void> {
+class ResetPasswordRoute extends _i28.PageRouteInfo<void> {
   const ResetPasswordRoute()
       : super(
           ResetPasswordRoute.name,

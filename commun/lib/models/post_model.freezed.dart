@@ -889,7 +889,10 @@ mixin _$PostModel {
 
  String get id; String get authorId; String get establishmentId; PostAuthor get author; PostEstablishment get establishment;/// Salon identifié à la place d'un établissement : `establishmentId` est alors vide et `establishment` porte le salon.
  String? get salonId; String? get wineId; String? get wineName; double get rating;/// Note de l'expérience chez l'établissement (1 à 5), posée par l'auteur seul depuis l'écran de succès ; absente avec « Plus tard ».
-@JsonKey(fromJson: asNote) int? get establishmentRating; String get description; List<PostMedia> get media;@TimestampConverter() DateTime? get createdAt;@JsonKey(fromJson: asInt) int get likeCount;@JsonKey(fromJson: asInt) int get replyCount;@JsonKey(fromJson: asInt) int get shareCount; String get status;
+@JsonKey(fromJson: asNote) int? get establishmentRating; String get description; List<PostMedia> get media;@TimestampConverter() DateTime? get createdAt;@JsonKey(fromJson: asInt) int get likeCount;@JsonKey(fromJson: asInt) int get replyCount;@JsonKey(fromJson: asInt) int get shareCount; String get status;/// Dégustation « à la maison » : `establishmentId` est vide et `establishment` ne porte aucun lieu ni position (le nom affiché est
+/// le libellé « À la maison », côté UI). Écrit à null pour les autres publications (comme `salonId`).
+ bool? get atHome;/// Caviste chez qui la bouteille a été achetée (facultatif, dégustation à la maison seulement). Seul lui est cliquable.
+ PostEstablishment? get boughtAt;
 /// Create a copy of PostModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -903,20 +906,20 @@ $PostModelCopyWith<PostModel> get copyWith => _$PostModelCopyWithImpl<PostModel>
 @override
 bool operator ==(Object other) {
   final _this = this as PostModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.authorId, _this.authorId) || other.authorId == _this.authorId)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.establishment, _this.establishment) || other.establishment == _this.establishment)&&(identical(other.salonId, _this.salonId) || other.salonId == _this.salonId)&&(identical(other.wineId, _this.wineId) || other.wineId == _this.wineId)&&(identical(other.wineName, _this.wineName) || other.wineName == _this.wineName)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.establishmentRating, _this.establishmentRating) || other.establishmentRating == _this.establishmentRating)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.media, _this.media)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.likeCount, _this.likeCount) || other.likeCount == _this.likeCount)&&(identical(other.replyCount, _this.replyCount) || other.replyCount == _this.replyCount)&&(identical(other.shareCount, _this.shareCount) || other.shareCount == _this.shareCount)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.authorId, _this.authorId) || other.authorId == _this.authorId)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.establishment, _this.establishment) || other.establishment == _this.establishment)&&(identical(other.salonId, _this.salonId) || other.salonId == _this.salonId)&&(identical(other.wineId, _this.wineId) || other.wineId == _this.wineId)&&(identical(other.wineName, _this.wineName) || other.wineName == _this.wineName)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.establishmentRating, _this.establishmentRating) || other.establishmentRating == _this.establishmentRating)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.media, _this.media)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.likeCount, _this.likeCount) || other.likeCount == _this.likeCount)&&(identical(other.replyCount, _this.replyCount) || other.replyCount == _this.replyCount)&&(identical(other.shareCount, _this.shareCount) || other.shareCount == _this.shareCount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.atHome, _this.atHome) || other.atHome == _this.atHome)&&(identical(other.boughtAt, _this.boughtAt) || other.boughtAt == _this.boughtAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PostModel;
-  return Object.hash(runtimeType,_this.id,_this.authorId,_this.establishmentId,_this.author,_this.establishment,_this.salonId,_this.wineId,_this.wineName,_this.rating,_this.establishmentRating,_this.description,const DeepCollectionEquality().hash(_this.media),_this.createdAt,_this.likeCount,_this.replyCount,_this.shareCount,_this.status);
+  return Object.hashAll([runtimeType,_this.id,_this.authorId,_this.establishmentId,_this.author,_this.establishment,_this.salonId,_this.wineId,_this.wineName,_this.rating,_this.establishmentRating,_this.description,const DeepCollectionEquality().hash(_this.media),_this.createdAt,_this.likeCount,_this.replyCount,_this.shareCount,_this.status,_this.atHome,_this.boughtAt]);
 }
 
 @override
 String toString() {
   final _this = this as PostModel;
-  return 'PostModel(id: ${_this.id}, authorId: ${_this.authorId}, establishmentId: ${_this.establishmentId}, author: ${_this.author}, establishment: ${_this.establishment}, salonId: ${_this.salonId}, wineId: ${_this.wineId}, wineName: ${_this.wineName}, rating: ${_this.rating}, establishmentRating: ${_this.establishmentRating}, description: ${_this.description}, media: ${_this.media}, createdAt: ${_this.createdAt}, likeCount: ${_this.likeCount}, replyCount: ${_this.replyCount}, shareCount: ${_this.shareCount}, status: ${_this.status})';
+  return 'PostModel(id: ${_this.id}, authorId: ${_this.authorId}, establishmentId: ${_this.establishmentId}, author: ${_this.author}, establishment: ${_this.establishment}, salonId: ${_this.salonId}, wineId: ${_this.wineId}, wineName: ${_this.wineName}, rating: ${_this.rating}, establishmentRating: ${_this.establishmentRating}, description: ${_this.description}, media: ${_this.media}, createdAt: ${_this.createdAt}, likeCount: ${_this.likeCount}, replyCount: ${_this.replyCount}, shareCount: ${_this.shareCount}, status: ${_this.status}, atHome: ${_this.atHome}, boughtAt: ${_this.boughtAt})';
 }
 
 
@@ -927,11 +930,11 @@ abstract mixin class $PostModelCopyWith<$Res>  {
   factory $PostModelCopyWith(PostModel value, $Res Function(PostModel) _then) = _$PostModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String authorId, String establishmentId, PostAuthor author, PostEstablishment establishment, String? salonId, String? wineId, String? wineName, double rating,@JsonKey(fromJson: asNote) int? establishmentRating, String description, List<PostMedia> media,@TimestampConverter() DateTime? createdAt,@JsonKey(fromJson: asInt) int likeCount,@JsonKey(fromJson: asInt) int replyCount,@JsonKey(fromJson: asInt) int shareCount, String status
+ String id, String authorId, String establishmentId, PostAuthor author, PostEstablishment establishment, String? salonId, String? wineId, String? wineName, double rating,@JsonKey(fromJson: asNote) int? establishmentRating, String description, List<PostMedia> media,@TimestampConverter() DateTime? createdAt,@JsonKey(fromJson: asInt) int likeCount,@JsonKey(fromJson: asInt) int replyCount,@JsonKey(fromJson: asInt) int shareCount, String status, bool? atHome, PostEstablishment? boughtAt
 });
 
 
-$PostAuthorCopyWith<$Res> get author;$PostEstablishmentCopyWith<$Res> get establishment;
+$PostAuthorCopyWith<$Res> get author;$PostEstablishmentCopyWith<$Res> get establishment;$PostEstablishmentCopyWith<$Res>? get boughtAt;
 
 }
 /// @nodoc
@@ -944,7 +947,7 @@ class _$PostModelCopyWithImpl<$Res>
 
 /// Create a copy of PostModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? authorId = null,Object? establishmentId = null,Object? author = null,Object? establishment = null,Object? salonId = freezed,Object? wineId = freezed,Object? wineName = freezed,Object? rating = null,Object? establishmentRating = freezed,Object? description = null,Object? media = null,Object? createdAt = freezed,Object? likeCount = null,Object? replyCount = null,Object? shareCount = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? authorId = null,Object? establishmentId = null,Object? author = null,Object? establishment = null,Object? salonId = freezed,Object? wineId = freezed,Object? wineName = freezed,Object? rating = null,Object? establishmentRating = freezed,Object? description = null,Object? media = null,Object? createdAt = freezed,Object? likeCount = null,Object? replyCount = null,Object? shareCount = null,Object? status = null,Object? atHome = freezed,Object? boughtAt = freezed,}) {
   return _then(PostModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
@@ -963,7 +966,9 @@ as DateTime?,likeCount: null == likeCount ? _self.likeCount : likeCount // ignor
 as int,replyCount: null == replyCount ? _self.replyCount : replyCount // ignore: cast_nullable_to_non_nullable
 as int,shareCount: null == shareCount ? _self.shareCount : shareCount // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,
+as String,atHome: freezed == atHome ? _self.atHome : atHome // ignore: cast_nullable_to_non_nullable
+as bool?,boughtAt: freezed == boughtAt ? _self.boughtAt : boughtAt // ignore: cast_nullable_to_non_nullable
+as PostEstablishment?,
   ));
 }
 /// Create a copy of PostModel
@@ -983,6 +988,18 @@ $PostEstablishmentCopyWith<$Res> get establishment {
   
   return $PostEstablishmentCopyWith<$Res>(_self.establishment, (value) {
     return _then(_self.copyWith(establishment: value));
+  });
+}/// Create a copy of PostModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PostEstablishmentCopyWith<$Res>? get boughtAt {
+    if (_self.boughtAt == null) {
+    return null;
+  }
+
+  return $PostEstablishmentCopyWith<$Res>(_self.boughtAt!, (value) {
+    return _then(_self.copyWith(boughtAt: value));
   });
 }
 }
@@ -1066,10 +1083,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String authorId,  String establishmentId,  PostAuthor author,  PostEstablishment establishment,  String? salonId,  String? wineId,  String? wineName,  double rating, @JsonKey(fromJson: asNote)  int? establishmentRating,  String description,  List<PostMedia> media, @TimestampConverter()  DateTime? createdAt, @JsonKey(fromJson: asInt)  int likeCount, @JsonKey(fromJson: asInt)  int replyCount, @JsonKey(fromJson: asInt)  int shareCount,  String status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String authorId,  String establishmentId,  PostAuthor author,  PostEstablishment establishment,  String? salonId,  String? wineId,  String? wineName,  double rating, @JsonKey(fromJson: asNote)  int? establishmentRating,  String description,  List<PostMedia> media, @TimestampConverter()  DateTime? createdAt, @JsonKey(fromJson: asInt)  int likeCount, @JsonKey(fromJson: asInt)  int replyCount, @JsonKey(fromJson: asInt)  int shareCount,  String status,  bool? atHome,  PostEstablishment? boughtAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PostModel() when $default != null:
-return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that.establishment,_that.salonId,_that.wineId,_that.wineName,_that.rating,_that.establishmentRating,_that.description,_that.media,_that.createdAt,_that.likeCount,_that.replyCount,_that.shareCount,_that.status);case _:
+return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that.establishment,_that.salonId,_that.wineId,_that.wineName,_that.rating,_that.establishmentRating,_that.description,_that.media,_that.createdAt,_that.likeCount,_that.replyCount,_that.shareCount,_that.status,_that.atHome,_that.boughtAt);case _:
   return orElse();
 
 }
@@ -1087,10 +1104,10 @@ return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String authorId,  String establishmentId,  PostAuthor author,  PostEstablishment establishment,  String? salonId,  String? wineId,  String? wineName,  double rating, @JsonKey(fromJson: asNote)  int? establishmentRating,  String description,  List<PostMedia> media, @TimestampConverter()  DateTime? createdAt, @JsonKey(fromJson: asInt)  int likeCount, @JsonKey(fromJson: asInt)  int replyCount, @JsonKey(fromJson: asInt)  int shareCount,  String status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String authorId,  String establishmentId,  PostAuthor author,  PostEstablishment establishment,  String? salonId,  String? wineId,  String? wineName,  double rating, @JsonKey(fromJson: asNote)  int? establishmentRating,  String description,  List<PostMedia> media, @TimestampConverter()  DateTime? createdAt, @JsonKey(fromJson: asInt)  int likeCount, @JsonKey(fromJson: asInt)  int replyCount, @JsonKey(fromJson: asInt)  int shareCount,  String status,  bool? atHome,  PostEstablishment? boughtAt)  $default,) {final _that = this;
 switch (_that) {
 case _PostModel():
-return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that.establishment,_that.salonId,_that.wineId,_that.wineName,_that.rating,_that.establishmentRating,_that.description,_that.media,_that.createdAt,_that.likeCount,_that.replyCount,_that.shareCount,_that.status);case _:
+return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that.establishment,_that.salonId,_that.wineId,_that.wineName,_that.rating,_that.establishmentRating,_that.description,_that.media,_that.createdAt,_that.likeCount,_that.replyCount,_that.shareCount,_that.status,_that.atHome,_that.boughtAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1107,10 +1124,10 @@ return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String authorId,  String establishmentId,  PostAuthor author,  PostEstablishment establishment,  String? salonId,  String? wineId,  String? wineName,  double rating, @JsonKey(fromJson: asNote)  int? establishmentRating,  String description,  List<PostMedia> media, @TimestampConverter()  DateTime? createdAt, @JsonKey(fromJson: asInt)  int likeCount, @JsonKey(fromJson: asInt)  int replyCount, @JsonKey(fromJson: asInt)  int shareCount,  String status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String authorId,  String establishmentId,  PostAuthor author,  PostEstablishment establishment,  String? salonId,  String? wineId,  String? wineName,  double rating, @JsonKey(fromJson: asNote)  int? establishmentRating,  String description,  List<PostMedia> media, @TimestampConverter()  DateTime? createdAt, @JsonKey(fromJson: asInt)  int likeCount, @JsonKey(fromJson: asInt)  int replyCount, @JsonKey(fromJson: asInt)  int shareCount,  String status,  bool? atHome,  PostEstablishment? boughtAt)?  $default,) {final _that = this;
 switch (_that) {
 case _PostModel() when $default != null:
-return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that.establishment,_that.salonId,_that.wineId,_that.wineName,_that.rating,_that.establishmentRating,_that.description,_that.media,_that.createdAt,_that.likeCount,_that.replyCount,_that.shareCount,_that.status);case _:
+return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that.establishment,_that.salonId,_that.wineId,_that.wineName,_that.rating,_that.establishmentRating,_that.description,_that.media,_that.createdAt,_that.likeCount,_that.replyCount,_that.shareCount,_that.status,_that.atHome,_that.boughtAt);case _:
   return null;
 
 }
@@ -1122,7 +1139,7 @@ return $default(_that.id,_that.authorId,_that.establishmentId,_that.author,_that
 @JsonSerializable()
 
 class _PostModel extends PostModel {
-  const _PostModel({required this.id, required this.authorId, this.establishmentId = '', required this.author, required this.establishment, this.salonId, this.wineId, this.wineName, this.rating = 0, @JsonKey(fromJson: asNote) this.establishmentRating, this.description = '',  List<PostMedia> media = const [], @TimestampConverter() this.createdAt, @JsonKey(fromJson: asInt) this.likeCount = 0, @JsonKey(fromJson: asInt) this.replyCount = 0, @JsonKey(fromJson: asInt) this.shareCount = 0, this.status = 'published'}): _media = media,super._();
+  const _PostModel({required this.id, required this.authorId, this.establishmentId = '', required this.author, required this.establishment, this.salonId, this.wineId, this.wineName, this.rating = 0, @JsonKey(fromJson: asNote) this.establishmentRating, this.description = '',  List<PostMedia> media = const [], @TimestampConverter() this.createdAt, @JsonKey(fromJson: asInt) this.likeCount = 0, @JsonKey(fromJson: asInt) this.replyCount = 0, @JsonKey(fromJson: asInt) this.shareCount = 0, this.status = 'published', this.atHome, this.boughtAt}): _media = media,super._();
   factory _PostModel.fromJson(Map<String, dynamic> json) => _$PostModelFromJson(json);
 
 @override final  String id;
@@ -1150,6 +1167,11 @@ class _PostModel extends PostModel {
 @override@JsonKey(fromJson: asInt) final  int replyCount;
 @override@JsonKey(fromJson: asInt) final  int shareCount;
 @override@JsonKey() final  String status;
+/// Dégustation « à la maison » : `establishmentId` est vide et `establishment` ne porte aucun lieu ni position (le nom affiché est
+/// le libellé « À la maison », côté UI). Écrit à null pour les autres publications (comme `salonId`).
+@override final  bool? atHome;
+/// Caviste chez qui la bouteille a été achetée (facultatif, dégustation à la maison seulement). Seul lui est cliquable.
+@override final  PostEstablishment? boughtAt;
 
 /// Create a copy of PostModel
 /// with the given fields replaced by the non-null parameter values.
@@ -1164,18 +1186,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostModel&&(identical(other.id, id) || other.id == id)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.author, author) || other.author == author)&&(identical(other.establishment, establishment) || other.establishment == establishment)&&(identical(other.salonId, salonId) || other.salonId == salonId)&&(identical(other.wineId, wineId) || other.wineId == wineId)&&(identical(other.wineName, wineName) || other.wineName == wineName)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.establishmentRating, establishmentRating) || other.establishmentRating == establishmentRating)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.media, _media)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.shareCount, shareCount) || other.shareCount == shareCount)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostModel&&(identical(other.id, id) || other.id == id)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.author, author) || other.author == author)&&(identical(other.establishment, establishment) || other.establishment == establishment)&&(identical(other.salonId, salonId) || other.salonId == salonId)&&(identical(other.wineId, wineId) || other.wineId == wineId)&&(identical(other.wineName, wineName) || other.wineName == wineName)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.establishmentRating, establishmentRating) || other.establishmentRating == establishmentRating)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.media, _media)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.shareCount, shareCount) || other.shareCount == shareCount)&&(identical(other.status, status) || other.status == status)&&(identical(other.atHome, atHome) || other.atHome == atHome)&&(identical(other.boughtAt, boughtAt) || other.boughtAt == boughtAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,authorId,establishmentId,author,establishment,salonId,wineId,wineName,rating,establishmentRating,description,const DeepCollectionEquality().hash(_media),createdAt,likeCount,replyCount,shareCount,status);
+    return Object.hashAll([runtimeType,id,authorId,establishmentId,author,establishment,salonId,wineId,wineName,rating,establishmentRating,description,const DeepCollectionEquality().hash(_media),createdAt,likeCount,replyCount,shareCount,status,atHome,boughtAt]);
 }
 
 @override
 String toString() {
-    return 'PostModel(id: $id, authorId: $authorId, establishmentId: $establishmentId, author: $author, establishment: $establishment, salonId: $salonId, wineId: $wineId, wineName: $wineName, rating: $rating, establishmentRating: $establishmentRating, description: $description, media: $media, createdAt: $createdAt, likeCount: $likeCount, replyCount: $replyCount, shareCount: $shareCount, status: $status)';
+    return 'PostModel(id: $id, authorId: $authorId, establishmentId: $establishmentId, author: $author, establishment: $establishment, salonId: $salonId, wineId: $wineId, wineName: $wineName, rating: $rating, establishmentRating: $establishmentRating, description: $description, media: $media, createdAt: $createdAt, likeCount: $likeCount, replyCount: $replyCount, shareCount: $shareCount, status: $status, atHome: $atHome, boughtAt: $boughtAt)';
 }
 
 
@@ -1186,11 +1208,11 @@ abstract mixin class _$PostModelCopyWith<$Res> implements $PostModelCopyWith<$Re
   factory _$PostModelCopyWith(_PostModel value, $Res Function(_PostModel) _then) = __$PostModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String authorId, String establishmentId, PostAuthor author, PostEstablishment establishment, String? salonId, String? wineId, String? wineName, double rating,@JsonKey(fromJson: asNote) int? establishmentRating, String description, List<PostMedia> media,@TimestampConverter() DateTime? createdAt,@JsonKey(fromJson: asInt) int likeCount,@JsonKey(fromJson: asInt) int replyCount,@JsonKey(fromJson: asInt) int shareCount, String status
+ String id, String authorId, String establishmentId, PostAuthor author, PostEstablishment establishment, String? salonId, String? wineId, String? wineName, double rating,@JsonKey(fromJson: asNote) int? establishmentRating, String description, List<PostMedia> media,@TimestampConverter() DateTime? createdAt,@JsonKey(fromJson: asInt) int likeCount,@JsonKey(fromJson: asInt) int replyCount,@JsonKey(fromJson: asInt) int shareCount, String status, bool? atHome, PostEstablishment? boughtAt
 });
 
 
-@override $PostAuthorCopyWith<$Res> get author;@override $PostEstablishmentCopyWith<$Res> get establishment;
+@override $PostAuthorCopyWith<$Res> get author;@override $PostEstablishmentCopyWith<$Res> get establishment;@override $PostEstablishmentCopyWith<$Res>? get boughtAt;
 
 }
 /// @nodoc
@@ -1203,7 +1225,7 @@ class __$PostModelCopyWithImpl<$Res>
 
 /// Create a copy of PostModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? authorId = null,Object? establishmentId = null,Object? author = null,Object? establishment = null,Object? salonId = freezed,Object? wineId = freezed,Object? wineName = freezed,Object? rating = null,Object? establishmentRating = freezed,Object? description = null,Object? media = null,Object? createdAt = freezed,Object? likeCount = null,Object? replyCount = null,Object? shareCount = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? authorId = null,Object? establishmentId = null,Object? author = null,Object? establishment = null,Object? salonId = freezed,Object? wineId = freezed,Object? wineName = freezed,Object? rating = null,Object? establishmentRating = freezed,Object? description = null,Object? media = null,Object? createdAt = freezed,Object? likeCount = null,Object? replyCount = null,Object? shareCount = null,Object? status = null,Object? atHome = freezed,Object? boughtAt = freezed,}) {
   return _then(_PostModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
@@ -1222,7 +1244,9 @@ as DateTime?,likeCount: null == likeCount ? _self.likeCount : likeCount // ignor
 as int,replyCount: null == replyCount ? _self.replyCount : replyCount // ignore: cast_nullable_to_non_nullable
 as int,shareCount: null == shareCount ? _self.shareCount : shareCount // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,
+as String,atHome: freezed == atHome ? _self.atHome : atHome // ignore: cast_nullable_to_non_nullable
+as bool?,boughtAt: freezed == boughtAt ? _self.boughtAt : boughtAt // ignore: cast_nullable_to_non_nullable
+as PostEstablishment?,
   ));
 }
 
@@ -1243,6 +1267,18 @@ $PostEstablishmentCopyWith<$Res> get establishment {
   
   return $PostEstablishmentCopyWith<$Res>(_self.establishment, (value) {
     return _then(_self.copyWith(establishment: value));
+  });
+}/// Create a copy of PostModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PostEstablishmentCopyWith<$Res>? get boughtAt {
+    if (_self.boughtAt == null) {
+    return null;
+  }
+
+  return $PostEstablishmentCopyWith<$Res>(_self.boughtAt!, (value) {
+    return _then(_self.copyWith(boughtAt: value));
   });
 }
 }

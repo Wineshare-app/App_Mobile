@@ -22,6 +22,7 @@ import {
   reminderWindow,
   routeOf,
   shareNotif,
+  followNotif,
 } from "./notifications";
 
 const marie = actorOf("marie", { firstname: "Marie", lastname: "Curie", userProfileImage: { url: "https://img/full.jpg", compressedUrl: "https://img/small.jpg" } });
@@ -438,4 +439,20 @@ test("eventJoinedNotif : rien si le propriétaire est introuvable, invalide ou s
   assert.equal(eventJoinedNotif({ ...base, ownerId: "marie" }), null);
   assert.equal(eventJoinedNotif({ ...base, ownerId: undefined }), null);
   assert.equal(eventJoinedNotif({ ...base, ownerId: "a/b" }), null);
+});
+
+test("followNotif : à la personne suivie, en push, une entrée par abonné, route vers le profil de l'abonné", () => {
+  assert.deepEqual(followNotif({ followedId: "paul", actor: marie }), {
+    to: "paul",
+    notif: {
+      id: "follow-paul-marie",
+      push: true,
+      doc: { type: "follow", title: "Marie Curie", body: "s'est abonné à votre profil.", avatarUrl: "https://img/small.jpg", route: "/user/marie", actorId: "marie", isRead: false },
+    },
+  });
+});
+
+test("followNotif : jamais à soi-même, ni à un identifiant illisible", () => {
+  assert.equal(followNotif({ followedId: "marie", actor: marie }), null);
+  for (const id of [undefined, null, "", 42, "a/b"]) assert.equal(followNotif({ followedId: id, actor: marie }), null, String(id));
 });

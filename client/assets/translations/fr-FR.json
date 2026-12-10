@@ -794,17 +794,44 @@
       "badge-more": "9+",
       "time": { "now": "À l'instant", "minutes": "{}min", "hours": "{}h", "days": "{}j" }
     },
-    "publish": {
+    "suggest": {
+    "title": "Suggérer un établissement",
+    "message": "Un lieu n'est pas encore référencé ? Dites-nous lequel, nous l'ajouterons.",
+    "name": "Nom de l'établissement", "bar": "Bar à vin", "caviste": "Caviste",
+    "city": "Ville",
+    "address": "Adresse (facultatif)",
+    "note": "Précisions (facultatif)",
+    "submit": "Envoyer la suggestion",
+    "sent": "Merci ! Nous étudions votre suggestion.",
+    "error": "Impossible d'envoyer, réessayez.",
+    "link": "Un lieu manque ? Suggérez-le"
+  },
+  "publish": {
       "capture": { "photo": "Photo", "video": "Vidéo", "hint": "Prenez une photo de votre dégustation afin de la publier", "unavailable-title": "Caméra indisponible", "unavailable-message": "Autorisez l'accès à la caméra pour publier une dégustation.", "settings": "Ouvrir les réglages", "too-long": "60 secondes maximum" },
       "crop": { "title": "Recadrer votre image", "crop": "Recadrer", "rotate": "Orientation" },
       "form": {
         "title": "Nouvelle dégustation", "establishment": "Établissement", "none-detected": "Aucun établissement détecté", "select-manually": "Sélectionner manuellement l'établissement",
         "select": "Sélectionner", "change": "Changer", "detected-nearby": "Détecté à proximité", "wine": "Vin dégusté", "wine-optional": " (optionnel)", "wine-hint": "Château Margaux 2018...",
-        "rating": "Votre note", "comment": "Commentaire", "comment-hint": "Partagez votre ressenti…", "submit": "Publier ma dégustation", "uploading": "Publication… {percent} %",
+        "rating": "Votre note", "comment": "Commentaire", "comment-hint": "Partagez votre ressenti…", "submit": "Publier ma dégustation", "uploading": "Publication… {percent} %", "continue": "Continuer",
         "leave-title": "Quitter sans enregistrer ?", "leave-message": "Votre dégustation ne sera pas publiée.", "leave-confirm": "Quitter"
       },
+      "place": {
+        "header": "Le lieu", "other-header": "Un autre lieu", "home-header": "À la maison",
+        "title": "Où dégustez-vous ce vin ?", "you-are-at": "Vous êtes chez {name} ?", "distance": "à {m} m de vous",
+        "yes-here": "Oui, c'est ici", "other": "Un autre lieu", "at-home": "🏠 À la maison", "salon": "Dans un salon", "skip": "Passer cette étape",
+        "location-off": "Activez la localisation pour retrouver le lieu en un tap, ou cherchez-le ci-dessous.",
+        "search-hint": "Rechercher un bar à vin, un caviste…", "on-wineshare": "✓ Sur WineShare", "not-on-wineshare": "Pas encore sur WineShare",
+        "identify-anyway": "Identifiez-le quand même : nous lui ferons savoir que vous êtes passé.", "cant-find": "Je ne trouve pas le lieu → l'ajouter",
+        "home-title": "Où avez-vous acheté cette bouteille ?", "caviste-hint": "Rechercher un caviste…", "gift": "Cadeau / je ne sais plus",
+        "home-privacy": "🔒 Votre adresse n'est jamais enregistrée. Votre publication indiquera simplement « À la maison ».",
+        "preview": "Aperçu sur la publication", "home-label": "À la maison", "bought-at": "Bouteille achetée chez", "continue": "Continuer"
+      },
+      "reminder": {
+        "title": "Ajoutez le lieu, votre dégustation ira plus loin", "discover": "🧭 Elle aide d'autres amateurs à découvrir ce lieu",
+        "page": "👀 Elle s'affiche sur la page du lieu", "badge": "🏅 Elle compte pour votre badge Explorateur", "add": "Ajouter le lieu", "skip": "Publier sans lieu"
+      },
       "picker": { "title": "Établissement", "search": "Rechercher un établissement…", "empty": "Aucun établissement trouvé" },
-      "success": { "title": "Dégustation publiée !", "message": "Votre dégustation est visible dans le feed de la communauté.", "rate-prefix": "Notez votre expérience chez ", "rate-submit": "Valider ma note", "later": "Plus tard", "rated": "Merci pour votre note !" },
+      "success": { "title": "Dégustation publiée !", "message": "Votre dégustation est visible dans le feed de la communauté.", "rate-prefix": "Notez votre expérience chez ", "message-place": "Elle est visible sur la page de {place}.", "message-no-place": "Elle est visible par votre communauté. La prochaine fois, ajoutez le lieu pour qu'elle apparaisse sur sa page.", "message-home": "Elle est visible par votre communauté.", "message-home-bought": "Elle est visible par votre communauté. Elle s'affiche aussi sur la page de {place}.", "view-place": "Voir la page du lieu", "title-online": "Votre dégustation est en ligne", "rate-submit": "Valider ma note", "later": "Plus tard", "rated": "Merci pour votre note !" },
       "error": { "upload": "Impossible de publier, réessayez.", "load": "Impossible de charger les établissements.", "rate": "Impossible d'enregistrer votre note.", "camera": "Impossible d'utiliser la caméra, réessayez." }
     },
     "user-profile": {
@@ -823,6 +850,16 @@
       "wines": "Vins",
       "friends": "Amis",
       "followers": "Abonnés",
+    "people": {
+      "friends": "Mes amis",
+      "followers-title": "Mon réseau",
+      "followers": "Abonnés",
+      "following": "Abonnements",
+      "empty-friends": "Aucun ami pour l'instant.",
+      "empty-followers": "Personne ne vous suit encore.",
+      "empty-following": "Vous ne suivez encore personne.",
+      "error": "Impossible de charger la liste."
+    },
       "condensed": "{posts} posts · {friends} amis",
       "tabs": { "posts": "Publications", "tastings": "Dégustations", "badges": "Badges" },
       "empty-posts-title": "Aucune publication",

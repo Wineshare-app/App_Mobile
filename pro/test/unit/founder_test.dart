@@ -10,7 +10,41 @@ import 'package:wineshare_pro/repository/founder_repository.dart';
 
 import '../support/fake_founder_repository.dart';
 
+final _lastDay = DateTime(2026, 12, 31, 23, 59, 59);
+
+/// Conteneur d’un compte `pro-1` dont le serveur [repo] répond au comptage et au statut fondateur.
+ProviderContainer _container(FakeFounderRepository repo, {DateTime? now}) {
+  final container = ProviderContainer(overrides: [
+    myUidProvider.overrideWithValue('pro-1'),
+    founderRepositoryProvider.overrideWithValue(repo),
+    founderClockProvider.overrideWithValue(() => now ?? _lastDay),
+  ]);
+  addTearDown(container.dispose);
+  return container;
+}
+
+/// Laisse le flux du statut et le comptage se résoudre avant de lire.
+Future<void> _settle(ProviderContainer container) async {
+  await container.read(founderCountProvider.future).then((_) {}, onError: (_) {});
+  await Future<void>.delayed(Duration.zero);
+}
+
+/// L’offre Fondateur est-elle ouverte ? [alreadyFounder] : le serveur a déjà posé `founder` sur la fiche du compte.
+Future<bool> _open({int? founders = 10, DateTime? now, bool alreadyFounder = false}) async {
+  final container = _container(FakeFounderRepository(founders, isFounder: alreadyFounder), now: now);
+  final sub = container.listen(founderOpenProvider, (_, _) {}); // garde le provider (autoDispose) en vie
+  await _settle(container);
+  final value = sub.read();
+  sub.close();
+  return value;
+}
+
 void main() {
+  test('les 50 premiers établissements, jusqu’au 31 décembre 2026 inclus', () {
+    expect(kFounderSeats, 50);
+    expect(kFounderOfferEnd, DateTime(2027, 1, 1));
+  });
+
   group('FounderRepository.count', () {
     test('compte les fiches founder == true, sans les lire', () async {
       final db = FakeFirebaseFirestore();
@@ -80,6 +114,64 @@ void main() {
 
       expect(seen.last, isFalse);
       expect(seen, contains(true));
+    });
+  });
+
+  group('founderOpenProvider', () {
+    test('moins de 50 fondateurs, avant le 1er janvier 2027, compte non fondateur : ouverte', () async {
+      expect(await _open(founders: 49), isTrue);
+    });
+
+    test('50 fondateurs : fermée', () async {
+      expect(await _open(founders: 50), isFalse);
+    });
+
+    test('le 31 décembre 2026 à 23:59 : encore ouverte ; le 1er janvier 2027 : fermée', () async {
+      expect(await _open(now: DateTime(2026, 12, 31, 23, 59, 59)), isTrue);
+      expect(await _open(now: DateTime(2027, 1, 1)), isFalse);
+    });
+
+    test('compte déjà fondateur : fermée', () async {
+      expect(await _open(alreadyFounder: true), isFalse);
+    });
+
+    test('comptage en échec : fermée (échec fermé)', () async {
+      expect(await _open(founders: null), isFalse);
+    });
+
+    test('comptage pas encore revenu : fermée', () async {
+      final container = _container(FakeFounderRepository(0));
+
+      expect(container.read(founderOpenProvider), isFalse);
+    });
+
+    test('le compte devient fondateur pendant que la page est ouverte : fermée sans recharger', () async {
+      final repo = FakeFounderRepository(10);
+      final container = _container(repo);
+      final sub = container.listen(founderOpenProvider, (_, _) {});
+      await _settle(container);
+      expect(sub.read(), isTrue);
+
+      repo.setFounder(true);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(sub.read(), isFalse);
+      sub.close();
+    });
+
+    test('hors délai ou déjà fondateur, le comptage n’est même pas demandé', () async {
+      var asked = 0;
+      final container = ProviderContainer(overrides: [
+        founderCountProvider.overrideWith((_) async {
+          asked++;
+          return 0;
+        }),
+        founderClockProvider.overrideWithValue(() => DateTime(2027, 1, 1)),
+      ]);
+      addTearDown(container.dispose);
+
+      container.read(founderOpenProvider);
+      expect(asked, 0);
     });
   });
 

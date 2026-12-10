@@ -15,6 +15,7 @@ import 'package:wineshare/util/explore_search.dart';
 import 'package:wineshare/view/page/explore/explore_dimens.dart';
 import 'package:wineshare/view/widget/explore_cards.dart';
 import 'package:wineshare/view/widget/secondary_outline_button.dart';
+import 'package:wineshare/view/widget/suggest_establishment_sheet.dart';
 
 /// Un résultat de la recherche en cours vient d'être ouvert : évènement de clic pour le tableau de bord
 /// Analytics d'Algolia. Sans texte cherché, ou si les évènements sont coupés, la passerelle l'ignore.
@@ -129,8 +130,11 @@ class ExploreEmptyResults extends StatelessWidget {
   const ExploreEmptyResults({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      WsEmptyState(icon: WsGlyphs.emojiSad, title: 'app.explore.empty-title'.tr(), message: 'app.explore.empty-message'.tr());
+  Widget build(BuildContext context) => WsEmptyState(
+        icon: WsGlyphs.emojiSad, title: 'app.explore.empty-title'.tr(), message: 'app.explore.empty-message'.tr(),
+        // Lieu introuvable : le proposer à l'équipe plutôt que de s'arrêter là.
+        actionLabel: 'app.suggest.link'.tr(), onAction: () => showSuggestEstablishmentSheet(context),
+      );
 }
 
 /// « Recherche par vin redirigeant vers un établissement le proposant à la carte » (CDC p.8) :

@@ -18,7 +18,8 @@ export type NotificationType =
   | "event_updated"
   | "event_cancelled"
   | "event_reminder"
-  | "event_joined";
+  | "event_joined"
+  | "follow";
 
 /** Contenu du document `users/{destinataire}/notifications/{id}` ; le serveur y ajoute `sendAt` à l'écriture. */
 export interface NotificationDoc {
@@ -153,6 +154,16 @@ export function shareNotif(p: { postId: string; postAuthorId: unknown; actor: Ac
   const to = isValidTargetId(p.postAuthorId) ? p.postAuthorId : undefined;
   if (to === undefined || to === p.actor.id) return null;
   return { to, notif: notif(`share-${p.postId}-${p.actor.id}`, true, p.actor, "share", "a partagé votre publication.", routeOf("post", p.postId)) };
+}
+
+/**
+ * Nouvel abonné : à la personne suivie (`followedId`), jamais à soi-même. Id `follow-{suivi}-{abonné}` : se réabonner après
+ * s'être désabonné ne renotifie pas. La route mène au profil de l'abonné.
+ */
+export function followNotif(p: { followedId: unknown; actor: Actor }): Addressed | null {
+  const to = isValidTargetId(p.followedId) ? p.followedId : undefined;
+  if (to === undefined || to === p.actor.id) return null;
+  return { to, notif: notif(`follow-${to}-${p.actor.id}`, true, p.actor, "follow", "s'est abonné à votre profil.", routeOf("user", p.actor.id)) };
 }
 
 /** Abonnés notifiés au plus par publication (borne du nombre d'écritures d'une publication). */

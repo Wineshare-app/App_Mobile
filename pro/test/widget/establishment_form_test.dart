@@ -19,6 +19,7 @@ import 'package:ui_kosmos_v4/ui_kosmos_v4.dart';
 import 'package:wineshare_pro/controller/establishment_form_controller.dart';
 import 'package:wineshare_pro/provider/establishment_provider.dart';
 import 'package:wineshare_pro/repository/address_suggester.dart';
+import 'package:wineshare_pro/routes/app_router.gr.dart';
 import 'package:wineshare_pro/view/widget/day_hours_sheet.dart';
 import 'package:wineshare_pro/view/widget/est_form_shells.dart';
 import 'package:wineshare_pro/view/widget/establishment_form.dart';
@@ -278,8 +279,18 @@ void main() {
       expect(find.text('Vins nature'), findsNothing);
       expect(find.text('+'), findsNothing);
       expect(find.byType(QuotaBanner), findsOneWidget);
-      expect(find.textContaining('compte Premium', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Passez à l’offre Premium', findRichText: true), findsOneWidget);
       expect(tagsRequired(tester), isFalse);
+    });
+
+    testWidgets('non-abonné : la ligne verrouillée ouvre la page d\'abonnement', (tester) async {
+      final spy = SpyRouter();
+      await tester.pumpWidget(_host(const EstablishmentForm(establishment: _barav), premium: false, router: spy));
+      await tester.pump();
+
+      await tester.ensureVisible(find.byType(QuotaBanner));
+      await tester.tap(find.byType(QuotaBanner));
+      expect(spy.pushed, [isA<PremiumRoute>()]);
     });
 
     testWidgets('non-abonné : les tags déjà enregistrés ne sont ni effacés ni modifiés, le formulaire reste propre', (tester) async {
@@ -299,7 +310,7 @@ void main() {
       return f;
     }
 
-    const premiumMessage = 'Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, il faut un compte Premium.';
+    const premiumMessage = 'Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, vous devez passer à l’abonnement Premium.';
 
     /// Les ouvertures du sélecteur d'images : le canal répond « rien choisi ».
     late List<String> pickerCalls;
@@ -332,14 +343,14 @@ void main() {
       }
     }
 
-    testWidgets('non-abonné, déjà une photo : le « + » ouvre « Compte Premium requis » au lieu du sélecteur d\'images', (tester) async {
+    testWidgets('non-abonné, déjà une photo : le « + » ouvre « Abonnement requis » au lieu du sélecteur d\'images', (tester) async {
       await open(tester, premium: false, withPhoto: true);
 
       await tester.tap(addPhoto());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Compte Premium requis'), findsOneWidget);
+      expect(find.text('Abonnement requis'), findsOneWidget);
       expect(find.text(premiumMessage, findRichText: true), findsOneWidget);
       expect(pickerCalls, isEmpty, reason: 'le sélecteur d\'images n\'a pas été ouvert');
       expect(_state.newPhotos, hasLength(1));
@@ -352,7 +363,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Compte Premium requis'), findsNothing);
+      expect(find.text('Abonnement requis'), findsNothing);
       expect(pickerCalls, hasLength(1));
     });
 
@@ -363,7 +374,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Compte Premium requis'), findsNothing);
+      expect(find.text('Abonnement requis'), findsNothing);
       expect(pickerCalls, hasLength(1));
     });
 

@@ -35,9 +35,37 @@ void main() {
     expect(icon(WsIcons.heart), findsOneWidget);
     expect(icon(WsIcons.heartFilled), findsNothing);
     await tester.tap(icon(WsIcons.heart));
-    await tester.tap(find.text("S'y rendre"));
+    // « S'y rendre » : l'icône seule (libellé porté par l'accessibilité), calée à droite, sans le mot.
+    expect(find.text("S'y rendre"), findsNothing);
+    await tester.tap(icon(WsIcons.go));
     await tester.tap(icon(WsIcons.more));
     expect(calls, ['like', 'go', 'more']);
+    // Partage : l'icône seule, plus de compteur (le post de test a shareCount 1).
+    expect(icon(WsIcons.share), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+  });
+
+  testWidgets('vin dégusté affiché ; lieu masqué quand il est vide', (tester) async {
+    final base = post();
+    await tester.pumpWidget(host(WsPostCard(post: base.copyWith(wineName: ' Château Margaux 2018 '), liked: false, readMoreLabel: 'Lire plus…', goLabel: "S'y rendre")));
+    expect(find.text('Château Margaux 2018'), findsOneWidget);
+    await tester.pumpWidget(host(WsPostCard(post: base.copyWith(establishment: const PostEstablishment(id: '', name: '')), liked: false, readMoreLabel: 'Lire plus…', goLabel: "S'y rendre")));
+    expect(find.text('Le Barav'), findsNothing);
+    expect(find.text('Paris'), findsNothing);
+  });
+
+  testWidgets('à la maison : texte simple, seul le caviste d\'achat est cliquable', (tester) async {
+    var bought = 0, place = 0;
+    final home = post().copyWith(atHome: true, establishment: const PostEstablishment(id: '', name: ''), boughtAt: const PostEstablishment(id: 'cave1', name: 'Cave des Abbesses'));
+    await tester.pumpWidget(host(WsPostCard(post: home, liked: false, readMoreLabel: 'Lire plus…', goLabel: "S'y rendre", onBoughtAtTap: () => bought++, onEstablishmentTap: () => place++)));
+    expect(find.textContaining('🏠 À la maison', findRichText: true), findsOneWidget);
+    expect(find.text('Cave des Abbesses'), findsOneWidget);
+    await tester.tap(find.text('Cave des Abbesses'));
+    expect(bought, 1);
+    expect(place, 0);
+    // Sans caviste : « À la maison » seul.
+    await tester.pumpWidget(host(WsPostCard(post: home.copyWith(boughtAt: null), liked: false, readMoreLabel: 'Lire plus…', goLabel: "S'y rendre")));
+    expect(find.textContaining('Bouteille achetée', findRichText: true), findsNothing);
   });
 
   testWidgets('sans onMore (ex. mon propre post) : pas d\'icône « ⋯ »', (tester) async {

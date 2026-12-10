@@ -33,7 +33,7 @@ garde court le démarrage à froid.
 | Index | Rôle |
 |---|---|
 | `callables/` | Appels de l'app et du back-office : existence d'une adresse ou d'un numéro, vérification d'adresse, mot de passe oublié, changement d'adresse, suppression de compte, refus d'une demande d'ami, désinscription d'un évènement, statistiques de fiche, création du compte d'un professionnel (back-office) |
-| `https_requests/` | Points d'entrée HTTP : webhook Stripe (abonnement Premium), webhook Mux (vidéo prête), formulaires de la landing (contact, demande de suppression de compte, confirmation de suppression) |
+| `https_requests/` | Points d'entrée HTTP : webhook RevenueCat (abonnement Premium), webhook Mux (vidéo prête), formulaires de la landing (contact, demande de suppression de compte, confirmation de suppression) |
 | `triggers/` | Réactions aux écritures Firestore : comptes, notifications internes et push, statistiques, XP des badges et points VIP, note des établissements, quotas des fiches non Premium, indexation Algolia, modération des messages (Cloud Natural Language), envoi des vidéos à Mux, cycle de vie des évènements ; rappel d'évènement planifié toutes les heures ; coupe-circuit budgétaire (Pub/Sub `budget-alerts`) |
 
 Les autres dossiers de `functions/src/` portent la logique métier testée unitairement
@@ -55,7 +55,7 @@ de la landing par `limitRequest` (`runtime/rate_limit.ts`) : fenêtre d'une minu
 compte ou, sans connexion, par adresse IP. Les plafonds propres à une fonction sont déclarés et
 justifiés dans `callables/index.ts`. Les compteurs vivent dans la collection `rate_limits`,
 purgée par une politique TTL. Les webhooks authentifient chaque requête (en-tête
-signature du corps pour Stripe et pour Mux).
+`Authorization` pour RevenueCat, signature HMAC du corps pour Mux).
 
 **Administrateurs.** Un compte est administrateur quand son jeton porte le claim personnalisé
 `admin` égal au booléen `true`. Le claim se pose et se retire avec `cms/scripts/set-admin.mjs`.
@@ -77,8 +77,7 @@ liés aux fonctions déployées :
 | `MUX_TOKEN_ID` | Identifiant d'accès à l'API Mux, création de l'asset d'une vidéo publiée |
 | `MUX_TOKEN_SECRET` | Secret associé à `MUX_TOKEN_ID` |
 | `MUX_WEBHOOK_SECRET` | Vérification de la signature des webhooks Mux |
-| `STRIPE_SECRET_KEY` | Clé secrète Stripe |
-| `STRIPE_WEBHOOK_SECRET` | Secret de signature du webhook Stripe (`whsec_…`) |
+| `REVENUECAT_WEBHOOK_AUTH` | Valeur attendue dans l'en-tête `Authorization` du webhook RevenueCat |
 | `RECAPTCHA_SECRET` | Vérification du reCAPTCHA des formulaires de la landing (contact, pré-inscription, demande de suppression) |
 
 Le code lit un secret par `readSecret` (`config/secrets.ts`) : un secret vide ou non déclaré par la
@@ -188,7 +187,7 @@ le back-office (cms/README.md) ; la vérification se règle ici, service par ser
   );
   ```
 
-- **Points d'entrée HTTP** : les webhooks Stripe et Mux sont appelés par les serveurs de ces
+- **Points d'entrée HTTP** : les webhooks RevenueCat et Mux sont appelés par les serveurs de ces
   services, et les formulaires de la landing par des navigateurs sans App Check : ils restent
   hors de cette vérification.
 
@@ -256,26 +255,3 @@ firebase deploy --only hosting:cms --project wineshare-448aa
 Les fonctions se déploient par groupes de huit au plus, avec une quinzaine de minutes entre deux
 groupes : chaque fonction déployée démarre une instance, et le quota de CPU Cloud Run du projet
 dans la région (20 vCPU) est partagé par toutes les instances.
-
-## Abonnement Premium (Stripe)
-
-Le pro s'abonne sur wineshare.fr/abonnement : `createCheckoutSession` ouvre la page de paiement, `createPortalSession`
-l'espace client (carte, factures, résiliation), `stripeWebhook` écrit `premium` sur ses fiches. Règles : `functions/src/billing/billing.ts`.
-
-Dans Stripe (d'abord en mode test, puis en mode réel) :
-
-1. Trois prix récurrents HT en euros : Fondateur 29 €/mois, Standard 39 €/mois, annuel 390 €/an.
-2. Un taux de taxe de 20 %, **exclusif** (TVA France).
-3. Moyens de paiement : carte, Apple Pay et Google Pay seulement.
-4. Facturation, relances : relancer pendant 1 semaine puis **annuler l'abonnement** (CGV article 5.3).
-5. Portail client : factures, changement de carte, résiliation **en fin de période** ; changement de formule désactivé.
-6. Webhook vers l'URL de `stripeWebhook` : `checkout.session.completed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
-
-Côté Firebase : les deux secrets ci-dessus (`firebase functions:secrets:set NOM`), puis dans `functions/.env.wineshare-448aa` :
-
-    STRIPE_PRICE_FOUNDER=price_…
-    STRIPE_PRICE_MONTHLY=price_…
-    STRIPE_PRICE_ANNUAL=price_…
-    STRIPE_TAX_RATE=txr_…
-    SITE_URL=https://www.wineshare.fr

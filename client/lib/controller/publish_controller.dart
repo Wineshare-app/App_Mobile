@@ -16,6 +16,18 @@ class PublishState {
 
   /// Salon identifié à la place d'un établissement : l'un exclut l'autre.
   final SalonModel? salon;
+
+  /// Étape « lieu » passée sans lieu : publication sans lieu (rappel des avantages avant d'envoyer, jamais de blocage).
+  final bool noPlace;
+
+  /// Dégustation à la maison : ni lieu, ni lien, ni position ; [boughtAt] = caviste d'achat, facultatif (seul lui est cliquable).
+  final bool atHome;
+  final EstablishmentModel? boughtAt;
+  /// Lieu proposé par la géolocalisation (≤ 50 m) : jamais choisi d'office, l'amateur valide d'un tap (« Oui, c'est ici »).
+  final EstablishmentModel? suggested;
+
+  /// Position indisponible ou refusée : l'écran du lieu invite à activer la localisation ou à chercher.
+  final bool locationUnavailable;
   final double? detectedDistance;
   final String wineName;
   final String? wineId;
@@ -24,14 +36,16 @@ class PublishState {
   final bool loading, uploading;
   final double progress;
   final Object? error;
-  const PublishState({this.media, this.mediaType, this.establishments = const [], this.wines = const [], this.establishment, this.salon, this.detectedDistance, this.wineName = '', this.wineId, this.rating = 0, this.description = '', this.loading = false, this.uploading = false, this.progress = 0, this.error});
+  const PublishState({this.media, this.mediaType, this.establishments = const [], this.wines = const [], this.establishment, this.salon, this.noPlace = false, this.atHome = false, this.boughtAt, this.suggested, this.locationUnavailable = false, this.detectedDistance, this.wineName = '', this.wineId, this.rating = 0, this.description = '', this.loading = false, this.uploading = false, this.progress = 0, this.error});
 
-  PublishState copyWith({File? media, PostMediaType? mediaType, List<EstablishmentModel>? establishments, List<WineModel>? wines, EstablishmentModel? establishment, bool clearEstablishment = false, SalonModel? salon, bool clearSalon = false, double? detectedDistance, bool clearDistance = false, String? wineName, String? wineId, bool clearWineId = false, double? rating, String? description, bool? loading, bool? uploading, double? progress, Object? error, bool clearError = false}) =>
+  PublishState copyWith({File? media, PostMediaType? mediaType, List<EstablishmentModel>? establishments, List<WineModel>? wines, EstablishmentModel? establishment, bool clearEstablishment = false, SalonModel? salon, bool clearSalon = false, bool? noPlace, bool? atHome, EstablishmentModel? boughtAt, bool clearBoughtAt = false, EstablishmentModel? suggested, bool? locationUnavailable, double? detectedDistance, bool clearDistance = false, String? wineName, String? wineId, bool clearWineId = false, double? rating, String? description, bool? loading, bool? uploading, double? progress, Object? error, bool clearError = false}) =>
       PublishState(
         media: media ?? this.media, mediaType: mediaType ?? this.mediaType,
         establishments: establishments ?? this.establishments, wines: wines ?? this.wines,
         establishment: clearEstablishment ? null : (establishment ?? this.establishment),
         salon: clearSalon ? null : (salon ?? this.salon),
+        noPlace: noPlace ?? this.noPlace, atHome: atHome ?? this.atHome, boughtAt: clearBoughtAt ? null : (boughtAt ?? this.boughtAt),
+        suggested: suggested ?? this.suggested, locationUnavailable: locationUnavailable ?? this.locationUnavailable,
         detectedDistance: clearDistance ? null : (detectedDistance ?? this.detectedDistance),
         wineName: wineName ?? this.wineName, wineId: clearWineId ? null : (wineId ?? this.wineId),
         rating: rating ?? this.rating, description: description ?? this.description,
@@ -39,7 +53,7 @@ class PublishState {
         error: clearError ? null : (error ?? this.error),
       );
 
-  bool get isDirty => media != null || establishment != null || salon != null || wineName.isNotEmpty || rating > 0 || description.trim().isNotEmpty;
+  bool get isDirty => media != null || establishment != null || salon != null || noPlace || atHome || wineName.isNotEmpty || rating > 0 || description.trim().isNotEmpty;
 }
 
 /// Brouillon de publication (spec §5) : chargement des référentiels, détection, upload puis création du post.
@@ -51,7 +65,12 @@ class PublishController extends StateNotifier<PublishState> {
   final Locate locate;
   PublishController({required this.posts, required this.storage, required this.establishments, required this.wines, required this.locate}) : super(const PublishState());
 
-  bool get canPublish => state.media != null && (state.establishment != null || state.salon != null) && state.rating > 0 && state.description.trim().isNotEmpty && !state.uploading;
+  /// Photo, note et commentaire saisis : on peut passer à l'étape « lieu » (le lieu vient APRÈS le vin, jamais avant).
+  bool get canContinue => state.media != null && state.rating > 0 && state.description.trim().isNotEmpty && !state.uploading;
+
+  /// Le lieu n'est pas obligatoire : un lieu, un salon, « à la maison » ou « sans lieu » (étape passée) suffisent.
+  bool get hasPlaceDecision => state.establishment != null || state.salon != null || state.atHome || state.noPlace;
+  bool get canPublish => canContinue && hasPlaceDecision;
 
   Future<void> load() async {
     state = state.copyWith(loading: true, clearError: true);
@@ -64,18 +83,37 @@ class PublishController extends StateNotifier<PublishState> {
     }
   }
 
-  /// Établissement le plus proche (≤ 200 m) si la position est disponible ; ne remplace pas un choix manuel.
+  /// Lieu le plus proche à ≤ 50 m, proposé à l'étape « lieu » (bar à vin ou caviste) ; ne choisit rien : l'amateur valide. Position
+  /// indisponible → `locationUnavailable`.
   Future<void> detect() async {
-    if (state.establishment != null || state.salon != null) return;
+    if (state.suggested != null) return;
     final pos = await locate();
-    if (!mounted || pos == null || state.establishment != null || state.salon != null) return;
-    final hit = establishments.nearest(state.establishments, lat: pos.$1, lng: pos.$2);
-    if (hit != null) state = state.copyWith(establishment: hit.$1, detectedDistance: hit.$2);
+    if (!mounted) return;
+    if (pos == null) {
+      state = state.copyWith(locationUnavailable: true);
+      return;
+    }
+    final hit = establishments.nearest(state.establishments, lat: pos.$1, lng: pos.$2, maxMeters: 50);
+    state = hit == null ? state.copyWith(locationUnavailable: false) : state.copyWith(suggested: hit.$1, detectedDistance: hit.$2, locationUnavailable: false);
   }
 
   void setMedia(File file, PostMediaType type) => state = state.copyWith(media: file, mediaType: type);
-  void selectEstablishment(EstablishmentModel e) => state = state.copyWith(establishment: e, clearSalon: true, clearDistance: true);
-  void selectSalon(SalonModel s) => state = state.copyWith(salon: s, clearEstablishment: true, clearDistance: true);
+  void selectEstablishment(EstablishmentModel e) => state = state.copyWith(establishment: e, clearSalon: true, noPlace: false, atHome: false, clearBoughtAt: true);
+  /// Refuse un salon qui n'a pas commencé : on ne peut pas y avoir dégusté.
+  void selectSalon(SalonModel s) {
+    if (!s.canBeTagged(DateTime.now())) return;
+    state = state.copyWith(salon: s, clearEstablishment: true, noPlace: false, atHome: false, clearBoughtAt: true);
+  }
+
+  /// « Passer cette étape » : publication sans lieu (le rappel des avantages s'affiche avant l'envoi, sans jamais bloquer).
+  void selectNoPlace() => state = state.copyWith(noPlace: true, clearEstablishment: true, clearSalon: true, atHome: false, clearBoughtAt: true);
+
+  /// « À la maison » : aucun lieu ni position ; [boughtAt] = caviste d'achat, facultatif.
+  void selectAtHome({EstablishmentModel? boughtAt}) =>
+      state = state.copyWith(atHome: true, noPlace: false, clearEstablishment: true, clearSalon: true, boughtAt: boughtAt, clearBoughtAt: boughtAt == null);
+
+  /// Retour à « aucun choix » (revenir changer de lieu).
+  void clearPlace() => state = state.copyWith(noPlace: false, atHome: false, clearEstablishment: true, clearSalon: true, clearBoughtAt: true);
   void setWine(String name, {String? id}) => state = id == null ? state.copyWith(wineName: name, clearWineId: true) : state.copyWith(wineName: name, wineId: id);
   void setRating(double v) => state = state.copyWith(rating: v);
   void setDescription(String v) => state = state.copyWith(description: v);
@@ -84,7 +122,8 @@ class PublishController extends StateNotifier<PublishState> {
   /// Upload (+ vignette vidéo via [thumbnail]) puis création. null en cas d'échec (état restauré, `error` renseigné).
   Future<PostModel?> publish({required String uid, required PostAuthor author, Future<File?> Function(File video)? thumbnail}) async {
     final media = state.media, type = state.mediaType, est = state.establishment, salon = state.salon;
-    final place = salon?.toPostSnapshot() ?? est?.toPostSnapshot();
+    // À la maison ou sans lieu : `id` et nom vides, aucune position (les règles l'imposent à la maison).
+    final place = salon?.toPostSnapshot() ?? est?.toPostSnapshot() ?? ((state.atHome || state.noPlace) ? const PostEstablishment(id: '', name: '') : null);
     if (media == null || type == null || place == null || state.uploading) return null;
     state = state.copyWith(uploading: true, progress: 0, clearError: true);
     try {
@@ -122,6 +161,8 @@ class PublishController extends StateNotifier<PublishState> {
         id: id, authorId: uid, author: author,
         establishmentId: salon == null ? place.id : '', establishment: place, salonId: salon?.id,
         wineId: state.wineId, wineName: wineName.isEmpty ? null : wineName,
+        atHome: state.atHome ? true : null,
+        boughtAt: state.atHome && state.boughtAt != null ? PostEstablishment(id: state.boughtAt!.id, name: state.boughtAt!.name, city: state.boughtAt!.city) : null, // sans position
         rating: state.rating, description: state.description.trim(),
         media: [PostMedia(type: type, url: url, thumbnailUrl: thumbUrl)],
         createdAt: DateTime.now(),

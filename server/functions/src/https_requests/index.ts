@@ -1,5 +1,5 @@
 import { onRequest } from "firebase-functions/v2/https";
-import { MAILER_SECRET_PARAMS, MUX_WEBHOOK_SECRET_PARAMS, RECAPTCHA_SECRET_PARAMS, STRIPE_SECRET_PARAMS, STRIPE_WEBHOOK_SECRET_PARAMS } from "../config/secrets";
+import { MAILER_SECRET_PARAMS, MUX_WEBHOOK_SECRET_PARAMS, RECAPTCHA_SECRET_PARAMS, REVENUECAT_WEBHOOK_SECRET_PARAMS } from "../config/secrets";
 import { requestAdapter } from "../runtime/v2";
 import { contactBody, deletionRequestBody, landingEndpoint } from "../runtime/landing_guard";
 import { limitRequest } from "../runtime/rate_limit";
@@ -20,7 +20,7 @@ export const onSendLandingPageMailDeleteAccount = onRequest(
   landingEndpoint(limitRequest("onSendLandingPageMailDeleteAccount", landingRecaptcha(requestAdapter("https_requests/landing_page/on_send_landing_page_mail_delete_account"))), deletionRequestBody)
 );
 export const deleteAccountByEmail = onRequest(
-  { secrets: [...MAILER_SECRET_PARAMS, ...STRIPE_SECRET_PARAMS] },
+  { secrets: MAILER_SECRET_PARAMS },
   landingEndpoint(limitRequest("deleteAccountByEmail", requestAdapter("https_requests/landing_page/delete_account_by_email")))
 );
 /** End Skeleton Part */
@@ -28,13 +28,13 @@ export const deleteAccountByEmail = onRequest(
 
 //---------------------------------------------------//
 
-// Les deux webhooks n'ont PAS de limite de débit : chaque requête est authentifiée avant tout traitement (signature du corps
-// pour Stripe, signature HMAC du corps pour Mux), et leurs rafales sont légitimes (renouvellements groupés,
+// Les deux webhooks n'ont PAS de limite de débit : chaque requête est authentifiée avant tout traitement (secret de l'en-tête
+// Authorization pour RevenueCat, signature HMAC du corps pour Mux), et leurs rafales sont légitimes (renouvellements groupés,
 // plusieurs évènements par vidéo) : une limite par adresse IP compterait ensemble tous les évènements du fournisseur, et un 429
 // les retarderait ou les perdrait.
 
-/** Abonnement Premium pro : webhook Stripe, écrit l'état Premium sur la fiche */
-export const stripeWebhook = onRequest({ secrets: STRIPE_WEBHOOK_SECRET_PARAMS }, requestAdapter("https_requests/billing/stripe_webhook"));
+/** Abonnement Premium pro (spec Premium) : webhook RevenueCat, écrit l'état Premium sur la fiche */
+export const revenueCatWebhook = onRequest({ secrets: REVENUECAT_WEBHOOK_SECRET_PARAMS }, requestAdapter("https_requests/premium/revenuecat_webhook"));
 
 /** Vidéo Mux (spec vidéo Mux) : webhook Mux, écrit `hlsUrl` sur le média du post quand l'asset est prêt */
 export const muxWebhook = onRequest({ secrets: MUX_WEBHOOK_SECRET_PARAMS }, requestAdapter("https_requests/mux/mux_webhook"));

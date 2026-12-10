@@ -13,8 +13,7 @@ import 'package:video_player/video_player.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:wineshare/controller/publish_controller.dart';
 import 'package:wineshare/provider/publish_provider.dart';
-import 'package:wineshare/provider/salon_provider.dart';
-import 'package:wineshare/view/widget/salon_widgets.dart';
+import 'package:wineshare/view/page/publish/publish_place_page.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 
 /// U5.3 (p.26/p.27).
@@ -38,7 +37,6 @@ class PublishFormPage extends HookConsumerWidget {
     final controller = ref.read(publishControllerProvider.notifier);
     final wine = useTextEditingController(text: state.wineName);
     final description = useTextEditingController(text: state.description);
-    final salons = ref.watch(salonsProvider).valueOrNull ?? const <SalonModel>[];
     useEffect(() {
       Future.microtask(() async {
         await controller.load();
@@ -46,16 +44,6 @@ class PublishFormPage extends HookConsumerWidget {
       });
       return null;
     }, const []);
-
-    final labels = WsEstablishmentCardLabels(
-      noneTitle: 'app.publish.form.none-detected'.tr(), noneSubtitle: 'app.publish.form.select-manually'.tr(),
-      select: 'app.publish.form.select'.tr(), change: 'app.publish.form.change'.tr(), detectedNearby: 'app.publish.form.detected-nearby'.tr(),
-    );
-
-    Future<void> pick() async {
-      final e = await showWsEstablishmentPicker(context, items: state.establishments, title: 'app.publish.picker.title'.tr(), searchHint: 'app.publish.picker.search'.tr(), emptyLabel: 'app.publish.picker.empty'.tr());
-      if (e != null) controller.selectEstablishment(e);
-    }
 
     Future<void> submit() async {
       final user = ref.read(userProvider).user;
@@ -72,6 +60,23 @@ class PublishFormPage extends HookConsumerWidget {
         return;
       }
       context.router.replace(PublishSuccessRoute(post: post));
+    }
+
+    // Le lieu vient APRÈS le vin, la note et les impressions : « Continuer » ouvre l'écran du lieu, puis (sans lieu) le rappel des avantages
+    // avant l'envoi. Jamais de blocage : « Publier sans lieu » envoie.
+    Future<void> next() async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      while (true) {
+        final chosen = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const PublishPlacePage()));
+        if (chosen != true || !context.mounted) return;
+        final s = ref.read(publishControllerProvider);
+        if (!s.noPlace || s.atHome) break;
+        final addPlace = await _showPlaceReminder(context);
+        if (!context.mounted || addPlace == null) return;
+        if (!addPlace) break;
+        controller.clearPlace();
+      }
+      await submit();
     }
 
     return PopScope(
@@ -97,28 +102,14 @@ class PublishFormPage extends HookConsumerWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(r(WsDimens.formRadius)),
-                    child: SizedBox(
-                      height: formatHeight(WsDimens.formPreviewHeight), width: double.infinity,
+                    // Même ratio que dans le fil (pleine largeur de l'écran sur 272 px) : l'aperçu montre le cadrage réel.
+                    child: AspectRatio(
+                      aspectRatio: WsDimens.feedMediaAspect(MediaQuery.sizeOf(context).width),
                       child: type == PostMediaType.photo
                           ? Image.file(file, fit: BoxFit.cover)
                           : _VideoBlock(file: file),
                     ),
                   ),
-                  sh(16),
-                  Text('app.publish.form.establishment'.tr(), style: WsText.formLabel),
-                  sh(8),
-                  WsEstablishmentCard(establishment: state.establishment, distanceMeters: state.detectedDistance, labels: labels, onTap: pick),
-                  if (salons.isNotEmpty)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(WsGlyphs.calendar, color: WsColor.primaryFeed),
-                      title: Text(state.salon?.name ?? 'app.salons.pick'.tr(), style: WsText.formValue),
-                      trailing: state.salon == null ? null : SalonStatusTag(salon: state.salon!),
-                      onTap: () async {
-                        final s = await showSalonPicker(context, salons);
-                        if (s != null) controller.selectSalon(s);
-                      },
-                    ),
                   sh(16),
                   Text.rich(TextSpan(text: 'app.publish.form.wine'.tr(), style: WsText.formLabel, children: [TextSpan(text: 'app.publish.form.wine-optional'.tr(), style: WsText.formLabelHint)])),
                   sh(8),
@@ -154,9 +145,9 @@ class PublishFormPage extends HookConsumerWidget {
               padding: EdgeInsets.fromLTRB(formatWidth(WsDimens.hPadding), formatHeight(14), formatWidth(WsDimens.hPadding), formatHeight(22)),
               decoration: const BoxDecoration(color: WsColor.white, boxShadow: [BoxShadow(color: WsColor.bottomBarShadow, offset: Offset(0, -4), blurRadius: 12)]),
               child: Button(
-                text: state.uploading ? 'app.publish.form.uploading'.tr(namedArgs: {'percent': (state.progress * 100).round().toString()}) : 'app.publish.form.submit'.tr(),
-                themeName: UiThemeKeys.buttonPrimary, enabled: controller.canPublish, isLoading: false, showLoader: false,
-                onTap: submit, height: formatHeight(WsDimens.publishButtonHeight), width: double.infinity,
+                text: state.uploading ? 'app.publish.form.uploading'.tr(namedArgs: {'percent': (state.progress * 100).round().toString()}) : 'app.publish.form.continue'.tr(),
+                themeName: UiThemeKeys.buttonPrimary, enabled: controller.canContinue, isLoading: false, showLoader: false,
+                onTap: next, height: formatHeight(WsDimens.publishButtonHeight), width: double.infinity,
                 decoration: BoxDecoration(color: WsColor.primaryFeed, borderRadius: BorderRadius.circular(r(WsDimens.formRadius))),
                 buttonTextStyle: WsText.publishButton,
               ),
@@ -208,3 +199,29 @@ class _VideoBlockState extends State<_VideoBlock> {
         ),
       );
 }
+
+/// Écran 5 : rappel des avantages quand aucun lieu n'est indiqué. `true` = ajouter le lieu, `false` = publier sans lieu, null = fermé.
+Future<bool?> _showPlaceReminder(BuildContext context) => showWsBottomSheet<bool>(
+      context,
+      title: 'app.publish.reminder.title'.tr(),
+      child: Builder(
+        builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final k in ['discover', 'page', 'badge'])
+            Padding(padding: EdgeInsets.only(bottom: formatHeight(8)), child: Text('app.publish.reminder.$k'.tr(), style: WsText.bodySecondary)),
+          sh(12),
+          Button(
+            text: 'app.publish.reminder.add'.tr(), themeName: UiThemeKeys.buttonPrimary, isLoading: false, showLoader: false, onTap: () => Navigator.of(sheet).pop(true),
+            height: formatHeight(WsDimens.publishButtonHeight), width: double.infinity,
+            decoration: BoxDecoration(color: WsColor.primaryFeed, borderRadius: BorderRadius.circular(r(WsDimens.formRadius))),
+            buttonTextStyle: WsText.publishButton,
+          ),
+          Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(sheet).pop(false),
+              child: Padding(padding: EdgeInsets.all(formatWidth(12)), child: Text('app.publish.reminder.skip'.tr(), style: WsText.bodySecondary)),
+            ),
+          ),
+        ]),
+      ),
+    );

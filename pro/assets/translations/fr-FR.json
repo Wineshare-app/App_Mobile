@@ -677,12 +677,14 @@
       "title": "Paramètres",
       "my-account": "Mon compte",
       "section": {
-        "billing": "Vérification",
+        "billing": "Abonnement & Paiement",
         "security": "Sécurité",
         "privacy": "Confidentialité",
         "support": "Support",
         "legal": "Légal"
       },
+      "subscription": "Abonnement",
+      "premium": "Premium",
       "kyb": "Vérification KYB",
       "kyb-approved": "Validé",
       "account-security": "Sécurité du compte",
@@ -798,7 +800,76 @@
       "logout": "Se déconnecter"
     },
     "premium": {
-      "founder-badge": "Établissement fondateur"
+      "title": "Passez à l’offre Premium",
+      "name": "WineShare Premium",
+      "tagline": "Boostez la visibilité de votre établissement.",
+      "badge": "PREMIUM",
+      "founder-badge": "Établissement fondateur",
+      "perks": {
+        "profile": "Profil établissement complet : photos, horaires, carte des vins",
+        "events": "Événements et dégustations illimités, visibles par les amateurs autour de vous",
+        "promotions": "Promotions illimitées : offres, soirées, happy hours",
+        "search": "Présence sur la carte et dans la recherche",
+        "posts": "Les publications des amateurs chez vous affichées sur votre profil",
+        "stats": "Statistiques complètes : vues du profil, clics vers l’itinéraire et le téléphone, publications des amateurs chez vous"
+      },
+      "plan": {
+        "founder": {
+          "badge": "Places limitées",
+          "title": "Fondateur",
+          "subtitle": "Pour les 50 premiers établissements, jusqu’au 31 décembre 2026",
+          "period": "/ mois",
+          "note": "Tarif garanti pendant 12 mois payés",
+          "ht": "29 € HT / mois",
+          "perks": {
+            "standard": "Toute l’offre Standard, en illimité",
+            "badge": "Badge « Établissement fondateur » à vie sur votre profil",
+            "launch": "Mise en avant au lancement de l’application",
+            "price": "Prix garanti 12 mois payés, sans engagement"
+          },
+          "cta": "Devenir fondateur"
+        },
+        "monthly": {
+          "tagline": "Tout WineShare, mois par mois",
+          "period": "/ mois",
+          "note": "Sans engagement",
+          "ht": "39 € HT / mois",
+          "cta-trial": "Commencer l’essai"
+        },
+        "annual": {
+          "tagline": "Tout WineShare, au meilleur prix",
+          "offer": "2 mois offerts",
+          "ht": "390 € HT / an, soit 32,50 € HT par mois",
+          "period": "/ an",
+          "perks": {
+            "standard": "Toute l’offre Standard, en illimité",
+            "months": "2 mois offerts, un seul paiement par an"
+          },
+          "cta": "Choisir l’annuel"
+        }
+      },
+      "then": "{}, puis",
+      "trial": {
+        "day": { "one": "{} jour d’essai gratuit", "other": "{} jours d’essai gratuit" },
+        "week": { "one": "{} semaine d’essai gratuit", "other": "{} semaines d’essai gratuit" },
+        "month": { "one": "{} mois d’essai gratuit", "other": "{} mois d’essai gratuit" },
+        "year": { "one": "{} an d’essai gratuit", "other": "{} ans d’essai gratuit" }
+      },
+      "free": {
+        "day": { "one": "{} jour offert", "other": "{} jours offerts" },
+        "week": { "one": "{} semaine offerte", "other": "{} semaines offertes" },
+        "month": { "one": "{} mois offert", "other": "{} mois offerts" },
+        "year": { "one": "{} an offert", "other": "{} ans offerts" }
+      },
+      "subscribe": "Souscrire",
+      "restore": "Restaurer un abonnement",
+      "restore-none": "Aucun abonnement à restaurer",
+      "unavailable": "Abonnement indisponible pour le moment.",
+      "retry": "Réessayer",
+      "active": "Vous êtes abonné Premium",
+      "manage": "Gérer mon abonnement",
+      "legal": "Les abonnements sont débités sur votre compte {}. Ils sont renouvelés automatiquement sauf annulation au moins 24 heures avant la fin de la période en cours. Vous pouvez les gérer et les annuler à tout moment dans les réglages de votre compte {}. Vous ne pourrez pas annuler l’abonnement en cours pendant la période d’abonnement active.",
+      "cgvu": "CGVU"
     },
     "stats": {
       "title": "Statistiques",
@@ -814,7 +885,7 @@
         "reviews": "Avis"
       },
       "months": { "1": "JAN", "2": "FÉV", "3": "MAR", "4": "AVR", "5": "MAI", "6": "JUN", "7": "JUL", "8": "AOÛ", "9": "SEP", "10": "OCT", "11": "NOV", "12": "DÉC" },
-      "quota": { "before": "Statistiques complètes (toutes les interactions et l’activité) réservées à un ", "after": "." },
+      "quota": { "before": "Statistiques complètes : toutes les interactions et l’activité. ", "after": " pour les débloquer." },
       "no-establishment": { "title": "Aucune fiche", "message": "Créez la fiche de votre établissement pour suivre ses statistiques." },
       "error": { "title": "Statistiques indisponibles", "message": "Vérifiez votre connexion puis réessayez.", "retry": "Réessayer" }
     },
@@ -875,7 +946,7 @@
         "contact-phone": "01 23 45 67 89"
       },
       "photos-error": "Impossible d’ouvrir la galerie.",
-      "tags-quota": { "before": "Choix des tags réservé à un ", "after": "." },
+      "tags-quota": { "before": "Choix des tags réservé aux abonnés. ", "after": " pour décrire votre établissement." },
       "tags-sheet": {
         "hint": "Choisissez jusqu’à {max} tags qui décrivent votre établissement.",
         "max": "{max} tags maximum."
@@ -969,14 +1040,14 @@
       "edit": "Modifier",
       "delete": "Supprimer",
       "quota": {
-        "premium": "compte Premium",
+        "premium": "Passez à l’offre Premium",
         "events": {
-          "before": "Création d'évènement limitée à 3. Illimitée avec un ",
-          "after": "."
+          "before": "Création d'évènement limitée à 3. ",
+          "after": " pour créer autant d’évènements que vous souhaitez."
         },
         "promotions": {
-          "before": "Création de promotion limitée à 3. Illimitée avec un ",
-          "after": "."
+          "before": "Création de promotion limitée à 3. ",
+          "after": " pour créer autant de promotions que vous souhaitez."
         }
       },
       "promo": {
@@ -1051,12 +1122,13 @@
         "delete-promotion": { "title": "Supprimer la promotion ?", "message": "Cette action entraînera la perte de toutes les données associées à la promotion." }
       },
       "premium": {
-        "title": "Compte Premium requis",
-        "events": "Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, il faut un compte",
-        "promotions": "Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, il faut un compte",
-        "photos": "Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, il faut un compte",
-        "reviews": "Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, il faut un compte",
-        "plan": "Premium"
+        "title": "Abonnement requis",
+        "events": "Malheureusement, vous avez épuisé vos 3 évènements. Pour en créer plus, vous devez passer à l’abonnement",
+        "promotions": "Malheureusement, vous avez épuisé vos 3 promotions gratuites. Pour en créer plus, vous devez passer à l’abonnement",
+        "photos": "Malheureusement, la galerie de votre fiche est limitée à 1 photo. Pour en ajouter plus, vous devez passer à l’abonnement",
+        "reviews": "Malheureusement, répondre aux avis est réservé aux abonnés. Pour répondre à vos clients, vous devez passer à l’abonnement",
+        "plan": "Premium",
+        "see-offer": "Voir l’offre Premium"
       },
       "success": {
         "done": "Terminer",
@@ -1074,7 +1146,7 @@
       "empty": { "title": "Votre carte est vide", "message": "Ajoutez vos vins pour les faire découvrir sur votre fiche." },
       "no-establishment": { "title": "Complétez d’abord votre fiche", "message": "Votre carte des vins est rattachée à votre établissement. Créez sa fiche pour commencer à la composer.", "action": "Compléter ma fiche" },
       "error": { "title": "Carte indisponible", "message": "Impossible de charger votre carte des vins. Vérifiez votre connexion, puis réessayez.", "retry": "Réessayer" },
-      "quota": { "before": "Affichage limité à {} vins. Carte illimitée avec un ", "after": "." },
+      "quota": { "before": "Affichage limité à {} vins. ", "after": " pour une carte illimitée." },
       "per-glass": "/ verre",
       "per-bottle": "/ bouteille",
       "form": {

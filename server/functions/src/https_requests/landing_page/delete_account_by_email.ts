@@ -2,7 +2,6 @@
  * This is a part of the skeleton.
  * DO NOT MODIFY THIS FILE!
  */
-import { cancelStripeSubscriptions } from "../../billing/gateway";
 import { auth, firestore } from "firebase-admin";
 import { DeletedUserRepositoryRepository } from "../../database/deleted_users/deleted_user_repository";
 import { UserRecord } from "firebase-admin/auth";
@@ -55,8 +54,6 @@ export default async (req: Request, res: Response): Promise<any> => {
     logger.info("user Mail: ", user.uid);
 
     await DeletedUserRepositoryRepository.instance.addFromUserRecord(user);
-    // Ce chemin ne supprime pas users/{uid} (donc pas de déclencheur) : la résiliation Stripe se fait ici, avant le compte.
-    await cancelStripeSubscriptions(user.uid);
     await auth().deleteUser(user.uid);
 
     await db.collection('accountDeletionRequests').doc(token).delete();

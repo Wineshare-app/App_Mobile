@@ -28,6 +28,13 @@ void main() {
     expect(find.byType(WsStarRating), findsOneWidget);
   });
 
+  testWidgets('avec un vin : le vin en titre, « lieu · ville » dessous', (tester) async {
+    await tester.pumpWidget(host(WsTastingCard(post: post().copyWith(wineName: 'Crozes-Hermitage 2022'), readMoreLabel: 'Lire plus…')));
+    expect(find.byKey(const ValueKey('tasting-title')), findsOneWidget);
+    expect(find.text('Crozes-Hermitage 2022'), findsOneWidget);
+    expect(find.text('Le Barav · Paris'), findsOneWidget);
+  });
+
   testWidgets('onTap appelé', (tester) async {
     var called = false;
     await tester.pumpWidget(host(WsTastingCard(post: post(), readMoreLabel: 'Lire plus…', onTap: () => called = true)));

@@ -132,4 +132,26 @@ void main() {
     }
     expect(() => repo.rateExperience(postId: 'p0', note: 6), throwsA(isA<AssertionError>()));
   });
+
+  test('tastedWineKey : l'id du catalogue, sinon le nom du vin ramené à un identifiant stable', () {
+    expect(PostRepository.tastedWineKey('m1', 'Peu importe'), 'm1');
+    expect(PostRepository.tastedWineKey(null, ' Château Margaux 2018 '), 'nom-chateau-margaux-2018');
+    expect(PostRepository.tastedWineKey('', 'CHÂTEAU  Margaux, 2018'), 'nom-chateau-margaux-2018', reason: 'casse, accents et ponctuation ne font pas deux vins');
+    expect(PostRepository.tastedWineKey(null, '   '), isNull);
+    expect(PostRepository.tastedWineKey(null, null), isNull);
+    expect(PostRepository.tastedWineKey(null, '!!!'), isNull);
+  });
+
+  test('create : un vin saisi à la main (sans id) compte une fois dans « Vins », pas deux', () async {
+    await db.collection('users').doc('a').set({'userData': {'postCount': 0, 'wineCount': 0}});
+    PostModel draft(String id) => PostModel(
+          id: id, authorId: 'a', author: const PostAuthor(id: 'a'), establishment: const PostEstablishment(id: 'e', name: 'Bar'),
+          wineName: 'Château Margaux 2018', rating: 4, description: 'Top', media: const [PostMedia(type: PostMediaType.photo, url: 'u')],
+        );
+    await repo.create(draft('n1'));
+    await repo.create(draft('n2'));
+    final data = (await db.collection('users').doc('a').get()).data()!['userData'] as Map;
+    expect(data['wineCount'], 1);
+    expect(data['postCount'], 2);
+  });
 }

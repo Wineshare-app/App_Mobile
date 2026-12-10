@@ -89,10 +89,20 @@ abstract class PostModel with _$PostModel {
     @JsonKey(fromJson: asInt) @Default(0) int replyCount,
     @JsonKey(fromJson: asInt) @Default(0) int shareCount,
     @Default('published') String status,
+
+    /// Dégustation « à la maison » : `establishmentId` est vide et `establishment` ne porte aucun lieu ni position (le nom affiché est
+    /// le libellé « À la maison », côté UI). Écrit à null pour les autres publications (comme `salonId`).
+    bool? atHome,
+
+    /// Caviste chez qui la bouteille a été achetée (facultatif, dégustation à la maison seulement). Seul lui est cliquable.
+    PostEstablishment? boughtAt,
   }) = _PostModel;
   const PostModel._();
 
   /// Note de la publication en tant qu'avis : la note d'expérience, sinon celle de la dégustation.
+  /// Publication « à la maison » : ni lieu, ni lien, ni position.
+  bool get isAtHome => atHome == true;
+
   double get reviewRating => establishmentRating?.toDouble() ?? rating;
 
   factory PostModel.fromJson(Map<String, dynamic> json) => _$PostModelFromJson(json);

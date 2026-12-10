@@ -40,19 +40,29 @@ void main() {
   const author = PostAuthor(id: 'me', firstname: 'Anna', lastname: 'Clark');
   final file = File('x.jpg');
 
-  test('load + detect : établissement à 25 m détecté, hors rayon → null', () async {
+  test('load + detect : le lieu à ≤ 50 m est PROPOSÉ (jamais choisi d\'office), hors rayon → rien', () async {
     final c = PublishController(posts: _Posts(), storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () async => (48.8658, 2.3645));
     await c.load();
     await c.detect();
-    expect(c.state.establishment?.id, 'le-barav');
+    expect(c.state.suggested?.id, 'le-barav');
+    expect(c.state.establishment, isNull, reason: "l'amateur valide d'un tap (« Oui, c'est ici »)");
     expect(c.state.detectedDistance, lessThan(50));
     final far = PublishController(posts: _Posts(), storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () async => (48.9, 2.4));
     await far.load();
     await far.detect();
-    expect(far.state.establishment, isNull);
+    expect(far.state.suggested, isNull);
+    expect(far.state.locationUnavailable, isFalse);
   });
 
-  test('detect() ne remplace pas un choix manuel fait pendant la géolocalisation', () async {
+  test('detect : position indisponible ou refusée → locationUnavailable', () async {
+    final c = PublishController(posts: _Posts(), storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () async => null);
+    await c.load();
+    await c.detect();
+    expect(c.state.locationUnavailable, isTrue);
+    expect(c.state.suggested, isNull);
+  });
+
+  test('detect() ne touche pas à un choix manuel fait pendant la géolocalisation', () async {
     final locateCompleter = Completer<(double, double)?>();
     final c = PublishController(posts: _Posts(), storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () => locateCompleter.future);
     await c.load();
@@ -61,24 +71,24 @@ void main() {
     locateCompleter.complete((48.8658, 2.3645)); // à 25 m de le-barav
     await detecting;
     expect(c.state.establishment!.id, 'manual');
-    expect(c.state.detectedDistance, isNull);
   });
 
-  test('canPublish exige média, établissement, note et commentaire ; publish upload puis crée le post', () async {
+  test('le lieu vient après : canContinue = média + note + commentaire ; canPublish exige en plus un choix de lieu (lieu, à la maison, sans lieu)', () async {
     final posts = _Posts();
     final storage = _Storage();
     final c = PublishController(posts: posts, storage: storage, establishments: _Establishments(), wines: _Wines(), locate: () async => null);
     await c.load();
     c.setMedia(file, PostMediaType.photo);
-    expect(c.canPublish, isFalse);
-    c.selectEstablishment(c.state.establishments.single);
-    expect(c.canPublish, isFalse);
+    expect(c.canContinue, isFalse);
     c.setRating(4);
-    expect(c.canPublish, isFalse);
+    expect(c.canContinue, isFalse);
     c.setDescription('   ');
-    expect(c.canPublish, isFalse);
+    expect(c.canContinue, isFalse);
     c.setWine('Château Margaux Millésime 2018', id: 'm');
     c.setDescription('  Top  ');
+    expect(c.canContinue, isTrue);
+    expect(c.canPublish, isFalse, reason: 'aucun choix de lieu encore');
+    c.selectEstablishment(c.state.establishments.single);
     expect(c.canPublish, isTrue);
     final post = await c.publish(uid: 'me', author: author);
     expect(storage.uploaded, ['posts/me/p-new.jpg']);
@@ -88,6 +98,57 @@ void main() {
     expect(posts.created!.wineId, 'm');
     expect(posts.created!.description, 'Top');
     expect(posts.created!.rating, 4);
+    expect(posts.created!.atHome, isNull);
+  });
+
+  test('à la maison : ni lieu ni position, caviste d\'achat facultatif et sans position', () async {
+    final posts = _Posts();
+    final c = PublishController(posts: posts, storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () async => null);
+    await c.load();
+    c.setMedia(file, PostMediaType.photo);
+    c.setRating(3);
+    c.setDescription('Chez moi');
+    c.selectAtHome(boughtAt: c.state.establishments.single);
+    expect(c.canPublish, isTrue);
+    final post = await c.publish(uid: 'me', author: author);
+    expect(post!.atHome, isTrue);
+    expect(post.establishmentId, '');
+    expect(post.establishment.id, '');
+    expect(post.establishment.name, '');
+    expect(post.establishment.lat, isNull);
+    expect(post.boughtAt!.id, 'le-barav');
+    expect(post.boughtAt!.lat, isNull, reason: 'aucune position enregistrée');
+    // « Cadeau / je ne sais plus » : pas de caviste.
+    c.selectAtHome();
+    expect(c.state.boughtAt, isNull);
+  });
+
+  test('sans lieu (« Passer cette étape ») : la publication part, sans établissement ni « à la maison »', () async {
+    final posts = _Posts();
+    final c = PublishController(posts: posts, storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () async => null);
+    await c.load();
+    c.setMedia(file, PostMediaType.photo);
+    c.setRating(5);
+    c.setDescription('Top');
+    c.selectNoPlace();
+    expect(c.canPublish, isTrue);
+    final post = await c.publish(uid: 'me', author: author);
+    expect(post!.establishmentId, '');
+    expect(post.salonId, isNull);
+    expect(post.atHome, isNull);
+    // Revenir changer de lieu.
+    c.clearPlace();
+    expect(c.canPublish, isFalse);
+  });
+
+  test('un salon à venir ne se tague pas ; un salon en cours, si', () async {
+    final c = PublishController(posts: _Posts(), storage: _Storage(), establishments: _Establishments(), wines: _Wines(), locate: () async => null);
+    final now = DateTime.now();
+    SalonModel salon(Duration start, Duration end) => SalonModel(id: 's', name: 'Salon', startAt: now.add(start), endAt: now.add(end));
+    c.selectSalon(salon(const Duration(days: 10), const Duration(days: 12)));
+    expect(c.state.salon, isNull);
+    c.selectSalon(salon(const Duration(days: -1), const Duration(days: 1)));
+    expect(c.state.salon?.id, 's');
   });
 
   test('publish : échec upload → null, erreur, pas de post créé', () async {

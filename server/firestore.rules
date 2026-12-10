@@ -263,13 +263,25 @@ service cloud.firestore {
       // Plafond de 20000 unités UTF-16 ici ; l'app borne le champ à 2000 graphèmes.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['authorId', 'establishmentId', 'author', 'establishment', 'wineId', 'wineName', 'rating',
-                                                 'description', 'media', 'createdAt', 'likeCount', 'replyCount', 'shareCount', 'status', 'salonId'])
+                                                 'description', 'media', 'createdAt', 'likeCount', 'replyCount', 'shareCount', 'status', 'salonId', 'atHome', 'boughtAt'])
         // Salon identifié à la place d'un établissement : il doit exister, et ni note ni statistique d'établissement n'en découlent.
         && (request.resource.data.get('salonId', null) == null
             || (request.resource.data.salonId is string
                 && request.resource.data.establishmentId == ''
                 && request.resource.data.establishment.id == request.resource.data.salonId
                 && exists(/databases/$(database)/documents/salons/$(request.resource.data.salonId))))
+        // Dégustation « à la maison » : ni lieu, ni salon, ni position (rien de l'adresse du domicile n'est écrit). Le caviste d'achat
+        // (`boughtAt`, facultatif) n'existe qu'à la maison.
+        && (request.resource.data.get('atHome', null) == null || request.resource.data.atHome is bool)
+        && (request.resource.data.get('atHome', null) != true
+            || (request.resource.data.establishmentId == ''
+                && request.resource.data.get('salonId', null) == null
+                && request.resource.data.establishment.id == ''
+                && request.resource.data.establishment.name == ''
+                && request.resource.data.establishment.get('lat', null) == null
+                && request.resource.data.establishment.get('lng', null) == null))
+        && (request.resource.data.get('boughtAt', null) == null
+            || (request.resource.data.get('atHome', null) == true && postEstablishmentOk(request.resource.data.boughtAt)))
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.author.id == request.auth.uid
         && request.resource.data.status == 'published'
@@ -469,6 +481,27 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update: if isUser(uid) && waitlistOk();
       allow delete: if isAdmin(); // back-office : retirer une pré-inscription
+    }
+
+    // Suggestions d'établissement (un lieu absent de l'annuaire, proposé par un utilisateur) : `establishmentSuggestions/{id}`. Création
+    // seule par l'auteur connecté, en `pending` et daté du serveur ; lecture, traitement et suppression au back-office.
+    function suggestionOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'city', 'address', 'type', 'note', 'userId', 'status', 'createdAt'])
+        && d.keys().hasAll(['name', 'userId', 'status', 'createdAt'])
+        && d.userId == request.auth.uid
+        && d.status == 'pending'
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 200
+        && strOrNull(d.get('city', null), 100)
+        && strOrNull(d.get('address', null), 300)
+        && (d.get('type', null) == null || d.type in ['bar à vin', 'caviste', 'autre'])
+        && strOrNull(d.get('note', null), 1000)
+        && d.createdAt == request.time;
+    }
+    match /establishmentSuggestions/{id} {
+      allow create: if signedIn() && suggestionOk();
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
     }
 
     // ───────────────────────── établissements ─────────────────────────

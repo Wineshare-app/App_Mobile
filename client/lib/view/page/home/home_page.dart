@@ -105,6 +105,7 @@ class HomePage extends HookConsumerWidget {
                                   onMore: () => PostActions.moreOnPost(context, ref, post),
                                   onMediaTap: () => context.router.root.push(MediaViewerRoute(post: post)),
                                   onAuthorTap: () => context.router.root.push(UserProfileRoute(uid: post.authorId, author: post.author)),
+                                  onBoughtAtTap: post.boughtAt == null || post.boughtAt!.id.isEmpty ? null : () => context.router.root.push(EstablishmentRoute(id: post.boughtAt!.id)),
                                   onEstablishmentTap: post.salonId != null ? () => openSalon(context, ref, post.salonId!) : post.establishmentId.isEmpty ? null : () => context.router.root.push(EstablishmentRoute(id: post.establishmentId)),
                                 );
                               },

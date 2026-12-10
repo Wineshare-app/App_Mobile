@@ -72,7 +72,7 @@ const buildProperties = (partnerDefault: boolean): PropertiesOrBuilders<Establis
     logoUrl: { name: "Logo", dataType: "string", storage: { ...image, storagePath: "establishments/{entityId}" } },
     visible: { name: "Visible dans l'app", dataType: "boolean", defaultValue: false, description: "Décoché : la fiche reste privée." },
     partner: { name: "Partenaire", dataType: "boolean", defaultValue: partnerDefault, description: "Active le badge partenaire et les évènements payants en points." },
-    premium: { name: "Abonné Premium", dataType: "boolean", readOnly: true, description: "Posé par l'abonnement (Stripe), non modifiable ici." },
+    premium: { name: "Abonné Premium", dataType: "boolean", readOnly: true, description: "Posé par l'abonnement (RevenueCat), non modifiable ici." },
     founder: { name: "Fondateur", dataType: "boolean", readOnly: true, description: "Posé par l'achat de la formule Fondateur, à vie." },
     rating: { name: "Note moyenne", dataType: "number", readOnly: true },
     reviewsCount: { name: "Nombre d'avis", dataType: "number", readOnly: true },

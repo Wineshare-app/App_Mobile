@@ -21,12 +21,4 @@ class FounderRepository {
       .where('ownerUid', isEqualTo: uid)
       .snapshots()
       .map((snap) => snap.docs.any((doc) => doc.data()['founder'] == true));
-
-  /// En direct : vrai tant qu'une fiche du compte [uid] porte `premium == true` (posé et retiré par le serveur selon
-  /// l'abonnement souscrit sur le site).
-  Stream<bool> watchIsPremium(String uid) => _db
-      .collection(FsCollections.establishments)
-      .where('ownerUid', isEqualTo: uid)
-      .snapshots()
-      .map((snap) => snap.docs.any((doc) => doc.data()['premium'] == true));
 }

@@ -55,6 +55,12 @@ class SalonModel {
 
   SalonStatus status(DateTime now) => now.isBefore(startAt) ? SalonStatus.upcoming : (now.isAfter(endAt) ? SalonStatus.past : SalonStatus.ongoing);
 
+  /// Fenêtre pendant laquelle on peut encore publier « au salon » une fois qu'il est terminé (on poste souvent le lendemain).
+  static const Duration tagGrace = Duration(days: 3);
+
+  /// Un salon se tague quand on y est : en cours, ou terminé depuis moins de [tagGrace]. Jamais avant son début (« prochainement »).
+  bool canBeTagged(DateTime now) => !now.isBefore(startAt) && !now.isAfter(endAt.add(tagGrace));
+
   /// Instantané porté par une publication qui identifie ce salon, à la place d'un établissement.
   PostEstablishment toPostSnapshot() => PostEstablishment(id: id, name: name, city: city, lat: lat, lng: lng);
 }
