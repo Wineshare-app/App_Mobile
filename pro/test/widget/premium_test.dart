@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -204,70 +203,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('46,80 €'), findsOneWidget);
-      expect(find.text('Souscrire'), findsOneWidget);
-    });
-
-    testWidgets('« Souscrire » lance l’achat puis la page passe à « Vous êtes abonné Premium »', (tester) async {
-      final gateway = FakePremiumGateway();
-      await _openPremium(tester, gateway: gateway);
-      await tester.ensureVisible(find.text('Souscrire'));
-      await tester.tap(find.text('Souscrire'));
-      await tester.pumpAndSettle();
-
-      expect(gateway.calls, ['purchase:monthly']);
-      expect(find.text('Vous êtes abonné Premium'), findsOneWidget);
-      expect(find.text('Souscrire'), findsNothing);
-      expect(find.text('Restaurer un abonnement'), findsOneWidget);
-      expect(find.text('Gérer mon abonnement'), findsOneWidget);
-    });
-
-    testWidgets('achat annulé par l’utilisateur : silencieux, « Souscrire » reste proposé', (tester) async {
-      final gateway = FakePremiumGateway()..purchased = false;
-      await _openPremium(tester, gateway: gateway);
-      await tester.ensureVisible(find.text('Souscrire'));
-      await tester.tap(find.text('Souscrire'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(gateway.calls, ['purchase:monthly']);
-      expect(find.text('Une erreur est survenue, veuillez recommencer.'), findsNothing);
-      expect(find.text('Bientôt disponible'), findsNothing);
-      expect(find.text('Souscrire'), findsOneWidget);
-      expect(find.text('Vous êtes abonné Premium'), findsNothing);
-      await _flushToast(tester);
-    });
-
-    testWidgets('achat en erreur : toast d’erreur, la page reste utilisable', (tester) async {
-      final gateway = FakePremiumGateway()..purchaseError = StateError('store injoignable');
-      await _openPremium(tester, gateway: gateway);
-      await tester.ensureVisible(find.text('Souscrire'));
-      await tester.tap(find.text('Souscrire'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.text('Une erreur est survenue, veuillez recommencer.'), findsOneWidget);
-      expect(find.text('Souscrire'), findsOneWidget);
-      expect(find.text('Vous êtes abonné Premium'), findsNothing);
-      await _flushToast(tester);
-    });
-
-    testWidgets('achat en cours : « Restaurer » est verrouillé', (tester) async {
-      final gateway = FakePremiumGateway()..purchaseGate = Completer<void>();
-      // Écran haut : les deux boutons sont visibles en même temps, sans défilement.
-      await tester.binding.setSurfaceSize(const Size(420, 1400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await _openPremium(tester, gateway: gateway);
-      await tester.tap(find.text('Souscrire'));
-      await tester.pump();
-
-      // « Restaurer » est grisé et inerte tant que l'achat n'est pas revenu.
-      await tester.tap(find.text('Restaurer un abonnement'));
-      await tester.pump();
-      expect(gateway.calls, ['purchase:monthly']);
-
-      gateway.purchaseGate!.complete();
-      await tester.pumpAndSettle();
-      expect(find.text('Vous êtes abonné Premium'), findsOneWidget);
     });
 
     testWidgets('« Restaurer un abonnement » avec un abonnement actif : la page passe à « Vous êtes abonné Premium »', (tester) async {
@@ -290,7 +225,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Aucun abonnement à restaurer'), findsOneWidget);
-      expect(find.text('Souscrire'), findsOneWidget);
       await _flushToast(tester);
     });
 
@@ -345,7 +279,6 @@ void main() {
         'Badge « Établissement fondateur » à vie sur votre profil',
         'Mise en avant au lancement de l’application',
         'Prix garanti 12 mois payés, sans engagement',
-        'Devenir fondateur',
         'Tout WineShare, mois par mois',
         '46,80 €',
         'Sans engagement',
@@ -356,7 +289,6 @@ void main() {
         '390 € HT / an, soit 32,50 € HT par mois',
         '39 € HT / mois',
         '2 mois offerts, un seul paiement par an',
-        'Choisir l’annuel',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -373,23 +305,22 @@ void main() {
     testWidgets('une formule absente de l’offre n’a pas de carte', (tester) async {
       await open(tester, [monthly]);
 
-      expect(find.text('Souscrire'), findsOneWidget);
-      expect(find.text('Choisir l’annuel'), findsNothing);
-      expect(find.text('Devenir fondateur'), findsNothing);
+      expect(find.text('Tout WineShare, mois par mois'), findsOneWidget);
+      expect(find.text('Tout WineShare, au meilleur prix'), findsNothing);
+      expect(find.text('Fondateur'), findsNothing);
       expect(find.text('Places limitées'), findsNothing);
     });
 
     group('essai gratuit : seulement si le produit du store le déclare', () {
-      testWidgets('aucun essai déclaré : aucune ligne d’essai, le bouton devient « Souscrire »', (tester) async {
+      testWidgets('aucun essai déclaré : aucune ligne d’essai', (tester) async {
         await open(tester, all);
 
         expect(find.textContaining('d’essai gratuit'), findsNothing);
         expect(find.textContaining('offerts, puis'), findsNothing);
-        expect(find.text('Commencer l’essai'), findsNothing);
-        expect(find.text('Souscrire'), findsOneWidget);
+        expect(find.text('Tout WineShare, mois par mois'), findsOneWidget);
       });
 
-      testWidgets('essai déclaré : lignes d’essai, durées du produit, bouton « Commencer l’essai »', (tester) async {
+      testWidgets('essai déclaré : lignes d’essai, durées du produit', (tester) async {
         await open(tester, const [
           PremiumPlan(PremiumPlanKind.founder, '34,80 €', trial: PremiumTrial(PremiumTrialUnit.month, 3)),
           PremiumPlan(PremiumPlanKind.monthly, '46,80 €', trial: PremiumTrial(PremiumTrialUnit.day, 30)),
@@ -399,11 +330,9 @@ void main() {
         expect(find.text('3 mois offerts, puis'), findsOneWidget);
         expect(find.text('30 jours d’essai gratuit, puis'), findsOneWidget); // ligne de la carte mensuelle
         expect(find.text('30 jours d’essai gratuit'), findsOneWidget); // dernière ligne de la liste annuelle
-        expect(find.text('Commencer l’essai'), findsOneWidget);
-        expect(find.text('Souscrire'), findsNothing);
-        // Le Fondateur et l'annuel gardent leur bouton.
-        expect(find.text('Devenir fondateur'), findsOneWidget);
-        expect(find.text('Choisir l’annuel'), findsOneWidget);
+        // Le Fondateur et l'annuel sont bien affichés aussi.
+        expect(find.text('Fondateur'), findsOneWidget);
+        expect(find.text('Tout WineShare, au meilleur prix'), findsOneWidget);
       });
 
       for (final (unit, count, trial, free) in [
@@ -432,102 +361,55 @@ void main() {
       testWidgets('toutes les conditions réunies (2026-12-31 inclus, 49 fondateurs) : carte affichée', (tester) async {
         await open(tester, all, founders: 49, now: DateTime(2026, 12, 31, 23, 59));
 
-        expect(find.text('Devenir fondateur'), findsOneWidget);
+        expect(find.text('Fondateur'), findsOneWidget);
       });
 
       testWidgets('package absent de l’offre : pas de carte, et le comptage n’est pas demandé', (tester) async {
         await open(tester, [monthly, annual], founders: null);
 
-        expect(find.text('Devenir fondateur'), findsNothing);
-        expect(find.text('Souscrire'), findsOneWidget);
+        expect(find.text('Fondateur'), findsNothing);
+        expect(find.text('Tout WineShare, mois par mois'), findsOneWidget);
       });
 
       testWidgets('50 fondateurs : pas de carte', (tester) async {
         await open(tester, all, founders: 50);
 
-        expect(find.text('Devenir fondateur'), findsNothing);
-        expect(find.text('Choisir l’annuel'), findsOneWidget);
+        expect(find.text('Fondateur'), findsNothing);
+        expect(find.text('Tout WineShare, au meilleur prix'), findsOneWidget);
       });
 
       testWidgets('à partir du 1er janvier 2027 : pas de carte', (tester) async {
         await open(tester, all, now: DateTime(2027, 1, 1));
 
-        expect(find.text('Devenir fondateur'), findsNothing);
+        expect(find.text('Fondateur'), findsNothing);
       });
 
       testWidgets('compte déjà fondateur : pas de carte', (tester) async {
         await open(tester, all, ficheFounder: true);
 
-        expect(find.text('Devenir fondateur'), findsNothing);
-        expect(find.text('Choisir l’annuel'), findsOneWidget);
+        expect(find.text('Fondateur'), findsNothing);
+        expect(find.text('Tout WineShare, au meilleur prix'), findsOneWidget);
       });
 
       testWidgets('le compte devient fondateur page ouverte : la carte disparaît sans recharger', (tester) async {
         final server = FakeFounderRepository(10);
         await open(tester, all, founderRepo: server);
-        expect(find.text('Devenir fondateur'), findsOneWidget);
+        expect(find.text('Fondateur'), findsOneWidget);
 
         server.setFounder(true);
         await tester.pumpAndSettle();
 
-        expect(find.text('Devenir fondateur'), findsNothing);
-        expect(find.text('Choisir l’annuel'), findsOneWidget);
+        expect(find.text('Fondateur'), findsNothing);
+        expect(find.text('Tout WineShare, au meilleur prix'), findsOneWidget);
       });
 
       testWidgets('comptage en échec : pas de carte (échec fermé), les autres formules restent', (tester) async {
         await open(tester, all, founders: null);
 
-        expect(find.text('Devenir fondateur'), findsNothing);
-        expect(find.text('Souscrire'), findsOneWidget);
-        expect(find.text('Choisir l’annuel'), findsOneWidget);
+        expect(find.text('Fondateur'), findsNothing);
+        expect(find.text('Tout WineShare, mois par mois'), findsOneWidget);
+        expect(find.text('Tout WineShare, au meilleur prix'), findsOneWidget);
       });
-    });
-
-    for (final (button, kind) in [('Devenir fondateur', 'founder'), ('Souscrire', 'monthly'), ('Choisir l’annuel', 'annual')]) {
-      testWidgets('« $button » achète le package $kind, puis la page passe à « Vous êtes abonné Premium »', (tester) async {
-        final gateway = FakePremiumGateway(storePlans: all);
-        await open(tester, all, gateway: gateway);
-        await tester.tap(find.text(button));
-        await tester.pumpAndSettle();
-
-        expect(gateway.calls, ['purchase:$kind']);
-        expect(find.text('Vous êtes abonné Premium'), findsOneWidget);
-        expect(find.text('Devenir fondateur'), findsNothing);
-        expect(find.text('Choisir l’annuel'), findsNothing);
-      });
-    }
-
-    testWidgets('« Devenir fondateur » : le webhook pose founder après l’achat, le badge apparaît sans relancer l’app', (tester) async {
-      final server = FakeFounderRepository(10);
-      final gateway = FakePremiumGateway(storePlans: all);
-      await open(tester, all, gateway: gateway, founderRepo: server);
-      expect(find.text('Établissement fondateur'), findsNothing);
-
-      await tester.tap(find.text('Devenir fondateur'));
-      await tester.pumpAndSettle();
-      server.setFounder(true); // le serveur écrit founder: true 2 s après l'achat
-      await tester.pumpAndSettle();
-
-      expect(gateway.calls, ['purchase:founder']);
-      expect(find.text('Vous êtes abonné Premium'), findsOneWidget);
-      expect(find.text('Établissement fondateur'), findsOneWidget);
-    });
-
-    testWidgets('achat en cours : tous les boutons sont verrouillés, « Restaurer » reste proposé', (tester) async {
-      final gateway = FakePremiumGateway(storePlans: all)..purchaseGate = Completer<void>();
-      await open(tester, all, gateway: gateway);
-      expect(find.text('Restaurer un abonnement'), findsOneWidget);
-      await tester.tap(find.text('Souscrire'));
-      await tester.pump();
-
-      await tester.tap(find.text('Choisir l’annuel'));
-      await tester.tap(find.text('Devenir fondateur'));
-      await tester.tap(find.text('Restaurer un abonnement'));
-      await tester.pump();
-      expect(gateway.calls, ['purchase:monthly']);
-
-      gateway.purchaseGate!.complete();
-      await tester.pumpAndSettle();
     });
   });
 
@@ -550,7 +432,7 @@ void main() {
 
       expect(find.text('Vous êtes abonné Premium'), findsNothing);
       expect(find.text('Établissement fondateur'), findsOneWidget);
-      expect(find.text('Souscrire'), findsOneWidget);
+      expect(find.text('Tout WineShare, mois par mois'), findsOneWidget);
     });
 
     testWidgets('le serveur pose founder page ouverte : le badge apparaît sans recharger, puis disparaît si le statut tombe', (tester) async {
