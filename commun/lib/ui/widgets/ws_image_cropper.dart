@@ -17,7 +17,7 @@ class WsImageCropper extends StatefulWidget {
   final void Function(File cropped) onDone;
   final VoidCallback onClose;
 
-  /// Largeur / hauteur du cadre. Pour une publication : celui du fil d'actualité (voir [WsDimens.feedMediaAspect]), pour que le recadrage
+  /// Largeur / hauteur du cadre. Pour une publication : celui du fil d'actualité (voir [WsDimens.postMediaAspect]), pour que le recadrage
   /// montre exactement ce que les lecteurs verront.
   final double aspectRatio;
   const WsImageCropper({super.key, required this.source, required this.title, required this.cropLabel, required this.rotateLabel, required this.onDone, required this.onClose, this.aspectRatio = 1});

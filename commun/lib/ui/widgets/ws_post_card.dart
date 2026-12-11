@@ -91,9 +91,8 @@ class WsPostCard extends StatelessWidget {
         if (media != null)
           GestureDetector(
             onTap: onMediaTap,
-            child: SizedBox(
-              height: formatHeight(WsDimens.postMediaHeight),
-              width: double.infinity,
+            child: AspectRatio(
+              aspectRatio: WsDimens.postMediaAspect,
               child: Stack(fit: StackFit.expand, children: [
                 CachedNetworkImage(imageUrl: media.previewUrl, fit: BoxFit.cover, errorWidget: (_, _, _) => const ColoredBox(color: WsColor.surfaceMuted)),
                 if (media.type == PostMediaType.video)
@@ -126,7 +125,7 @@ class WsPostCard extends StatelessWidget {
               Row(children: [
                 Icon(WsGlyphs.glass, size: formatWidth(16), color: WsColor.navy65),
                 sw(6),
-                Expanded(child: Text(post.wineName!.trim(), key: const ValueKey('post-wine-name'), style: WsText.postName, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Expanded(child: Text(post.wineName!.trim(), key: const ValueKey('post-wine-name'), style: WsText.postWineName, maxLines: 1, overflow: TextOverflow.ellipsis)),
               ]),
             ],
             if (post.description.isNotEmpty) ...[sh(8), WsExpandableText(post.description, readMoreLabel: readMoreLabel)],

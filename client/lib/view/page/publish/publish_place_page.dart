@@ -147,12 +147,22 @@ String _norm(String v) {
 /// Lieu inscrit sur WineShare : un professionnel l'a revendiqué (propriétaire) ou c'est un partenaire.
 bool _claimed(EstablishmentModel e) => e.ownerUid != null || e.partner;
 
-/// Lieux dont le nom ou la ville contient [query], les fiches revendiquées d'abord (« les lieux Pro passent en tête »).
-List<EstablishmentModel> _filter(List<EstablishmentModel> all, String query, {bool cavistesFirst = false}) {
+/// Lieux dont le nom ou la ville contient [query], les fiches revendiquées d'abord (« les lieux Pro passent en tête »),
+/// puis par distance à [from] quand la position est connue (sinon ordre alphabétique).
+List<EstablishmentModel> _filter(List<EstablishmentModel> all, String query, {bool cavistesFirst = false, (double, double)? from}) {
   final q = _norm(query);
   final list = [for (final e in all) if (q.isEmpty || _norm(e.name).contains(q) || _norm(e.city).contains(q)) e];
   int rank(EstablishmentModel e) => (_claimed(e) ? 0 : 2) + (cavistesFirst && _norm(e.type).contains('cav') ? 0 : 1);
-  list.sort((a, b) => rank(a) != rank(b) ? rank(a).compareTo(rank(b)) : a.name.compareTo(b.name));
+  double? dist(EstablishmentModel e) => (from != null && e.lat != null && e.lng != null) ? distanceMeters(from.$1, from.$2, e.lat!, e.lng!) : null;
+  list.sort((a, b) {
+    final r = rank(a).compareTo(rank(b));
+    if (r != 0) return r;
+    final da = dist(a), db = dist(b);
+    if (da != null && db != null) return da.compareTo(db);
+    if (da != null) return -1; // distance connue avant distance inconnue
+    if (db != null) return 1;
+    return a.name.compareTo(b.name);
+  });
   return list.take(40).toList();
 }
 
@@ -179,7 +189,8 @@ class _Search extends HookConsumerWidget {
     final controller = ref.read(publishControllerProvider.notifier);
     final query = useTextEditingController();
     useListenable(query);
-    final results = _filter(state.establishments, query.text);
+    final from = state.lat != null && state.lng != null ? (state.lat!, state.lng!) : null;
+    final results = _filter(state.establishments, query.text, from: from);
     final anyUnclaimed = results.any((e) => !_claimed(e));
     return Column(children: [
       _searchField(query, 'app.publish.place.search-hint'.tr()),
@@ -191,7 +202,11 @@ class _Search extends HookConsumerWidget {
               key: ValueKey(e.id), contentPadding: EdgeInsets.zero,
               title: Text(e.name, style: WsText.formValue),
               subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text([if (e.type.isNotEmpty) e.type, if (e.city.isNotEmpty) e.city].join(' · '), style: WsText.postMeta),
+                Text([
+                  if (e.type.isNotEmpty) e.type,
+                  if (e.city.isNotEmpty) e.city,
+                  if (from != null && e.lat != null && e.lng != null) formatDistance(distanceMeters(from.$1, from.$2, e.lat!, e.lng!)),
+                ].join(' · '), style: WsText.postMeta),
                 Text(_claimed(e) ? 'app.publish.place.on-wineshare'.tr() : 'app.publish.place.not-on-wineshare'.tr(), style: WsText.postMeta.copyWith(color: _claimed(e) ? WsColor.primaryFeed : WsColor.navy65)),
               ]),
               onTap: () {

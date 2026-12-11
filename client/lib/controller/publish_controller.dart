@@ -29,6 +29,9 @@ class PublishState {
   /// Position indisponible ou refusée : l'écran du lieu invite à activer la localisation ou à chercher.
   final bool locationUnavailable;
   final double? detectedDistance;
+  /// Position brute obtenue par [PublishController.detect] (lat, lng) : permet à la recherche manuelle (écran 3) de
+  /// trier les résultats par distance, qu'un lieu ait été suggéré à ≤ 50 m ou non.
+  final double? lat, lng;
   final String wineName;
   final String? wineId;
   final double rating;
@@ -36,9 +39,9 @@ class PublishState {
   final bool loading, uploading;
   final double progress;
   final Object? error;
-  const PublishState({this.media, this.mediaType, this.establishments = const [], this.wines = const [], this.establishment, this.salon, this.noPlace = false, this.atHome = false, this.boughtAt, this.suggested, this.locationUnavailable = false, this.detectedDistance, this.wineName = '', this.wineId, this.rating = 0, this.description = '', this.loading = false, this.uploading = false, this.progress = 0, this.error});
+  const PublishState({this.media, this.mediaType, this.establishments = const [], this.wines = const [], this.establishment, this.salon, this.noPlace = false, this.atHome = false, this.boughtAt, this.suggested, this.locationUnavailable = false, this.detectedDistance, this.lat, this.lng, this.wineName = '', this.wineId, this.rating = 0, this.description = '', this.loading = false, this.uploading = false, this.progress = 0, this.error});
 
-  PublishState copyWith({File? media, PostMediaType? mediaType, List<EstablishmentModel>? establishments, List<WineModel>? wines, EstablishmentModel? establishment, bool clearEstablishment = false, SalonModel? salon, bool clearSalon = false, bool? noPlace, bool? atHome, EstablishmentModel? boughtAt, bool clearBoughtAt = false, EstablishmentModel? suggested, bool? locationUnavailable, double? detectedDistance, bool clearDistance = false, String? wineName, String? wineId, bool clearWineId = false, double? rating, String? description, bool? loading, bool? uploading, double? progress, Object? error, bool clearError = false}) =>
+  PublishState copyWith({File? media, PostMediaType? mediaType, List<EstablishmentModel>? establishments, List<WineModel>? wines, EstablishmentModel? establishment, bool clearEstablishment = false, SalonModel? salon, bool clearSalon = false, bool? noPlace, bool? atHome, EstablishmentModel? boughtAt, bool clearBoughtAt = false, EstablishmentModel? suggested, bool? locationUnavailable, double? detectedDistance, bool clearDistance = false, double? lat, double? lng, String? wineName, String? wineId, bool clearWineId = false, double? rating, String? description, bool? loading, bool? uploading, double? progress, Object? error, bool clearError = false}) =>
       PublishState(
         media: media ?? this.media, mediaType: mediaType ?? this.mediaType,
         establishments: establishments ?? this.establishments, wines: wines ?? this.wines,
@@ -47,6 +50,7 @@ class PublishState {
         noPlace: noPlace ?? this.noPlace, atHome: atHome ?? this.atHome, boughtAt: clearBoughtAt ? null : (boughtAt ?? this.boughtAt),
         suggested: suggested ?? this.suggested, locationUnavailable: locationUnavailable ?? this.locationUnavailable,
         detectedDistance: clearDistance ? null : (detectedDistance ?? this.detectedDistance),
+        lat: lat ?? this.lat, lng: lng ?? this.lng,
         wineName: wineName ?? this.wineName, wineId: clearWineId ? null : (wineId ?? this.wineId),
         rating: rating ?? this.rating, description: description ?? this.description,
         loading: loading ?? this.loading, uploading: uploading ?? this.uploading, progress: progress ?? this.progress,
@@ -94,7 +98,9 @@ class PublishController extends StateNotifier<PublishState> {
       return;
     }
     final hit = establishments.nearest(state.establishments, lat: pos.$1, lng: pos.$2, maxMeters: 50);
-    state = hit == null ? state.copyWith(locationUnavailable: false) : state.copyWith(suggested: hit.$1, detectedDistance: hit.$2, locationUnavailable: false);
+    state = hit == null
+        ? state.copyWith(locationUnavailable: false, lat: pos.$1, lng: pos.$2)
+        : state.copyWith(suggested: hit.$1, detectedDistance: hit.$2, locationUnavailable: false, lat: pos.$1, lng: pos.$2);
   }
 
   void setMedia(File file, PostMediaType type) => state = state.copyWith(media: file, mediaType: type);

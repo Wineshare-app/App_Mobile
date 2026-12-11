@@ -102,9 +102,9 @@ class PublishFormPage extends HookConsumerWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(r(WsDimens.formRadius)),
-                    // Même ratio que dans le fil (pleine largeur de l'écran sur 272 px) : l'aperçu montre le cadrage réel.
+                    // Même ratio que dans le fil (portrait 9:16) : l'aperçu montre le cadrage réel.
                     child: AspectRatio(
-                      aspectRatio: WsDimens.feedMediaAspect(MediaQuery.sizeOf(context).width),
+                      aspectRatio: WsDimens.postMediaAspect,
                       child: type == PostMediaType.photo
                           ? Image.file(file, fit: BoxFit.cover)
                           : _VideoBlock(file: file),

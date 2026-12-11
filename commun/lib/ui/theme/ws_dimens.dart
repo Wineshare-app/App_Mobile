@@ -15,11 +15,9 @@ abstract class WsDimens {
   static const double avatarProfile = 92;
 
   // ---- Feed « Accueil »
-  static const double postMediaHeight = 272;
-
-  /// Largeur / hauteur du média d'une carte du fil : pleine largeur d'écran sur [postMediaHeight] (mis à l'échelle comme les autres
-  /// hauteurs). Le recadrage et l'aperçu du formulaire de publication l'utilisent pour montrer ce que le fil affichera.
-  static double feedMediaAspect(double screenWidth) => screenWidth / formatHeight(postMediaHeight);
+  /// Largeur / hauteur du média d'une carte du fil : portrait 9:16 (format story), pleine largeur d'écran. Le recadrage et
+  /// l'aperçu du formulaire de publication l'utilisent pour montrer ce que le fil affichera.
+  static const double postMediaAspect = 9 / 16;
   static const double postAvatar = 50;
   static const double postBadge = 15;
   static const double postPadding = 15; // en-tête du post

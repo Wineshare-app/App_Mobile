@@ -35,6 +35,8 @@ abstract class WsText {
   static TextStyle get feedTitle => display(15, color: WsColor.primaryFeed);
   static TextStyle get sheetTitle => display(25, color: WsColor.navy);
   static TextStyle get postName => medium(16, color: WsColor.navy);
+  /// Vin dégusté sous les actions d'une carte : plus discret que le nom de l'auteur ([postName]), qu'il ne faut pas réduire.
+  static TextStyle get postWineName => medium(13, color: WsColor.navy);
   static TextStyle get postPlace => medium(12, color: WsColor.linkBlue);
   static TextStyle get postMeta => regular(12, color: WsColor.navy65);
   static TextStyle get postCount => regular(12, color: WsColor.navy50);

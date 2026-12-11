@@ -14,7 +14,7 @@ class CropPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => WsImageCropper(
         source: file,
-        aspectRatio: WsDimens.feedMediaAspect(MediaQuery.sizeOf(context).width),
+        aspectRatio: WsDimens.postMediaAspect,
         title: 'app.publish.crop.title'.tr(), cropLabel: 'app.publish.crop.crop'.tr(), rotateLabel: 'app.publish.crop.rotate'.tr(),
         onClose: () => context.router.pop(),
         onDone: (cropped) {
