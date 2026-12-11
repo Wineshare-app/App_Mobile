@@ -38,6 +38,9 @@
       "api_key": [
         {
           "current_key": "AIzaSyDwC2pC93wbMTv_ei_NXQKIhtC8i9WV_a4"
+        },
+        {
+          "current_key": "AIzaSyDVqQh9Ke82vU8AsLlETj0UvE8riqdpPLg"
         }
       ],
       "services": {
@@ -75,6 +78,14 @@
           }
         },
         {
+          "client_id": "446721771280-ecbpflvgr58j56ch46q0k4ri7qg49lr9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wineshare.pro",
+            "certificate_hash": "98f653c53d9eee0caf5f8cb2c153f3c7119f221f"
+          }
+        },
+        {
           "client_id": "446721771280-62k11b7a17253m9a2ainn1hvbftnjr6e.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -82,6 +93,9 @@
       "api_key": [
         {
           "current_key": "AIzaSyDwC2pC93wbMTv_ei_NXQKIhtC8i9WV_a4"
+        },
+        {
+          "current_key": "AIzaSyDVqQh9Ke82vU8AsLlETj0UvE8riqdpPLg"
         }
       ],
       "services": {
