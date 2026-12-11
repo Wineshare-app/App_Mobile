@@ -299,7 +299,7 @@ as String?,
 /// @nodoc
 mixin _$PostAuthor {
 
- String get id; String get firstname; String get lastname; SizedImage? get userProfileImage; String? get badge;
+ String get id; String get firstname; String get lastname; String get pseudo; SizedImage? get userProfileImage; String? get badge;
 /// Create a copy of PostAuthor
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -313,20 +313,20 @@ $PostAuthorCopyWith<PostAuthor> get copyWith => _$PostAuthorCopyWithImpl<PostAut
 @override
 bool operator ==(Object other) {
   final _this = this as PostAuthor;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostAuthor&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstname, _this.firstname) || other.firstname == _this.firstname)&&(identical(other.lastname, _this.lastname) || other.lastname == _this.lastname)&&(identical(other.userProfileImage, _this.userProfileImage) || other.userProfileImage == _this.userProfileImage)&&(identical(other.badge, _this.badge) || other.badge == _this.badge));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostAuthor&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstname, _this.firstname) || other.firstname == _this.firstname)&&(identical(other.lastname, _this.lastname) || other.lastname == _this.lastname)&&(identical(other.pseudo, _this.pseudo) || other.pseudo == _this.pseudo)&&(identical(other.userProfileImage, _this.userProfileImage) || other.userProfileImage == _this.userProfileImage)&&(identical(other.badge, _this.badge) || other.badge == _this.badge));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PostAuthor;
-  return Object.hash(runtimeType,_this.id,_this.firstname,_this.lastname,_this.userProfileImage,_this.badge);
+  return Object.hash(runtimeType,_this.id,_this.firstname,_this.lastname,_this.pseudo,_this.userProfileImage,_this.badge);
 }
 
 @override
 String toString() {
   final _this = this as PostAuthor;
-  return 'PostAuthor(id: ${_this.id}, firstname: ${_this.firstname}, lastname: ${_this.lastname}, userProfileImage: ${_this.userProfileImage}, badge: ${_this.badge})';
+  return 'PostAuthor(id: ${_this.id}, firstname: ${_this.firstname}, lastname: ${_this.lastname}, pseudo: ${_this.pseudo}, userProfileImage: ${_this.userProfileImage}, badge: ${_this.badge})';
 }
 
 
@@ -337,7 +337,7 @@ abstract mixin class $PostAuthorCopyWith<$Res>  {
   factory $PostAuthorCopyWith(PostAuthor value, $Res Function(PostAuthor) _then) = _$PostAuthorCopyWithImpl;
 @useResult
 $Res call({
- String id, String firstname, String lastname, SizedImage? userProfileImage, String? badge
+ String id, String firstname, String lastname, String pseudo, SizedImage? userProfileImage, String? badge
 });
 
 
@@ -354,11 +354,12 @@ class _$PostAuthorCopyWithImpl<$Res>
 
 /// Create a copy of PostAuthor
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstname = null,Object? lastname = null,Object? userProfileImage = freezed,Object? badge = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstname = null,Object? lastname = null,Object? pseudo = null,Object? userProfileImage = freezed,Object? badge = freezed,}) {
   return _then(PostAuthor(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstname: null == firstname ? _self.firstname : firstname // ignore: cast_nullable_to_non_nullable
 as String,lastname: null == lastname ? _self.lastname : lastname // ignore: cast_nullable_to_non_nullable
+as String,pseudo: null == pseudo ? _self.pseudo : pseudo // ignore: cast_nullable_to_non_nullable
 as String,userProfileImage: freezed == userProfileImage ? _self.userProfileImage : userProfileImage // ignore: cast_nullable_to_non_nullable
 as SizedImage?,badge: freezed == badge ? _self.badge : badge // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -458,10 +459,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstname,  String lastname,  SizedImage? userProfileImage,  String? badge)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstname,  String lastname,  String pseudo,  SizedImage? userProfileImage,  String? badge)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PostAuthor() when $default != null:
-return $default(_that.id,_that.firstname,_that.lastname,_that.userProfileImage,_that.badge);case _:
+return $default(_that.id,_that.firstname,_that.lastname,_that.pseudo,_that.userProfileImage,_that.badge);case _:
   return orElse();
 
 }
@@ -479,10 +480,10 @@ return $default(_that.id,_that.firstname,_that.lastname,_that.userProfileImage,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstname,  String lastname,  SizedImage? userProfileImage,  String? badge)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstname,  String lastname,  String pseudo,  SizedImage? userProfileImage,  String? badge)  $default,) {final _that = this;
 switch (_that) {
 case _PostAuthor():
-return $default(_that.id,_that.firstname,_that.lastname,_that.userProfileImage,_that.badge);case _:
+return $default(_that.id,_that.firstname,_that.lastname,_that.pseudo,_that.userProfileImage,_that.badge);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -499,10 +500,10 @@ return $default(_that.id,_that.firstname,_that.lastname,_that.userProfileImage,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstname,  String lastname,  SizedImage? userProfileImage,  String? badge)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstname,  String lastname,  String pseudo,  SizedImage? userProfileImage,  String? badge)?  $default,) {final _that = this;
 switch (_that) {
 case _PostAuthor() when $default != null:
-return $default(_that.id,_that.firstname,_that.lastname,_that.userProfileImage,_that.badge);case _:
+return $default(_that.id,_that.firstname,_that.lastname,_that.pseudo,_that.userProfileImage,_that.badge);case _:
   return null;
 
 }
@@ -514,12 +515,13 @@ return $default(_that.id,_that.firstname,_that.lastname,_that.userProfileImage,_
 @JsonSerializable()
 
 class _PostAuthor extends PostAuthor {
-  const _PostAuthor({required this.id, this.firstname = '', this.lastname = '', this.userProfileImage, this.badge}): super._();
+  const _PostAuthor({required this.id, this.firstname = '', this.lastname = '', this.pseudo = '', this.userProfileImage, this.badge}): super._();
   factory _PostAuthor.fromJson(Map<String, dynamic> json) => _$PostAuthorFromJson(json);
 
 @override final  String id;
 @override@JsonKey() final  String firstname;
 @override@JsonKey() final  String lastname;
+@override@JsonKey() final  String pseudo;
 @override final  SizedImage? userProfileImage;
 @override final  String? badge;
 
@@ -536,18 +538,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostAuthor&&(identical(other.id, id) || other.id == id)&&(identical(other.firstname, firstname) || other.firstname == firstname)&&(identical(other.lastname, lastname) || other.lastname == lastname)&&(identical(other.userProfileImage, userProfileImage) || other.userProfileImage == userProfileImage)&&(identical(other.badge, badge) || other.badge == badge));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostAuthor&&(identical(other.id, id) || other.id == id)&&(identical(other.firstname, firstname) || other.firstname == firstname)&&(identical(other.lastname, lastname) || other.lastname == lastname)&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.userProfileImage, userProfileImage) || other.userProfileImage == userProfileImage)&&(identical(other.badge, badge) || other.badge == badge));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,firstname,lastname,userProfileImage,badge);
+    return Object.hash(runtimeType,id,firstname,lastname,pseudo,userProfileImage,badge);
 }
 
 @override
 String toString() {
-    return 'PostAuthor(id: $id, firstname: $firstname, lastname: $lastname, userProfileImage: $userProfileImage, badge: $badge)';
+    return 'PostAuthor(id: $id, firstname: $firstname, lastname: $lastname, pseudo: $pseudo, userProfileImage: $userProfileImage, badge: $badge)';
 }
 
 
@@ -558,7 +560,7 @@ abstract mixin class _$PostAuthorCopyWith<$Res> implements $PostAuthorCopyWith<$
   factory _$PostAuthorCopyWith(_PostAuthor value, $Res Function(_PostAuthor) _then) = __$PostAuthorCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String firstname, String lastname, SizedImage? userProfileImage, String? badge
+ String id, String firstname, String lastname, String pseudo, SizedImage? userProfileImage, String? badge
 });
 
 
@@ -575,11 +577,12 @@ class __$PostAuthorCopyWithImpl<$Res>
 
 /// Create a copy of PostAuthor
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstname = null,Object? lastname = null,Object? userProfileImage = freezed,Object? badge = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstname = null,Object? lastname = null,Object? pseudo = null,Object? userProfileImage = freezed,Object? badge = freezed,}) {
   return _then(_PostAuthor(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstname: null == firstname ? _self.firstname : firstname // ignore: cast_nullable_to_non_nullable
 as String,lastname: null == lastname ? _self.lastname : lastname // ignore: cast_nullable_to_non_nullable
+as String,pseudo: null == pseudo ? _self.pseudo : pseudo // ignore: cast_nullable_to_non_nullable
 as String,userProfileImage: freezed == userProfileImage ? _self.userProfileImage : userProfileImage // ignore: cast_nullable_to_non_nullable
 as SizedImage?,badge: freezed == badge ? _self.badge : badge // ignore: cast_nullable_to_non_nullable
 as String?,

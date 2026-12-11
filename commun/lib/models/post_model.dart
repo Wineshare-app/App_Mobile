@@ -47,14 +47,17 @@ abstract class PostAuthor with _$PostAuthor {
     required String id,
     @Default('') String firstname,
     @Default('') String lastname,
+    @Default('') String pseudo,
     SizedImage? userProfileImage,
     String? badge,
   }) = _PostAuthor;
   const PostAuthor._();
   factory PostAuthor.fromJson(Map<String, dynamic> json) => _$PostAuthorFromJson(json);
 
-  /// « Anna Clark » (Figma affiche le nom complet, pas le pseudo).
+  /// « Anna Clark ».
   String get displayName => '$firstname $lastname'.trim();
+  /// Affiché sur les cartes du fil : le pseudo, sinon le nom complet (posts d'avant ce champ, ou compte sans pseudo).
+  String get feedName => pseudo.isNotEmpty ? pseudo : displayName;
   String? get avatarUrl => userProfileImage?.compressedUrl ?? userProfileImage?.url;
 }
 

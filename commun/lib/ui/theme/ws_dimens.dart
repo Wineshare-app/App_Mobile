@@ -15,9 +15,13 @@ abstract class WsDimens {
   static const double avatarProfile = 92;
 
   // ---- Feed « Accueil »
-  /// Largeur / hauteur du média d'une carte du fil : portrait 9:16 (format story), pleine largeur d'écran. Le recadrage et
-  /// l'aperçu du formulaire de publication l'utilisent pour montrer ce que le fil affichera.
+  /// Largeur / hauteur de la photo recadrée à la publication : portrait 9:16 (format story). Le recadrage et l'aperçu du
+  /// formulaire de publication l'utilisent — la photo stockée garde toujours ce cadrage.
   static const double postMediaAspect = 9 / 16;
+  /// Hauteur maximale d'affichage du média dans une carte du fil : le 9:16 plein écran prend trop de place dans le scroll,
+  /// donc la carte plafonne (`BoxFit.cover`, recadré visuellement) sans jamais dépasser cette hauteur, même en 9:16 naturel
+  /// sur un écran étroit.
+  static const double postMediaMaxHeight = 420;
   static const double postAvatar = 50;
   static const double postBadge = 15;
   static const double postPadding = 15; // en-tête du post

@@ -248,7 +248,7 @@ abstract class PostActions {
             await ref.read(commentRepositoryProvider).add(
                   postId: post.id,
                   draft: CommentModel(
-                    sender: PostAuthor(id: uid, firstname: user.firstname ?? '', lastname: user.lastname ?? '', userProfileImage: user.userProfileImage),
+                    sender: PostAuthor(id: uid, firstname: user.firstname ?? '', lastname: user.lastname ?? '', pseudo: user.pseudo ?? '', userProfileImage: user.userProfileImage),
                     commentary: text,
                     note: note,
                     metadata: replyTo == null ? null : {'replyTo': replyTo.toJson()},

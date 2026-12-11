@@ -51,7 +51,7 @@ class PublishFormPage extends HookConsumerWidget {
       if (user == null || uid == null) return;
       final post = await controller.publish(
         uid: uid,
-        author: PostAuthor(id: uid, firstname: user.firstname ?? '', lastname: user.lastname ?? '', userProfileImage: user.userProfileImage),
+        author: PostAuthor(id: uid, firstname: user.firstname ?? '', lastname: user.lastname ?? '', pseudo: user.pseudo ?? '', userProfileImage: user.userProfileImage),
         thumbnail: _thumbnail,
       );
       if (!context.mounted) return;

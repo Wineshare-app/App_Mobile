@@ -224,14 +224,16 @@ service cloud.firestore {
 
     // ───────────────────────── posts et commentaires ─────────────────────────
 
-    // Auteur d'un post ou expéditeur d'un commentaire : PostAuthor.toJson() (commun), 5 clés, `userProfileImage` nul ou
+    // Auteur d'un post ou expéditeur d'un commentaire : PostAuthor.toJson() (commun), 6 clés, `userProfileImage` nul ou
     // SizedImage.toJson() = { url, compressedUrl }. `id` est comparé au compte connecté par la règle qui appelle cette fonction.
+    // `pseudo` : affiché à la place du nom complet dans le fil (WsPostCard.feedName) ; absent (fiches/posts antérieurs à ce
+    // champ) = repli sur firstname/lastname côté app, jamais recalculé ici.
     // Plafonds larges, pour borner le document sans refuser une saisie réelle : 500 pour un nom (le prénom d'un compte antérieur
     // au plafond de users, le nom d'une fiche sous lequel répond un pro : aucun n'est borné par les apps), 2000 pour une URL
     // (une URL de téléchargement Storage en fait environ 200).
     function personOk(a) {
-      return a.keys().hasOnly(['id', 'firstname', 'lastname', 'userProfileImage', 'badge'])
-        && strOrNull(a.get('firstname', null), 500) && strOrNull(a.get('lastname', null), 500) && strOrNull(a.get('badge', null), 100)
+      return a.keys().hasOnly(['id', 'firstname', 'lastname', 'pseudo', 'userProfileImage', 'badge'])
+        && strOrNull(a.get('firstname', null), 500) && strOrNull(a.get('lastname', null), 500) && strOrNull(a.get('pseudo', null), 500) && strOrNull(a.get('badge', null), 100)
         && (a.get('userProfileImage', null) == null
             || (a.userProfileImage.keys().hasOnly(['url', 'compressedUrl'])
                 && strOrNull(a.userProfileImage.get('url', null), 2000) && strOrNull(a.userProfileImage.get('compressedUrl', null), 2000)));

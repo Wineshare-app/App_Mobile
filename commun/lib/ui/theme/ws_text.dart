@@ -44,6 +44,9 @@ abstract class WsText {
   static TextStyle get postAction => medium(12, color: WsColor.navy);
   static TextStyle get postBody => regular(12, color: WsColor.postDescription).copyWith(height: 16 / 12);
   static TextStyle get postReadMore => medium(12, color: WsColor.postDescription).copyWith(height: 16 / 12);
+  /// Vin et lieu sur le bandeau dégradé d'une vignette de la grille Publications (WsPostTile) — texte blanc, la photo dessous varie.
+  static TextStyle get postTileWine => semiBold(12, color: WsColor.white);
+  static TextStyle get postTilePlace => regular(11, color: WsColor.white70);
   static TextStyle get commentName => medium(15, color: WsColor.navy);
   static TextStyle get commentTime => regular(10, color: WsColor.navy50).copyWith(letterSpacing: -0.3);
   static TextStyle get commentBody => regular(12, color: WsColor.navy).copyWith(height: 18 / 12);

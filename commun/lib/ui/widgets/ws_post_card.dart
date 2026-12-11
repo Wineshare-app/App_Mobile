@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:core_kosmos/core_kosmos.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +45,7 @@ class WsPostCard extends StatelessWidget {
                   sw(14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(post.author.displayName, style: WsText.postName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(post.author.feedName, style: WsText.postName, maxLines: 1, overflow: TextOverflow.ellipsis),
                       sh(2),
                       // À la maison : texte simple, sans lien ni adresse ; seul le caviste d'achat (facultatif) est cliquable.
                       if (post.isAtHome)
@@ -91,20 +93,26 @@ class WsPostCard extends StatelessWidget {
         if (media != null)
           GestureDetector(
             onTap: onMediaTap,
-            child: AspectRatio(
-              aspectRatio: WsDimens.postMediaAspect,
-              child: Stack(fit: StackFit.expand, children: [
-                CachedNetworkImage(imageUrl: media.previewUrl, fit: BoxFit.cover, errorWidget: (_, _, _) => const ColoredBox(color: WsColor.surfaceMuted)),
-                if (media.type == PostMediaType.video)
-                  Center(
-                    child: Container(
-                      width: formatWidth(51), height: formatWidth(51),
-                      decoration: const BoxDecoration(color: WsColor.playBg, shape: BoxShape.circle),
-                      child: Icon(Iconsax.play5, color: WsColor.navy, size: formatWidth(24)),
+            // Hauteur naturelle du 9:16 (`postMediaAspect`), plafonnée à `postMediaMaxHeight` : au-delà, `BoxFit.cover`
+            // recadre visuellement l'image sans jamais rogner la photo stockée (toujours le 9:16 complet).
+            child: LayoutBuilder(builder: (context, constraints) {
+              final height = min(constraints.maxWidth / WsDimens.postMediaAspect, formatHeight(WsDimens.postMediaMaxHeight));
+              return SizedBox(
+                width: double.infinity,
+                height: height,
+                child: Stack(fit: StackFit.expand, children: [
+                  CachedNetworkImage(imageUrl: media.previewUrl, fit: BoxFit.cover, errorWidget: (_, _, _) => const ColoredBox(color: WsColor.surfaceMuted)),
+                  if (media.type == PostMediaType.video)
+                    Center(
+                      child: Container(
+                        width: formatWidth(51), height: formatWidth(51),
+                        decoration: const BoxDecoration(color: WsColor.playBg, shape: BoxShape.circle),
+                        child: Icon(Iconsax.play5, color: WsColor.navy, size: formatWidth(24)),
+                      ),
                     ),
-                  ),
-              ]),
-            ),
+                ]),
+              );
+            }),
           ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: formatWidth(WsDimens.postBodyPadding), vertical: formatHeight(8)),

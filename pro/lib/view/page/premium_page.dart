@@ -20,11 +20,12 @@ void openPremium(BuildContext context) => context.router.root.push(const Premium
 /// « Passez à l'offre Premium » (p-097). Trois états :
 /// - compte abonné (entitlement ou fiche) : « Vous êtes abonné Premium » et le lien de gestion du store ;
 /// - sinon, RevenueCat configuré : une carte par formule de l'offre du store (Fondateur tant qu'elle est ouverte, Premium
-///   mensuel, Premium annuel), son bouton d'achat, et « Restaurer » ;
+///   mensuel, Premium annuel) avec prix et avantages, et « Restaurer » — mais aucun bouton d'achat : l'abonnement Pro se
+///   prend hors de l'app (contact commercial), pas en self-service pour l'instant ;
 /// - sinon (build sans clé, ou store sans formule) : les avantages, « indisponible pour le moment » et « Réessayer ».
 ///
-/// Le montant mis en avant est toujours celui du store (App Store 3.1.2 : le prix débité est le plus visible) ; le HT de la
-/// grille n'est rappelé qu'en petit, dessous, et doit suivre les prix réglés dans les stores.
+/// Le montant affiché est toujours celui du store (cohérence avec ce que le compte paiera le jour où l'achat sera
+/// rouvert in-app) ; le HT de la grille n'est rappelé qu'en petit, dessous.
 class PremiumPage extends ConsumerStatefulWidget {
   const PremiumPage({super.key});
 
@@ -40,10 +41,6 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
 
   // Build sans clé RevenueCat : aucun achat ni restauration possible.
   static void _unavailable() => EasyLoading.showToast('app.premium.unavailable'.tr());
-
-  /// Un achat annulé par l'utilisateur ne lève rien (la passerelle répond `false`) : aucun message. Sinon la
-  /// page passe seule à « Vous êtes abonné Premium » (flux du SDK).
-  Future<void> _subscribe(PremiumPlan plan) => _run(() => ref.read(premiumGatewayProvider).purchase(plan));
 
   Future<void> _restore() => _run(() async {
         final info = await ref.read(premiumGatewayProvider).restore();
@@ -189,7 +186,6 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       Text('app.premium.plan.founder.note'.tr(), style: _note),
       sh(12),
       ..._perkRows([for (final k in ['standard', 'badge', 'launch', 'price']) 'app.premium.plan.founder.perks.$k'.tr()]),
-      _primaryButton('app.premium.plan.founder.cta'.tr(), () => _subscribe(plan)),
     ]);
   }
 
@@ -206,7 +202,6 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
       Text('app.premium.plan.monthly.note'.tr(), style: _note),
       sh(12),
       ..._perkRows(_standardPerks),
-      _primaryButton(trial != null ? 'app.premium.plan.monthly.cta-trial'.tr() : 'app.premium.subscribe'.tr(), () => _subscribe(plan)),
     ]);
   }
 
@@ -226,7 +221,6 @@ class _PremiumPageState extends ConsumerState<PremiumPage> {
         'app.premium.plan.annual.perks.months'.tr(),
         if (trial != null) _trialLabel(trial),
       ]),
-      _primaryButton('app.premium.plan.annual.cta'.tr(), () => _subscribe(plan)),
     ]);
   }
 

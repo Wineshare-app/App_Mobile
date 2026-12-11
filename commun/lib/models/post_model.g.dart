@@ -30,6 +30,7 @@ _PostAuthor _$PostAuthorFromJson(Map<String, dynamic> json) => _PostAuthor(
   id: json['id'] as String,
   firstname: json['firstname'] as String? ?? '',
   lastname: json['lastname'] as String? ?? '',
+  pseudo: json['pseudo'] as String? ?? '',
   userProfileImage:
       json['userProfileImage'] == null
           ? null
@@ -44,6 +45,7 @@ Map<String, dynamic> _$PostAuthorToJson(_PostAuthor instance) =>
       'id': instance.id,
       'firstname': instance.firstname,
       'lastname': instance.lastname,
+      'pseudo': instance.pseudo,
       'userProfileImage': instance.userProfileImage?.toJson(),
       'badge': instance.badge,
     };
