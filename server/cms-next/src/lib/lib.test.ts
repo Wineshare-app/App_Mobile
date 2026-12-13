@@ -92,3 +92,21 @@ test("normalizeTags : une entrée qui n'est pas un tableau donne []", () => {
         assert.deepEqual(normalizeTags(input), [], JSON.stringify(input));
     }
 });
+
+test("téléchargements : série quotidienne continue avec cumuls, jours manquants à 0", async () => {
+    const { buildSeries, periodTotals, lastDays } = await import("./downloads");
+    const series = buildSeries({
+        ios: { days: { "2026-12-01": { client: 2, pro: 1 }, "2026-12-03": { client: 4, pro: 0 } } },
+        android: { days: { "2026-12-02": { client: 1, pro: 0 } } },
+    });
+    assert.deepEqual(series.map((p) => [p.date, p.ios, p.android, p.cumulative]), [
+        ["2026-12-01", 3, 0, 3], ["2026-12-02", 0, 1, 4], ["2026-12-03", 4, 0, 8],
+    ]);
+    assert.equal(series[2].cumulativeIos, 7);
+    assert.deepEqual(buildSeries(null), []);
+    assert.deepEqual(buildSeries({ ios: { days: { "2026-12-01": { client: 2, pro: 1 } } } }, "pro").map((p) => p.total), [1]);
+    assert.deepEqual(buildSeries({ ios: { days: { "2026-12-01": { client: 2, pro: 1 } } } }, "client").map((p) => p.total), [2]);
+    assert.deepEqual(periodTotals(series, 1), { current: 4, previous: 1 });
+    assert.equal(lastDays(series, 2).length, 2);
+    assert.equal(lastDays(series, 0).length, 3);
+});

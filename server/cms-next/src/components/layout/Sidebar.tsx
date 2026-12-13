@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ClipboardCheck, FileText, LayoutDashboard, PartyPopper, ShieldCheck, Store, Users, Wine,
+  CalendarDays, ClipboardCheck, Download, FileText, LayoutDashboard, PartyPopper, ShieldCheck, Store, Users, Wine,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -25,6 +25,10 @@ const GROUPS: NavGroup[] = [
   {
     title: "Contenu",
     items: [{ href: "/articles", label: "Articles du blog", icon: FileText }],
+  },
+  {
+    title: "Statistiques",
+    items: [{ href: "/downloads", label: "Téléchargements", icon: Download }],
   },
   {
     title: "Utilisateurs",

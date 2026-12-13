@@ -3,7 +3,7 @@ import * as assert from "node:assert/strict";
 import * as crypto from "crypto";
 import * as zlib from "zlib";
 import {
-  appStoreToken, daysBetween, decodePlayCsv, gunzipIfNeeded, monthsBetween, playInstallsPath, sumCounts, sumPlayInstalls, sumSalesDownloads, zero,
+  appStoreToken, daysBetween, decodePlayCsv, gunzipIfNeeded, monthsBetween, playDailyInstalls, playInstallsPath, sumCounts, sumPlayInstalls, sumSalesDownloads, zero,
 } from "./store_downloads";
 
 const playCsv = [
@@ -55,4 +55,10 @@ test("calendrier : mois et jours inclusifs, chemin du rapport Play, somme", () =
   assert.deepEqual(daysBetween("2026-12-30", "2027-01-01"), ["2026-12-30", "2026-12-31", "2027-01-01"]);
   assert.equal(playInstallsPath("com.wineshare.pro", "202612"), "stats/installs/installs_com.wineshare.pro_202612_overview.csv");
   assert.deepEqual(sumCounts([{ client: 1, pro: 2 }, { client: 3, pro: 4 }]), { client: 4, pro: 6 });
+});
+
+test("Google Play : installations jour par jour, dates invalides et colonnes absentes", () => {
+  assert.deepEqual(playDailyInstalls(playCsv), { "2026-12-01": 4, "2026-12-02": 3 });
+  assert.deepEqual(playDailyInstalls(""), {});
+  assert.throws(() => playDailyInstalls("Autre,Daily User Installs\nx,1"), /Date/);
 });

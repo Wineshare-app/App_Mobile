@@ -3,7 +3,7 @@ import { getStorage } from "firebase-admin/storage";
 import { logger } from "../../runtime/firebase";
 import { ASC_ISSUER_ID, ASC_KEY_ID, ASC_PRIVATE_KEY, ASC_VENDOR_NUMBER, PLAY_REPORTS_BUCKET, STORES_STATS_START, readSecret } from "../../config/secrets";
 import {
-  appStoreToken, Counts, daysBetween, decodePlayCsv, gunzipIfNeeded, monthsBetween, PLAY_PACKAGES, playInstallsPath, sumCounts, sumPlayInstalls,
+  appStoreToken, Counts, daysBetween, decodePlayCsv, gunzipIfNeeded, monthsBetween, PLAY_PACKAGES, playDailyInstalls, playInstallsPath, sumCounts,
   sumSalesDownloads, zero, type AppKey,
 } from "../../stats/store_downloads";
 
@@ -12,7 +12,7 @@ import {
  * `app_stats/downloads` (lu par le tableau de bord du back-office, administrateurs seulement). Chaque boutique est indépendante :
  * une boutique non configurée ou en erreur laisse l'autre à jour et son message d'erreur est affiché dans le back-office.
  *
- * - Google Play : exports d'installations du bucket des rapports (« Daily User Installs », somme depuis le premier mois). Le
+ * - Google Play : exports d'installations du bucket des rapports (« Daily User Installs » de chaque jour depuis le premier mois). Le
  *   compte de service des fonctions doit avoir le droit de lecture sur ce bucket (Cloud Storage, Lecteur des objets).
  * - App Store : rapports de ventes quotidiens (premiers téléchargements), un jour à la fois, au plus 45 jours par passage
  *   pour rattraper l'historique ; les jours déjà lus ne sont pas relus.
@@ -24,24 +24,25 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 const shiftDays = (day: string, n: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 
-async function androidCounts(bucketName: string, start: string, previous: Record<string, Counts>): Promise<{ months: Record<string, Counts>; total: Counts }> {
+async function androidCounts(bucketName: string, start: string, previous: Record<string, Counts>, loaded: string[]): Promise<{ days: Record<string, Counts>; total: Counts; loaded: string[] }> {
   const bucket = getStorage().bucket(bucketName);
   const all = monthsBetween(start, today());
-  const months: Record<string, Counts> = { ...previous };
+  const days: Record<string, Counts> = { ...previous };
   // Les mois clos ne changent plus : seuls le mois courant, le précédent et ceux jamais lus sont (re)lus.
-  const refresh = new Set([...all.slice(-2), ...all.filter((m) => !previous[m])]);
+  const refresh = new Set([...all.slice(-2), ...all.filter((m) => !loaded.includes(m))]);
   for (const month of refresh) {
-    const counts = zero();
+    const monthDays: Record<string, Counts> = {};
     for (const app of Object.keys(PLAY_PACKAGES) as AppKey[]) {
       const file = bucket.file(playInstallsPath(PLAY_PACKAGES[app], month));
       const [exists] = await file.exists();
       if (!exists) continue; // pas encore d'export pour ce mois : zéro
       const [buf] = await file.download();
-      counts[app] = sumPlayInstalls(decodePlayCsv(buf));
+      for (const [day, n] of Object.entries(playDailyInstalls(decodePlayCsv(buf)))) (monthDays[day] ??= zero())[app] = n;
     }
-    months[month] = counts;
+    for (const day of Object.keys(days)) if (day.startsWith(`${month.slice(0, 4)}-${month.slice(4)}`)) delete days[day];
+    Object.assign(days, monthDays);
   }
-  return { months, total: sumCounts(all.map((m) => months[m] ?? zero())) };
+  return { days, total: sumCounts(Object.values(days)), loaded: all };
 }
 
 async function salesOfDay(token: string, vendor: string, day: string): Promise<Counts> {
@@ -87,8 +88,8 @@ export default async (): Promise<void> => {
   if (!bucket) update.android = { error: "non configuré (bucket des rapports Google Play)" };
   else {
     try {
-      const { months, total } = await androidCounts(bucket, start, previous.android?.months ?? {});
-      update.android = { months, total, error: null };
+      const { days, total, loaded } = await androidCounts(bucket, start, previous.android?.days ?? {}, previous.android?.loaded ?? []);
+      update.android = { days, total, loaded, error: null };
     } catch (e) {
       logger.error("[Error] syncStoreDownloads (Google Play) : ", e);
       update.android = { error: message(e) };

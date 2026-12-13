@@ -80,7 +80,10 @@ function DownloadsSection({ data }: { data: Downloads | null | undefined }) {
   const sum = (key: keyof AppCounts) => stores.reduce((n, s) => n + (data?.[s.key]?.total?.[key] ?? 0), 0);
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-text-secondary">Téléchargements</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-text-secondary">Téléchargements</h2>
+        <Link href="/downloads" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-dark underline">Graphiques <ArrowRight className="size-3.5" /></Link>
+      </div>
       {data === undefined ? <Spinner /> : data === null ? (
         <Alert tone="warning">Aucune donnée pour l&apos;instant : la synchronisation quotidienne n&apos;a pas encore tourné ou n&apos;est pas configurée.</Alert>
       ) : (

@@ -81,6 +81,24 @@ export function sumPlayInstalls(csv: string): number {
   return total;
 }
 
+/** « Daily User Installs » de chaque jour (`YYYY-MM-DD`) d'un export Google Play ; mêmes erreurs que `sumPlayInstalls`. */
+export function playDailyInstalls(csv: string): Record<string, number> {
+  const lines = csv.split(/\r?\n/).filter((l) => l.trim() !== "");
+  const out: Record<string, number> = {};
+  if (lines.length === 0) return out;
+  const head = csvLine(lines[0]).map((h) => h.trim());
+  const col = head.indexOf("Daily User Installs");
+  const dateCol = head.indexOf("Date");
+  if (col < 0 || dateCol < 0) throw new Error("colonnes « Date » et « Daily User Installs » absentes de l'export Google Play");
+  for (const line of lines.slice(1)) {
+    const cells = csvLine(line);
+    const day = (cells[dateCol] ?? "").trim();
+    const n = Number(cells[col]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(n) && n > 0) out[day] = (out[day] ?? 0) + n;
+  }
+  return out;
+}
+
 /** Premiers téléchargements par application dans un rapport de ventes App Store (TSV décompressé). */
 export function sumSalesDownloads(tsv: string): Counts {
   const lines = tsv.split(/\r?\n/).filter((l) => l.trim() !== "");
