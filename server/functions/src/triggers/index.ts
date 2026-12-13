@@ -2,7 +2,7 @@ import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onBudgetAlertHandler } from "./billing/on_budget_alert";
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
-import { ALGOLIA_SECRET_PARAMS, MAILER_SECRET_PARAMS, MUX_SECRET_PARAMS } from "../config/secrets";
+import { ALGOLIA_SECRET_PARAMS, ASC_SECRET_PARAMS, MAILER_SECRET_PARAMS, MUX_SECRET_PARAMS } from "../config/secrets";
 import { documentCreatedAdapter, documentDeletedAdapter, documentUpdatedAdapter, documentWrittenAdapter, scheduleAdapter } from "../runtime/v2";
 
 /** Start Skeleton Part */
@@ -53,6 +53,9 @@ export const onCreateFollowerNotification = onDocumentCreated("users/{userId}/fo
 export const onCreatePostFollowersNotification = onDocumentCreated("posts/{postId}", documentCreatedAdapter("triggers/notifications/on_create_post_followers_notification"));
 // Toutes les heures, en europe-west1 (Cloud Scheduler y est déjà actif). Fenêtre de 23 à 25 h, id idempotent : voir event_reminders.ts.
 export const eventReminders = onSchedule({ schedule: "every 60 minutes", region: "europe-west1" }, scheduleAdapter("triggers/events/event_reminders"));
+
+/** Back-office : téléchargements des applications (Google Play, App Store), chaque jour à 6 h (Paris), écrits dans app_stats/downloads. */
+export const syncStoreDownloads = onSchedule({ schedule: "every day 06:00", timeZone: "Europe/Paris", region: "europe-west1", secrets: ASC_SECRET_PARAMS, timeoutSeconds: 300 }, scheduleAdapter("triggers/stats/sync_store_downloads"));
 
 /** Commentaires : compteur replyCount et entrées de notification d'un commentaire supprimé (spec commentaires modifier/supprimer) */
 // retry: true — sûr car `uncount` ne décrémente qu'une fois par commentaire et le retrait des entrées est sans effet s'il est rejoué.

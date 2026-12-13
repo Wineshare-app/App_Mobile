@@ -888,6 +888,11 @@ service cloud.firestore {
       allow read: if docId == 'metadata';
     }
 
+    // Téléchargements des applications (Google Play, App Store) : écrits par la fonction planifiée `syncStoreDownloads`, lus par le back-office.
+    match /app_stats/{docId} {
+      allow read: if isAdmin();
+    }
+
     // Connexion Apple (iOS) : Apple ne renvoie l'e-mail qu'à la première connexion, le package le garde ici.
     // L'identifiant Apple n'est pas devinable ; lecture unitaire possible avant connexion, jamais en liste.
     match /AppleEmailStore/{appleUserId} {

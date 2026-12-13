@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  collection, getCountFromServer, getDocs, limit, orderBy, query, Timestamp, where, type Query,
+  collection, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, Timestamp, where, type Query,
 } from "firebase/firestore";
 import {
-  ArrowRight, ClipboardCheck, FileText, PartyPopper, Plus, ShieldCheck, Store, Users, Wine,
+  ArrowRight, ClipboardCheck, Download, FileText, PartyPopper, Plus, ShieldCheck, Store, Users, Wine,
 } from "lucide-react";
 import { db } from "@/lib/firebase/client";
 import { convertTimestamps } from "@/lib/firebase/timestamps";
@@ -69,10 +69,67 @@ const QUICK_ACTIONS = [
 
 type Counts = Record<string, number | "error" | undefined>;
 
+interface AppCounts { client: number; pro: number }
+/** Une boutique dans `app_stats/downloads` : totaux, ou message d'erreur quand la fonction planifiée n'a pas pu la lire. */
+interface StoreDownloads { total?: AppCounts; error?: string | null }
+interface Downloads { android?: StoreDownloads; ios?: StoreDownloads; updatedAt?: Date }
+
+/** Téléchargements des deux applications sur Google Play et l'App Store, mis à jour chaque jour par `syncStoreDownloads`. */
+function DownloadsSection({ data }: { data: Downloads | null | undefined }) {
+  const stores: { key: "android" | "ios"; label: string }[] = [{ key: "android", label: "Google Play" }, { key: "ios", label: "App Store" }];
+  const sum = (key: keyof AppCounts) => stores.reduce((n, s) => n + (data?.[s.key]?.total?.[key] ?? 0), 0);
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-text-secondary">Téléchargements</h2>
+      {data === undefined ? <Spinner /> : data === null ? (
+        <Alert tone="warning">Aucune donnée pour l&apos;instant : la synchronisation quotidienne n&apos;a pas encore tourné ou n&apos;est pas configurée.</Alert>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {stores.map(({ key, label }) => {
+              const store = data[key];
+              const total = store?.total;
+              return (
+                <Card key={key}>
+                  <CardBody className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-text-secondary">{label}</span>
+                      <Download className="size-4 text-text-muted" />
+                    </div>
+                    {total ? (
+                      <>
+                        <span className="font-display text-3xl font-bold text-text">{(total.client + total.pro).toLocaleString("fr-FR")}</span>
+                        <span className="text-xs text-text-secondary">WineShare {total.client.toLocaleString("fr-FR")} · Pro {total.pro.toLocaleString("fr-FR")}</span>
+                      </>
+                    ) : <span className="text-sm text-text-secondary">Indisponible</span>}
+                    {store?.error && <span className="text-xs text-danger">{store.error}</span>}
+                  </CardBody>
+                </Card>
+              );
+            })}
+            <Card>
+              <CardBody className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-text-secondary">Total des boutiques</span>
+                  <Download className="size-4 text-text-muted" />
+                </div>
+                <span className="font-display text-3xl font-bold text-text">{(sum("client") + sum("pro")).toLocaleString("fr-FR")}</span>
+                <span className="text-xs text-text-secondary">WineShare {sum("client").toLocaleString("fr-FR")} · Pro {sum("pro").toLocaleString("fr-FR")}</span>
+              </CardBody>
+            </Card>
+          </div>
+          {data.updatedAt && <span className="text-xs text-text-muted">Mis à jour le {data.updatedAt.toLocaleDateString("fr-FR")} à {data.updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>}
+        </>
+      )}
+    </section>
+  );
+}
+
 /** Page d'accueil du back-office : ce qui attend une décision en tête, puis les chiffres clés, chacun mène à sa liste. */
 export default function Dashboard() {
   const [counts, setCounts] = useState<Counts>({});
   const [pendingKyb, setPendingKyb] = useState<(KybDossier & WithId)[] | undefined>(undefined);
+  const [downloads, setDownloads] = useState<Downloads | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,6 +144,9 @@ export default function Dashboard() {
     getDocs(query(collection(db(), "kyb"), where("kybStatus", "==", "PENDING"), orderBy("submittedAt", "asc"), limit(5)))
       .then((snap) => !cancelled && setPendingKyb(snap.docs.map((d) => ({ ...convertTimestamps(d.data()), id: d.id }) as KybDossier & WithId)))
       .catch(() => !cancelled && setPendingKyb([]));
+    getDoc(doc(db(), "app_stats", "downloads"))
+      .then((snap) => !cancelled && setDownloads(snap.exists() ? (convertTimestamps(snap.data()) as Downloads) : null))
+      .catch(() => !cancelled && setDownloads(null));
     return () => { cancelled = true; };
   }, []);
 
@@ -168,6 +228,8 @@ export default function Dashboard() {
           </div>
         </section>
       ))}
+
+      <DownloadsSection data={downloads} />
     </div>
   );
 }
