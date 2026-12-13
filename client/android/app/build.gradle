@@ -55,7 +55,7 @@ android {
         versionCode =  flutterVersionCode.toInteger()
         versionName =  flutterVersionName
         // Clé Google Maps : `+=` pour ne pas écraser les autres substitutions du manifeste.
-        manifestPlaceholders += [mapsApiKey: localProperties.getProperty('MAPS_API_KEY_ANDROID') ?: '']
+        manifestPlaceholders += [mapsApiKey: localProperties.getProperty('MAPS_API_KEY_ANDROID') ?: System.getenv('MAPS_API_KEY_ANDROID') ?: '']
     }
 
     signingConfigs {

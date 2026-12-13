@@ -52,7 +52,10 @@ jobs:
       - name: Clé Google Maps
         env:
           MAPS_API_KEY_ANDROID: ${{ secrets.MAPS_API_KEY_ANDROID }}
-        run: echo "MAPS_API_KEY_ANDROID=$MAPS_API_KEY_ANDROID" >> android/local.properties
+        run: |
+          # Flutter réécrit local.properties au build : la clé est aussi transmise par variable d'environnement (voir « Build AAB »).
+          test -n "$MAPS_API_KEY_ANDROID" || { echo "::error::Secret MAPS_API_KEY_ANDROID vide : la carte serait blanche."; exit 1; }
+          echo "MAPS_API_KEY_ANDROID=$MAPS_API_KEY_ANDROID" >> android/local.properties
 
       - name: Signature (key.properties)
         env:
@@ -70,6 +73,8 @@ jobs:
           PROPS
 
       - name: Build AAB
+        env:
+          MAPS_API_KEY_ANDROID: ${{ secrets.MAPS_API_KEY_ANDROID }}
         # Recherche Algolia : variables du dépôt ALGOLIA_APP_ID / ALGOLIA_SEARCH_KEY (sans elles, la recherche est indisponible). Clés Google Maps : secrets MAPS_API_KEY_ANDROID / MAPS_API_KEY_IOS.
         run: |
           flutter build appbundle --release \
