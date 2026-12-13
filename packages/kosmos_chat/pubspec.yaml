@@ -51,7 +51,6 @@ dependencies:
   emoji_picker_flutter:
   giphy_get: ^3.5.2
   http:
-  flutter_isolate:
 
   sticky_headers:
 

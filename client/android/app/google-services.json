@@ -31,6 +31,14 @@
           }
         },
         {
+          "client_id": "446721771280-rb6njm41jc31phi4vqdod982j24unn27.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wineshare.client",
+            "certificate_hash": "98f653c53d9eee0caf5f8cb2c153f3c7119f221f"
+          }
+        },
+        {
           "client_id": "446721771280-62k11b7a17253m9a2ainn1hvbftnjr6e.apps.googleusercontent.com",
           "client_type": 3
         }
