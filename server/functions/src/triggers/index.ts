@@ -27,6 +27,9 @@ export const onBudgetAlert = onMessagePublished("budget-alerts", onBudgetAlertHa
 /** « Récupérer mon établissement » : à la validation d'un dossier KYB qui porte une demande, la fiche demandée est rattachée au pro (si elle n'a toujours pas de propriétaire). `retry` : une panne passagère ne doit pas laisser un pro validé sans sa fiche. */
 export const onUpdateKybClaim = onDocumentUpdated({ document: "kyb/{uid}", retry: true }, documentUpdatedAdapter("triggers/kyb/on_update_kyb_claim"));
 
+/** Back-office : un e-mail part vers l'adresse de contact quand un pro soumet (ou resoumet après refus) son dossier KYB, pour qu'un administrateur aille le valider. Pas de retry : un envoi perdu ne doit pas rejouer le passage en PENDING, déjà écrit par le pro. */
+export const onSubmitKyb = onDocumentWritten({ document: "kyb/{uid}", secrets: MAILER_SECRET_PARAMS }, documentWrittenAdapter("triggers/kyb/on_submit_kyb"));
+
 /** Premium : une fiche créée après l'achat de son propriétaire hérite de l'abonnement (le webhook ne touche que les fiches existantes). */
 export const onCreateEstablishmentPremium = onDocumentCreated("establishments/{id}", documentCreatedAdapter("triggers/premium/on_create_establishment_premium"));
 

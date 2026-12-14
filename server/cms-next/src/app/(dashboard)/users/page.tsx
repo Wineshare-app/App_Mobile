@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePaginatedCollection } from "@/lib/firebase/pagination";
-import type { UserAccount } from "@/lib/users";
+import { presenceLabel, type UserAccount } from "@/lib/users";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Table } from "@/components/ui/Table";
 import { Badge } from "@/components/ui/Badge";
@@ -23,6 +23,7 @@ const USER_COLUMNS = [
   { header: "E-mail", value: (r: UserAccount) => r.email },
   { header: "Type", value: (r: UserAccount) => (r.userType === "pro" ? "Professionnel" : "Utilisateur") },
   { header: "Inscrit le", value: (r: UserAccount) => r.createdAt },
+  { header: "Présence", value: (r: UserAccount) => presenceLabel(r) },
 ];
 
 /** users/{uid} : lecture ici ; la suppression passe par la fonction serveur `adminDeleteAccount` (connexion, données et fichiers), jamais par Firestore. */
@@ -62,6 +63,7 @@ export default function UsersPage() {
               { key: "email", header: "E-mail", render: (r) => r.email ?? "—" },
               { key: "type", header: "Type", render: (r) => <Badge tone={r.userType === "pro" ? "info" : "neutral"}>{r.userType === "pro" ? "Professionnel" : "Utilisateur"}</Badge> },
               { key: "createdAt", header: "Inscrit le", render: (r) => r.createdAt?.toLocaleDateString("fr-FR") ?? "—" },
+              { key: "presence", header: "Présence", render: (r) => <Badge tone={r.online ? "success" : "neutral"}>{presenceLabel(r)}</Badge> },
             ]}
           />
         )}

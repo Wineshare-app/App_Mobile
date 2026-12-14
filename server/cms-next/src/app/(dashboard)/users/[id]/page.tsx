@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { doc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { useDocumentData } from "@/lib/firebase/hooks";
-import type { UserAccount } from "@/lib/users";
+import { presenceLabel, type UserAccount } from "@/lib/users";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Spinner, Alert } from "@/components/ui/Feedback";
@@ -46,6 +46,7 @@ export default function UserDetailPage() {
           <Field label="Pseudo" value={user.pseudo ?? "—"} />
           <Field label="Type de compte" value={user.userType === "pro" ? "Professionnel" : "Utilisateur"} />
           <Field label="Inscrit le" value={user.createdAt?.toLocaleString("fr-FR") ?? "—"} />
+          <Field label="Présence" value={presenceLabel(user)} />
         </CardBody>
       </Card>
       <Card>
