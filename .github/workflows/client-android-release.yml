@@ -60,7 +60,8 @@ jobs:
       - name: Jeton Meta présent
         env:
           FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
-        run: test -n "$FACEBOOK_CLIENT_TOKEN" || { echo "::error::Secret FACEBOOK_CLIENT_TOKEN vide : aucun évènement Meta ne partirait."; exit 1; }
+        run: |
+          test -n "$FACEBOOK_CLIENT_TOKEN" || { echo "::error::Secret FACEBOOK_CLIENT_TOKEN vide : aucun évènement Meta ne partirait."; exit 1; }
 
       - name: Signature (key.properties)
         env:
