@@ -916,7 +916,6 @@
       "how": "Comment gagner des points",
       "rule-friend": "+100 pts par ami parrainé inscrit",
       "rule-tasting": "+10 pts par dégustation publiée",
-      "share-message": "Rejoins-moi sur WineShare avec mon code {code} !",
       "points": "points VIP"
     },
     "permissions": {
@@ -1103,8 +1102,23 @@
       "first-day": "1er",
       "min-purchase": "À partir de {amount} d’achat"
     },
+    "invite": {
+      "kicker": "LE RÉSEAU SOCIAL DU VIN",
+      "title": "Rejoins-moi sur",
+      "subtitle": "Les caves et bars à vin autour de toi, les découvertes de la communauté, tes propres notes de dégustation.",
+      "code-label": "MON CODE DE PARRAINAGE",
+      "code-hint": "À saisir à l'inscription",
+      "download": "Télécharge l'app",
+      "platforms": "Gratuite sur iPhone et Android",
+      "warning": "L'abus d'alcool est dangereux pour la santé, à consommer avec modération.",
+      "share": "Partager mon invitation",
+      "message": "Rejoins-moi sur WineShare, le réseau social des passionnés de vin !",
+      "message-code": "Rejoins-moi sur WineShare avec mon code {code} !"
+    },
     "establishment": {
       "open-until": "Ouvert jusqu'à {time}",
+      "hours": { "title": "Horaires d’ouverture", "closed": "Fermé", "closed-now": "Fermé actuellement" },
+      "days": { "mon": "Lundi", "tue": "Mardi", "wed": "Mercredi", "thu": "Jeudi", "fri": "Vendredi", "sat": "Samedi", "sun": "Dimanche" },
       "partner": "Partenaire",
       "founder": "Établissement fondateur",
       "share-text": "{place} sur WineShare — {url}",
@@ -1159,7 +1173,6 @@
       "referral": "Parrainage",
       "help": "Centre d'aide et support",
       "share": "Partager l'application",
-      "share-default": "Rejoins-moi sur WineShare, le réseau social des passionnés de vin !",
       "cgvu": "Conditions générales de vente et d'utilisation",
       "tiktok": "TikTok",
       "logout": "Déconnexion",

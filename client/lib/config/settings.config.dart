@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:skeleton/skeleton.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wineshare/util/account_actions.dart';
+import 'package:wineshare/view/widget/invite_card.dart';
 
 // =============================================================================
 // SIGN-IN TYPE DETECTION
@@ -205,8 +206,10 @@ KosmosSettingsConfig initKosmosSettingsConfig() {
           await launchUrl(Uri.parse("mailto:$email?subject=${Uri.encodeComponent('Aide WineShare')}"));
           return null;
         }),
-        _cell(tag: "share", title: 'app.settings.share'.tr(), icon: WsGlyphs.exportArrow, onTap: (_, _) async {
-          await ShareController.shareApplication((await AppMetadataController.getMetadata())?.shareMessage ?? 'app.settings.share-default'.tr());
+        _cell(tag: "share", title: 'app.settings.share'.tr(), icon: WsGlyphs.exportArrow, onTap: (ctx, ref) async {
+          final code = (ref.read(userProvider).userAppData as UserAppData?)?.referralCode ?? '';
+          final message = (await AppMetadataController.getMetadata())?.shareMessage;
+          if (ctx.mounted) await showInviteSheet(ctx, code: code, message: message);
           return null;
         }),
       ]),

@@ -3,6 +3,7 @@ import 'package:core_kosmos/core_kosmos.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ui_kosmos_v4/ui_kosmos_v4.dart';
+import 'package:wineshare/view/widget/invite_card.dart';
 
 /// p.57 — solde VIP, code de parrainage à partager, règles d'attribution (logique de crédit = brique 6).
 class ReferralPage extends ConsumerWidget {
@@ -12,7 +13,7 @@ class ReferralPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(userProvider).userAppData as UserAppData?;
     final code = data?.referralCode ?? '';
-    Future<void> share() => ShareController.shareApplication('app.referral.share-message'.tr(namedArgs: {"code": code}));
+    Future<void> share() => showInviteSheet(context, code: code);
 
     return Scaffold(
       backgroundColor: WsColor.background,

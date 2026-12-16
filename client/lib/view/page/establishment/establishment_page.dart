@@ -13,6 +13,7 @@ import 'package:wineshare/consts/app_consts.dart';
 import 'package:wineshare/controller/ws_tchat_controller.dart';
 import 'package:wineshare/provider/establishment_provider.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
+import 'package:wineshare/util/opening_hours.dart';
 import 'package:wineshare/util/maps_links.dart';
 import 'package:wineshare/util/require_login.dart';
 import 'package:wineshare/util/stats_recorder.dart';
@@ -76,6 +77,17 @@ class _Detail extends HookConsumerWidget {
 
   EstablishmentModel get e => detail.establishment;
 
+  /// Horaires hebdomadaires saisis par le pro ; absents des fiches importées.
+  bool get _hasHours => e.openingHours.values.any((d) => d is Map);
+
+  /// « Ouvert jusqu'à 22h » ou « Fermé actuellement », calculé depuis `openingHours`. Sans eux, l'ancien texte libre
+  /// `openUntil` du back-office ; vide si la fiche n'a ni l'un ni l'autre.
+  String get _openStatus {
+    final until = _hasHours ? OpeningHours.openUntilLabel(e.openingHours) : (e.openUntil.isEmpty ? null : e.openUntil);
+    if (until != null) return 'app.establishment.open-until'.tr(namedArgs: {'time': until});
+    return _hasHours ? 'app.establishment.hours.closed-now'.tr() : '';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.read(statsRecorderProvider);
@@ -118,6 +130,10 @@ class _Detail extends HookConsumerWidget {
             if (e.description.isNotEmpty) ...[
               sh(WsDimens.estSectionGap),
               WsExpandableText(e.description, style: WsText.estDescription, linkStyle: WsText.estReadMore, readMoreLabel: 'app.establishment.read-more'.tr(), maxLines: 3),
+            ],
+            if (_hasHours) ...[
+              sh(WsDimens.estSectionGap),
+              _hours(),
             ],
             if (detail.promotion != null) ...[
               sh(WsDimens.estSectionGap),
@@ -199,8 +215,21 @@ class _Detail extends HookConsumerWidget {
 
   /// Horaires puis adresse · distance (Figma 477:8754).
   Widget _meta() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (e.openUntil.isNotEmpty) _metaLine(WsGlyphs.clock, 'app.establishment.open-until'.tr(namedArgs: {'time': e.openUntil})),
+        if (_openStatus.isNotEmpty) _metaLine(WsGlyphs.clock, _openStatus),
         if (_addressLine().isNotEmpty) _metaLine(WsGlyphs.location, _addressLine()),
+      ]);
+
+  Widget _hours() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _sectionTitle('app.establishment.hours.title'.tr(), ''),
+        sh(WsDimens.estBlockGap),
+        for (final day in kOpeningHoursDays)
+          Padding(
+            padding: EdgeInsets.only(bottom: formatHeight(WsDimens.estMetaGap)),
+            child: Row(children: [
+              Expanded(child: Text('app.establishment.days.$day'.tr(), style: WsText.estMeta)),
+              Text(OpeningHours.formatRange(e.openingHours[day], closedLabel: 'app.establishment.hours.closed'.tr()), style: WsText.estMeta),
+            ]),
+          ),
       ]);
 
   Widget _metaLine(IconData icon, String label) => Row(children: [
@@ -399,7 +428,7 @@ class _Detail extends HookConsumerWidget {
   String _placeLine() => [
         if (e.city.isNotEmpty) e.city,
         if (detail.distanceMeters != null) formatDistance(detail.distanceMeters!),
-        if (e.openUntil.isNotEmpty) 'app.establishment.open-until'.tr(namedArgs: {'time': e.openUntil}),
+        if (_openStatus.isNotEmpty) _openStatus,
       ].join(' · ');
 
   /// « 12 € » — montant seul, virgule décimale (fr) ; `null` si l'établissement n'a pas saisi de prix.

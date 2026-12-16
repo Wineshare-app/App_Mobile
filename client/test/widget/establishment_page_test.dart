@@ -107,6 +107,40 @@ void main() {
     expect(find.byType(WsReviewCard), findsNWidgets(2));
   });
 
+  group('horaires saisis par le pro (openingHours)', () {
+    Future<void> pumpWith(WidgetTester tester, Map<String, dynamic> day) async {
+      final db = FakeFirebaseFirestore();
+      await _seed(db);
+      await db.collection(FsCollections.establishments).doc('le-barav').update({
+        'openUntil': '',
+        'openingHours': {for (final k in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) k: day},
+      });
+      await _pump(tester, db, 'le-barav', size: const Size(400, 3200));
+    }
+
+    testWidgets('ouvert : « Ouvert jusqu\'à » et la semaine complète', (tester) async {
+      await pumpWith(tester, {'closed': false, 'open': 0, 'close': 1440});
+      expect(find.text('app.establishment.open-until'), findsOneWidget);
+      expect(find.text('app.establishment.hours.title'), findsOneWidget);
+      expect(find.text('app.establishment.days.mon'), findsOneWidget);
+      expect(find.text('app.establishment.days.sun'), findsOneWidget);
+      expect(find.text('00:00 – 00:00'), findsNWidgets(7));
+    });
+
+    testWidgets('fermé toute la semaine : « Fermé actuellement », jours fermés', (tester) async {
+      await pumpWith(tester, {'closed': true});
+      expect(find.text('app.establishment.hours.closed-now'), findsOneWidget);
+      expect(find.text('app.establishment.hours.closed'), findsNWidgets(7));
+    });
+
+    testWidgets('sans horaires : aucun bloc', (tester) async {
+      final db = FakeFirebaseFirestore();
+      await _seed(db);
+      await _pump(tester, db, 'le-barav');
+      expect(find.text('app.establishment.hours.title'), findsNothing);
+    });
+  });
+
   testWidgets('non Premium : aucun tag sur la fiche, le reste est affiché', (tester) async {
     final db = FakeFirebaseFirestore();
     await _seed(db);
