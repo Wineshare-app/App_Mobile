@@ -163,7 +163,7 @@ empreinte du certificat sur Android, identifiant du bundle sur iOS.
 
 App Meta `1635285764535731`, app client seulement (`facebook_app_events`). Le jeton client reste hors du dépôt, comme les clés Maps :
 `FACEBOOK_CLIENT_TOKEN=<jeton>` dans `android/local.properties`, `FACEBOOK_CLIENT_TOKEN = <jeton>` dans `ios/Flutter/Secrets.xcconfig`
-(à renseigner aussi sur la machine qui produit les builds de store : sans lui, aucun évènement ne part).
+(pour les builds GitHub Actions : secret `FACEBOOK_CLIENT_TOKEN` du dépôt ; sans lui, aucun évènement ne part).
 
 | Évènement | Déclenchement |
 |---|---|

@@ -57,6 +57,11 @@ jobs:
           test -n "$MAPS_API_KEY_ANDROID" || { echo "::error::Secret MAPS_API_KEY_ANDROID vide : la carte serait blanche."; exit 1; }
           echo "MAPS_API_KEY_ANDROID=$MAPS_API_KEY_ANDROID" >> android/local.properties
 
+      - name: Jeton Meta présent
+        env:
+          FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
+        run: test -n "$FACEBOOK_CLIENT_TOKEN" || { echo "::error::Secret FACEBOOK_CLIENT_TOKEN vide : aucun évènement Meta ne partirait."; exit 1; }
+
       - name: Signature (key.properties)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -75,6 +80,7 @@ jobs:
       - name: Build AAB
         env:
           MAPS_API_KEY_ANDROID: ${{ secrets.MAPS_API_KEY_ANDROID }}
+          FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
         # Recherche Algolia : variables du dépôt ALGOLIA_APP_ID / ALGOLIA_SEARCH_KEY (sans elles, la recherche est indisponible). Clés Google Maps : secrets MAPS_API_KEY_ANDROID / MAPS_API_KEY_IOS.
         run: |
           flutter build appbundle --release \

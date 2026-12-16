@@ -12,7 +12,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    # macos-26 : le SDK Meta (facebook_app_events) ne compile qu'à partir de Xcode 26.4, absent de macos-15.
+    runs-on: macos-26-intel
     timeout-minutes: 120
     defaults:
       run:
@@ -62,10 +63,14 @@ jobs:
         run: flutter pub get
 
       # Clé Google Maps iOS : lue par ios/Flutter/Release.xcconfig (include de Secrets.xcconfig), exposée sous MapsApiKey.
-      - name: Clé Google Maps
+      - name: Clé Google Maps et jeton Meta
         env:
           MAPS_API_KEY_IOS: ${{ secrets.MAPS_API_KEY_IOS }}
-        run: echo "MAPS_API_KEY_IOS = $MAPS_API_KEY_IOS" > ios/Flutter/Secrets.xcconfig
+          FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
+        run: |
+          test -n "$FACEBOOK_CLIENT_TOKEN" || { echo "::error::Secret FACEBOOK_CLIENT_TOKEN vide : aucun évènement Meta ne partirait."; exit 1; }
+          echo "MAPS_API_KEY_IOS = $MAPS_API_KEY_IOS" > ios/Flutter/Secrets.xcconfig
+          echo "FACEBOOK_CLIENT_TOKEN = $FACEBOOK_CLIENT_TOKEN" >> ios/Flutter/Secrets.xcconfig
 
       # Cache des téléchargements CocoaPods, clé = Podfile.lock.
       - name: Cache CocoaPods
