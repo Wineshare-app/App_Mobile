@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:ui_kosmos_v4/ui_kosmos_v4.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 import 'package:wineshare/util/avatar_picker.dart';
+import 'package:wineshare/util/meta_events.dart';
 import 'package:wineshare/view/widget/profile_form.dart';
 
 ProfileFormLabels profileFormLabels() => ProfileFormLabels(
@@ -56,6 +59,7 @@ class _ProfilCompletionPageState extends ConsumerState<ProfilCompletionPage> {
   Future<void> _finish(String uid) async {
     await _repo.ensureReferralCode(uid);
     await _repo.markProfilCompleted(uid);
+    unawaited(MetaEvents.registrationCompleted(FirebaseAuth.instance.currentUser?.providerData.firstOrNull?.providerId));
     if (mounted) context.router.replaceAll([const ReferralCodeRoute()]);
   }
 

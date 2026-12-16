@@ -56,6 +56,10 @@ android {
         versionName =  flutterVersionName
         // Clé Google Maps : `+=` pour ne pas écraser les autres substitutions du manifeste.
         manifestPlaceholders += [mapsApiKey: localProperties.getProperty('MAPS_API_KEY_ANDROID') ?: System.getenv('MAPS_API_KEY_ANDROID') ?: '']
+        // Jeton client Meta (tableau de bord de l'app > Paramètres > Avancé > Sécurité). Sans lui, aucun évènement ne part.
+        def facebookClientToken = localProperties.getProperty('FACEBOOK_CLIENT_TOKEN') ?: System.getenv('FACEBOOK_CLIENT_TOKEN') ?: ''
+        if (!facebookClientToken) logger.warn('FACEBOOK_CLIENT_TOKEN absent : le SDK Meta est inactif dans cette build.')
+        resValue 'string', 'facebook_client_token', facebookClientToken
     }
 
     signingConfigs {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identifiant de l'app Meta (public). En ressource : écrit en dur dans le manifeste, il serait lu comme un nombre. -->
+    <string name="facebook_app_id" translatable="false">1635285764535731</string>
+</resources>

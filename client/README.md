@@ -159,6 +159,23 @@ La carte de l'Explorer utilise Google Maps. Les clés restent hors du dépôt :
 Chaque clé se restreint, dans la console Google Cloud, à son SDK et à l'app : nom du paquet et
 empreinte du certificat sur Android, identifiant du bundle sur iOS.
 
+## Meta (SDK Facebook, mesure des campagnes)
+
+App Meta `1635285764535731`, app client seulement (`facebook_app_events`). Le jeton client reste hors du dépôt, comme les clés Maps :
+`FACEBOOK_CLIENT_TOKEN=<jeton>` dans `android/local.properties`, `FACEBOOK_CLIENT_TOKEN = <jeton>` dans `ios/Flutter/Secrets.xcconfig`
+(à renseigner aussi sur la machine qui produit les builds de store : sans lui, aucun évènement ne part).
+
+| Évènement | Déclenchement |
+|---|---|
+| Ouverture et installation | automatique (SDK) |
+| `fb_mobile_complete_registration` | fin de la complétion du profil, à l'inscription |
+| `wineshare_first_post` | publication d'un compte qui n'avait encore rien publié |
+| `wineshare_follow` | suivi d'un membre |
+
+Paramètres de la plateforme Android dans le tableau de bord Meta : paquet `com.wineshare.client`, classe
+`com.wineshare.client.MainActivity`, et les clés de hachage de la signature (debug, upload, et surtout la clé de signature
+Google Play, celle des installations depuis le store).
+
 ## Signature Android
 
 La signature de release lit `android/key.properties`, fichier hors Git :

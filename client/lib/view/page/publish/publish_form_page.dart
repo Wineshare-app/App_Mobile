@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
@@ -13,6 +14,7 @@ import 'package:video_player/video_player.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:wineshare/controller/publish_controller.dart';
 import 'package:wineshare/provider/publish_provider.dart';
+import 'package:wineshare/util/meta_events.dart';
 import 'package:wineshare/view/page/publish/publish_place_page.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
 
@@ -49,11 +51,13 @@ class PublishFormPage extends HookConsumerWidget {
       final user = ref.read(userProvider).user;
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (user == null || uid == null) return;
+      final firstPost = await MetaEvents.isFirstPost(uid);
       final post = await controller.publish(
         uid: uid,
         author: PostAuthor(id: uid, firstname: user.firstname ?? '', lastname: user.lastname ?? '', pseudo: user.pseudo ?? '', userProfileImage: user.userProfileImage),
         thumbnail: _thumbnail,
       );
+      if (post != null && firstPost) unawaited(MetaEvents.firstPost());
       if (!context.mounted) return;
       if (post == null) {
         EasyLoading.showError('app.publish.error.upload'.tr());

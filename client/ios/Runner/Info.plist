@@ -110,6 +110,23 @@
 		<string>neshan</string>
 		<string>airnavpro</string>
 	</array>
+	<key>FacebookAppID</key>
+	<string>1635285764535731</string>
+	<key>FacebookClientToken</key>
+	<string>$(FACEBOOK_CLIENT_TOKEN)</string>
+	<key>FacebookDisplayName</key>
+	<string>WineShare</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>v9wttpbfk9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>n38lu8286q.skadnetwork</string>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
@@ -125,6 +142,7 @@
 			<array>
 				<string>app-1-446721771280-ios-8fd560c074d24b35f14795</string>
 				<string>com.googleusercontent.apps.446721771280-ha4gbbhrt2s60ao3op2uf40sebbre261</string>
+				<string>fb1635285764535731</string>
 			</array>
 		</dict>
 	</array>

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:commun/commun.dart';
 import 'package:core_kosmos/core_kosmos.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:wineshare/provider/profile_provider.dart';
 import 'package:wineshare/routes/app_router.gr.dart';
+import 'package:wineshare/util/meta_events.dart';
 import 'package:wineshare/util/post_actions.dart';
 import 'package:wineshare/util/require_login.dart';
 import 'package:wineshare/view/page/report/report_page.dart';
@@ -50,6 +53,11 @@ class ProfileActions {
           message: 'app.user-profile.unfollow-message'.tr(), confirmLabel: 'app.user-profile.unfollow-confirm'.tr(), cancelLabel: 'utils.cancel'.tr(), destructive: true);
       if (!ok) return;
     }
-    if (!await controller.toggleFollow()) EasyLoading.showError('app.offline'.tr());
+    final wasFollowing = ref.read(profileControllerProvider(key)).isFollowing;
+    if (!await controller.toggleFollow()) {
+      EasyLoading.showError('app.offline'.tr());
+    } else if (!wasFollowing && context.mounted && ref.read(profileControllerProvider(key)).isFollowing) {
+      unawaited(MetaEvents.follow());
+    }
   }
 }
